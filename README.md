@@ -17,7 +17,7 @@ Phishing URLs deceive users into disclosing credentials, financial data, or sens
 
 - **Backend:** Python 3.12, Flask, Flask-SQLAlchemy, SQLite, python-dotenv
 - **Machine Learning (planned incrementally):** Scikit-learn, Pandas, NumPy, XGBoost, SHAP, Joblib
-- **Frontend:** HTML5, CSS3, JavaScript (Obsidian Gold Light/Dark foundation)
+- **Frontend:** HTML5, CSS3, JavaScript, Bootstrap 5.3.3 (bundled locally for offline support), Obsidian Gold Light/Dark UI
 - **Testing:** pytest
 - **Research & Deployment (planned incrementally):** Jupyter Notebook, Matplotlib, Seaborn, Git, Docker
 
@@ -114,6 +114,6 @@ Then visit `http://127.0.0.1:5000/` for the Obsidian Gold foundation homepage, o
 
 ## Current Development Status
 
-**Phase:** Day 1 – Project Foundation verified and ready for initial commit.
-- Modular project directory structure, Python virtual environment, Flask application factory, centralized configuration, SQLite/Flask-SQLAlchemy setup, and the Obsidian Gold Light/Dark homepage shell are in place and tested.
-- No datasets have been downloaded, no ML models have been trained, and phishing prediction remains intentionally disabled until local model training is completed.
+**Phase:** Day 2 – Professional UI Development complete.
+- Responsive Obsidian Gold landing page built with local Bootstrap 5.3.3, Light Mode default, persistent Dark Cybersecurity Mode toggle, navigation bar, hero section, URL scanner input, feature showcase, how-it-works pipeline, system readiness cards, and footer.
+- `POST /api/scan` validates submitted URL syntax offline and safely reports `503 model_unavailable` until a local ML model is trained—never returning fake predictions.

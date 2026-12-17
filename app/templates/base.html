@@ -1,50 +1,124 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}PHISHGUARD AI{% endblock %}</title>
+    <meta name="description" content="PHISHGUARD AI – Explainable phishing website detection and threat intelligence platform powered by locally trained machine learning models.">
+    <title>{% block title %}PHISHGUARD AI – Explainable Phishing Detection{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </head>
-<body>
-    <header class="pg-header">
-        <div class="pg-container pg-header-inner">
-            <a href="{{ url_for('main.index') }}" class="pg-brand" aria-label="PHISHGUARD AI Home">
-                <span class="pg-brand-mark" aria-hidden="true">PG</span>
-                <span class="pg-brand-text">
-                    <strong>PHISHGUARD AI</strong>
-                    <small>Explainable Phishing Threat Intelligence</small>
-                </span>
-            </a>
+<body class="d-flex flex-column min-vh-100">
+    <header class="pg-header sticky-top">
+        <nav class="navbar navbar-expand-lg pg-navbar" aria-label="Primary Navigation">
+            <div class="container">
+                <a href="{{ url_for('main.index') }}" class="navbar-brand pg-brand" aria-label="PHISHGUARD AI Home">
+                    <span class="pg-brand-mark" aria-hidden="true">PG</span>
+                    <span class="pg-brand-text">
+                        <strong>PHISHGUARD AI</strong>
+                        <small>Obsidian Gold Threat Intelligence</small>
+                    </span>
+                </a>
 
-            <nav class="pg-nav" aria-label="Primary Navigation">
-                <span class="pg-badge pg-badge-gold">Initialization Shell</span>
-                <button
-                    type="button"
-                    id="theme-toggle"
-                    class="pg-theme-toggle"
-                    aria-label="Switch color theme"
-                    aria-pressed="false"
-                >
-                    <span class="pg-theme-indicator" aria-hidden="true"></span>
-                    <span id="theme-toggle-label">Dark Mode</span>
-                </button>
-            </nav>
-        </div>
+                <div class="d-flex align-items-center gap-2 order-lg-3">
+                    <button
+                        type="button"
+                        id="theme-toggle"
+                        class="pg-theme-toggle"
+                        aria-label="Switch color theme"
+                        aria-pressed="false"
+                    >
+                        <span class="pg-theme-indicator" aria-hidden="true"></span>
+                        <span id="theme-toggle-label">Dark Mode</span>
+                    </button>
+
+                    <button
+                        class="navbar-toggler pg-navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#pgNavbarContent"
+                        aria-controls="pgNavbarContent"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation menu"
+                    >
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+
+                <div class="collapse navbar-collapse order-lg-2" id="pgNavbarContent">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 pg-nav-links">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('main.index') }}">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('main.index') }}#scanner">URL Scanner</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('main.index') }}#features">Features</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('main.index') }}#how-it-works">How It Works</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('main.index') }}#system-status">System Status</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('api.api_health') }}">API Health</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
     </header>
 
-    <main class="pg-main">
-        <div class="pg-container">
-            {% block content %}{% endblock %}
-        </div>
+    <main class="pg-main flex-grow-1">
+        {% block content %}{% endblock %}
     </main>
 
-    <footer class="pg-footer">
-        <div class="pg-container pg-footer-inner">
-            <span>PHISHGUARD AI &middot; Obsidian Gold Foundation</span>
-            <span>Local-First ML &middot; Offline Lexical Architecture</span>
+    <footer class="pg-footer mt-auto">
+        <div class="container py-4">
+            <div class="row gy-4 align-items-start">
+                <div class="col-12 col-md-5">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="pg-brand-mark pg-brand-mark-sm" aria-hidden="true">PG</span>
+                        <strong class="pg-footer-title">PHISHGUARD AI</strong>
+                    </div>
+                    <p class="pg-muted small mb-0">
+                        Explainable phishing website detection and threat intelligence built on
+                        independently trained local ML models and offline lexical analysis.
+                    </p>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <h2 class="pg-footer-heading">Platform</h2>
+                    <ul class="list-unstyled pg-footer-links mb-0">
+                        <li><a href="{{ url_for('main.index') }}#scanner">URL Scanner</a></li>
+                        <li><a href="{{ url_for('main.index') }}#features">Feature Showcase</a></li>
+                        <li><a href="{{ url_for('main.index') }}#how-it-works">How It Works</a></li>
+                        <li><a href="{{ url_for('main.index') }}#system-status">System Status</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-4">
+                    <h2 class="pg-footer-heading">Diagnostics &amp; Guarantees</h2>
+                    <ul class="list-unstyled pg-footer-links mb-0">
+                        <li><a href="{{ url_for('main.health_check') }}">Root Health Check (/health)</a></li>
+                        <li><a href="{{ url_for('api.api_health') }}">REST API Health (/api/health)</a></li>
+                        <li class="pg-muted small pt-1">Zero external AI prediction APIs &middot; No auto-crawling</li>
+                    </ul>
+                </div>
+            </div>
+
+            <hr class="pg-divider my-3">
+
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 small pg-muted">
+                <span>PHISHGUARD AI &middot; Obsidian Gold Security Platform</span>
+                <span>Local-First ML &middot; Light &amp; Dark Accessible Design</span>
+            </div>
         </div>
     </footer>
+
+    <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
 </body>
 </html>

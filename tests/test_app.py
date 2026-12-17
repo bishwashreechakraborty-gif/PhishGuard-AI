@@ -1,4 +1,4 @@
-"""Foundation tests for the PHISHGUARD AI Flask app, database, and static assets."""
+"""Foundation and Day 2 UI/API tests for the PHISHGUARD AI Flask app."""
 
 import pytest
 
@@ -14,15 +14,27 @@ def client():
         yield test_client
 
 
-def test_homepage_renders_obsidian_gold_light_default(client):
-    """Homepage responds 200 and defaults to Light Mode on first visit."""
+def test_homepage_renders_day2_sections_and_light_default(client):
+    """Homepage responds 200, defaults to Light Mode, and renders all Day 2 sections."""
     response = client.get("/")
     assert response.status_code == 200
     html = response.get_data(as_text=True)
     assert 'data-theme="light"' in html
+    assert 'data-bs-theme="light"' in html
     assert "PHISHGUARD AI" in html
     assert 'id="theme-toggle"' in html
-    assert "Training Required" in html
+    assert 'id="pgNavbarContent"' in html
+    assert 'href="/#scanner"' in html
+    assert 'href="/#features"' in html
+    assert 'href="/#how-it-works"' in html
+    assert 'href="/#system-status"' in html
+    assert 'href="/api/health"' in html
+    assert 'id="url-scan-form"' in html
+    assert 'id="url-input"' in html
+    assert 'id="scan-submit-btn"' in html
+    assert "Feature Showcase" in html or "Core Capabilities" in html
+    assert "How PHISHGUARD AI Evaluates a URL" in html
+    assert "<footer" in html
 
 
 def test_health_endpoints_return_ok_and_missing_model_status(client):
@@ -39,18 +51,44 @@ def test_health_endpoints_return_ok_and_missing_model_status(client):
         assert "training is required" in data["ml_model"]["message"].lower()
 
 
-def test_static_css_and_js_load(client):
-    """Static CSS and JS foundation assets are served cleanly."""
-    css_resp = client.get("/static/css/style.css")
-    assert css_resp.status_code == 200
-    css_text = css_resp.get_data(as_text=True)
+def test_static_css_js_and_bootstrap_assets_load(client):
+    """Local Bootstrap 5, Obsidian Gold CSS, and main.js load with 200."""
+    for asset_path in (
+        "/static/vendor/bootstrap/bootstrap.min.css",
+        "/static/vendor/bootstrap/bootstrap.bundle.min.js",
+        "/static/css/style.css",
+        "/static/js/main.js",
+    ):
+        resp = client.get(asset_path)
+        assert resp.status_code == 200
+
+    css_text = client.get("/static/css/style.css").get_data(as_text=True)
     assert 'data-theme="dark"' in css_text
     assert "prefers-reduced-motion" in css_text
 
-    js_resp = client.get("/static/js/main.js")
-    assert js_resp.status_code == 200
-    js_text = js_resp.get_data(as_text=True)
+    js_text = client.get("/static/js/main.js").get_data(as_text=True)
     assert "phishguard-theme" in js_text
+    assert "/api/scan" in js_text
+
+
+def test_api_scan_validates_url_and_never_fabricates_predictions(client):
+    """POST /api/scan validates input and refuses prediction without a local model."""
+    empty_resp = client.post("/api/scan", json={"url": ""})
+    assert empty_resp.status_code == 400
+    assert empty_resp.get_json()["status"] == "invalid_input"
+    assert empty_resp.get_json()["prediction"] is None
+
+    bad_scheme = client.post("/api/scan", json={"url": "ftp://example.com/file"})
+    assert bad_scheme.status_code == 400
+    assert bad_scheme.get_json()["status"] == "invalid_input"
+
+    valid_resp = client.post("/api/scan", json={"url": "https://example.com/login"})
+    assert valid_resp.status_code == 503
+    data = valid_resp.get_json()
+    assert data["status"] == "model_unavailable"
+    assert data["url_validated"] is True
+    assert data["prediction"] is None
+    assert "training is required" in data["message"].lower()
 
 
 def test_sqlite_connection_in_app_context():

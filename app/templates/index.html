@@ -1,80 +1,321 @@
 {% extends "base.html" %}
 
-{% block title %}{{ app_name or "PHISHGUARD AI" }} – Foundation{% endblock %}
+{% block title %}{{ app_name or "PHISHGUARD AI" }} – Explainable Phishing URL Detection{% endblock %}
 
 {% block content %}
+<div class="container py-4 py-lg-5">
 {% if error_code %}
-<section class="pg-card pg-error-card" role="alert">
-    <span class="pg-eyebrow">HTTP {{ error_code }}</span>
-    <h1>{{ error_message }}</h1>
-    <p class="pg-muted">Return to the PHISHGUARD AI foundation overview.</p>
-    <a href="{{ url_for('main.index') }}" class="pg-btn pg-btn-primary">Back to Home</a>
-</section>
+    <section class="pg-card pg-error-card mx-auto" style="max-width: 680px;" role="alert">
+        <span class="pg-eyebrow">HTTP {{ error_code }}</span>
+        <h1 class="h2 fw-bold mb-2">{{ error_message }}</h1>
+        <p class="pg-muted mb-4">Return to the PHISHGUARD AI landing page or inspect system health.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('main.index') }}" class="btn pg-btn-primary">Back to Home</a>
+            <a href="{{ url_for('api.api_health') }}" class="btn pg-btn-outline">Inspect API Health</a>
+        </div>
+    </section>
 {% else %}
-<section class="pg-hero pg-card">
-    <div class="pg-hero-copy">
-        <span class="pg-eyebrow">Phase 0 &middot; System Foundation Ready</span>
-        <h1>{{ app_name }}</h1>
-        <p class="pg-lead">
-            An AI-powered, explainable phishing website detection and threat intelligence
-            platform built on independently trained, local machine learning models.
-        </p>
-        <div class="pg-actions">
-            <a href="{{ url_for('api.api_health') }}" class="pg-btn pg-btn-primary">Inspect Health JSON</a>
-            <span class="pg-version-tag">Build {{ app_version }}</span>
-        </div>
-    </div>
-</section>
 
-<section class="pg-status-grid" aria-label="System Readiness Overview">
-    <article class="pg-card pg-status-card">
-        <div class="pg-card-header">
-            <h2>Web &amp; API Core</h2>
-            <span class="pg-status-pill pg-status-ok">Active</span>
-        </div>
-        <p class="pg-muted">
-            Flask application factory, centralized environment configuration, and modular
-            web/API blueprints are initialized.
-        </p>
-    </article>
+    <!-- Hero Section -->
+    <section class="pg-hero pg-card mb-5" aria-labelledby="hero-heading">
+        <div class="row align-items-center g-4">
+            <div class="col-12 col-lg-7">
+                <span class="pg-eyebrow">Local-First Cybersecurity &amp; Explainable ML</span>
+                <h1 id="hero-heading" class="pg-hero-title">
+                    Defend Against Phishing URLs With
+                    <span class="pg-gold-accent">Transparent Local Intelligence</span>
+                </h1>
+                <p class="pg-lead mb-4">
+                    PHISHGUARD AI analyzes URL structure and lexical signals offline using independently
+                    trained machine learning models—delivering calibrated risk context and explainable
+                    feature attributions without external AI APIs or unsafe link crawling.
+                </p>
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <a href="#scanner" class="btn pg-btn-primary">Inspect a URL</a>
+                    <a href="#how-it-works" class="btn pg-btn-outline">How It Works</a>
+                    <span class="pg-version-tag">Build {{ app_version }}</span>
+                </div>
+            </div>
 
-    <article class="pg-card pg-status-card">
-        <div class="pg-card-header">
-            <h2>SQLite Storage</h2>
-            {% if db_status and db_status.connected %}
-            <span class="pg-status-pill pg-status-ok">Connected</span>
-            {% else %}
-            <span class="pg-status-pill pg-status-warn">Unavailable</span>
-            {% endif %}
+            <div class="col-12 col-lg-5">
+                <aside class="pg-telemetry-panel" aria-label="Security Architecture Telemetry">
+                    <div class="pg-telemetry-header">
+                        <span class="pg-telemetry-dot" aria-hidden="true"></span>
+                        <span>Platform Architecture Summary</span>
+                    </div>
+                    <dl class="pg-telemetry-list mb-0">
+                        <div class="pg-telemetry-row">
+                            <dt>Inference Mode</dt>
+                            <dd>100% Local &amp; Offline</dd>
+                        </div>
+                        <div class="pg-telemetry-row">
+                            <dt>External AI APIs</dt>
+                            <dd>Prohibited (0 Calls)</dd>
+                        </div>
+                        <div class="pg-telemetry-row">
+                            <dt>URL Fetching</dt>
+                            <dd>Disabled (Lexical Only)</dd>
+                        </div>
+                        <div class="pg-telemetry-row">
+                            <dt>Model Status</dt>
+                            <dd>
+                                {% if model_status and model_status.available %}
+                                    <span class="pg-status-pill pg-status-ok">Artifact Ready</span>
+                                {% else %}
+                                    <span class="pg-status-pill pg-status-pending">Training Required</span>
+                                {% endif %}
+                            </dd>
+                        </div>
+                    </dl>
+                </aside>
+            </div>
         </div>
-        <p class="pg-muted">
-            Local SQLite &amp; SQLAlchemy foundation is configured for future scan history,
-            model metadata, and application settings.
-        </p>
-    </article>
+    </section>
 
-    <article class="pg-card pg-status-card">
-        <div class="pg-card-header">
-            <h2>Local ML Engine</h2>
-            {% if model_status and model_status.available %}
-            <span class="pg-status-pill pg-status-ok">Artifact Found</span>
-            {% else %}
-            <span class="pg-status-pill pg-status-pending">Training Required</span>
-            {% endif %}
+    <!-- URL Input & Scan Section -->
+    <section id="scanner" class="pg-section mb-5" aria-labelledby="scanner-heading">
+        <div class="pg-card pg-scanner-card">
+            <div class="row align-items-end g-3 mb-3">
+                <div class="col-12 col-lg-8">
+                    <span class="pg-eyebrow">Offline Lexical Inspection</span>
+                    <h2 id="scanner-heading" class="h3 fw-bold mb-1">URL Threat Scanner</h2>
+                    <p class="pg-muted mb-0">
+                        Submit a suspicious or benign URL to verify syntax and query the local ML pipeline.
+                        Submitted links are never visited or fetched.
+                    </p>
+                </div>
+                <div class="col-12 col-lg-4 text-lg-end">
+                    <button type="button" id="sample-url-btn" class="btn btn-sm pg-btn-outline">
+                        Insert Sample URL
+                    </button>
+                </div>
+            </div>
+
+            <form id="url-scan-form" class="pg-scan-form" novalidate>
+                <label for="url-input" class="form-label fw-semibold">Target URL</label>
+                <div class="row g-2 align-items-stretch">
+                    <div class="col-12 col-md-9">
+                        <input
+                            type="url"
+                            id="url-input"
+                            name="url"
+                            class="form-control form-control-lg pg-url-input"
+                            placeholder="https://example.com/account/login"
+                            maxlength="2048"
+                            autocomplete="off"
+                            spellcheck="false"
+                            aria-describedby="url-input-help"
+                            required
+                        >
+                    </div>
+                    <div class="col-12 col-md-3 d-grid">
+                        <button type="submit" id="scan-submit-btn" class="btn btn-lg pg-btn-primary pg-scan-btn">
+                            <span id="scan-spinner" class="pg-spinner d-none" aria-hidden="true"></span>
+                            <span id="scan-btn-text">Scan URL</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="url-input-help" class="form-text pg-muted mt-2">
+                    Requires <code>http://</code> or <code>https://</code>. Predictions remain disabled until a local model is trained—no fake scores will ever be displayed.
+                </div>
+            </form>
+
+            <div id="scan-result-panel" class="pg-scan-result d-none mt-4" role="status" aria-live="polite">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                    <strong id="scan-result-title">Scan Status</strong>
+                    <span id="scan-result-badge" class="pg-status-pill pg-status-pending">Pending</span>
+                </div>
+                <p id="scan-result-message" class="mb-2"></p>
+                <p id="scan-result-meta" class="small pg-muted mb-0"></p>
+            </div>
         </div>
-        <p class="pg-muted">
-            {{ model_status.message if model_status else "Local model status unavailable." }}
-        </p>
-    </article>
-</section>
+    </section>
 
-<section class="pg-card pg-notice-card">
-    <h2>Foundation Guarantees</h2>
-    <ul class="pg-list">
-        <li><strong>Strict Local Inference:</strong> No external AI or hosted prediction APIs are used.</li>
-        <li><strong>No Fabricated Outputs:</strong> Predictions remain disabled until a real local model is trained and validated.</li>
-        <li><strong>Safe Offline Design:</strong> Submitted URLs will be analyzed lexically without automated fetching.</li>
-    </ul>
-</section>
+    <!-- Feature Showcase Section -->
+    <section id="features" class="pg-section mb-5" aria-labelledby="features-heading">
+        <div class="pg-section-header mb-4">
+            <span class="pg-eyebrow">Core Capabilities</span>
+            <h2 id="features-heading" class="h3 fw-bold mb-2">Built for Scientific Rigor &amp; Operational Security</h2>
+            <p class="pg-muted mb-0">
+                Every component is engineered for offline reliability, transparent evaluation, and clean full-stack modularity.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-md-6 col-lg-4">
+                <article class="pg-card pg-feature-card h-100">
+                    <span class="pg-feature-index">01</span>
+                    <h3 class="h5 fw-bold">Independent Local ML</h3>
+                    <p class="pg-muted mb-0">
+                        Models are trained locally with Scikit-learn and XGBoost. No external LLM or third-party classification APIs are ever invoked.
+                    </p>
+                </article>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <article class="pg-card pg-feature-card h-100">
+                    <span class="pg-feature-index">02</span>
+                    <h3 class="h5 fw-bold">Zero-Fetch Lexical Engine</h3>
+                    <p class="pg-muted mb-0">
+                        Extracts structural, entropy, Punycode, and keyword features straight from the URL string without touching live phishing hosts.
+                    </p>
+                </article>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <article class="pg-card pg-feature-card h-100">
+                    <span class="pg-feature-index">03</span>
+                    <h3 class="h5 fw-bold">SHAP Explainability</h3>
+                    <p class="pg-muted mb-0">
+                        Planned local SHAP attributions reveal exactly which URL characteristics pushed a score toward benign or phishing.
+                    </p>
+                </article>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <article class="pg-card pg-feature-card h-100">
+                    <span class="pg-feature-index">04</span>
+                    <h3 class="h5 fw-bold">Calibrated Risk Scoring</h3>
+                    <p class="pg-muted mb-0">
+                        Distinguishes raw classifier outputs, calibrated probabilities, operating thresholds, and user-facing risk scores.
+                    </p>
+                </article>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <article class="pg-card pg-feature-card h-100">
+                    <span class="pg-feature-index">05</span>
+                    <h3 class="h5 fw-bold">Leakage-Free Research</h3>
+                    <p class="pg-muted mb-0">
+                        Structured around duplicate removal, domain-grouped splits, temporal checks, and cross-dataset generalization experiments.
+                    </p>
+                </article>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <article class="pg-card pg-feature-card h-100">
+                    <span class="pg-feature-index">06</span>
+                    <h3 class="h5 fw-bold">Obsidian Gold Dual Theme</h3>
+                    <p class="pg-muted mb-0">
+                        Defaults to high-contrast Light Mode on first visit with persistent Dark Cybersecurity Mode and reduced-motion accessibility.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="pg-section mb-5" aria-labelledby="how-heading">
+        <div class="pg-card">
+            <div class="pg-section-header mb-4">
+                <span class="pg-eyebrow">Detection Pipeline</span>
+                <h2 id="how-heading" class="h3 fw-bold mb-2">How PHISHGUARD AI Evaluates a URL</h2>
+                <p class="pg-muted mb-0">
+                    A deterministic four-stage architecture guarantees parity between offline research experiments and live Flask inference.
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="pg-step-box h-100">
+                        <span class="pg-step-num">Step 01</span>
+                        <h3 class="h6 fw-bold mt-2">Input Sanitization</h3>
+                        <p class="pg-muted small mb-0">
+                            Validates scheme, length, and structure safely in memory without performing any DNS or HTTP request to the target site.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="pg-step-box h-100">
+                        <span class="pg-step-num">Step 02</span>
+                        <h3 class="h6 fw-bold mt-2">Lexical Extraction</h3>
+                        <p class="pg-muted small mb-0">
+                            Computes character entropy, subdomain depth, IP/Punycode flags, and token statistics using the shared feature dictionary.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="pg-step-box h-100">
+                        <span class="pg-step-num">Step 03</span>
+                        <h3 class="h6 fw-bold mt-2">Local ML &amp; Calibration</h3>
+                        <p class="pg-muted small mb-0">
+                            Verifies schema version compatibility and scores features through a locally saved, probability-calibrated model artifact.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="pg-step-box h-100">
+                        <span class="pg-step-num">Step 04</span>
+                        <h3 class="h6 fw-bold mt-2">Explain &amp; Record</h3>
+                        <p class="pg-muted small mb-0">
+                            Generates local SHAP feature contributions and stores auditable scan records inside the local SQLite database.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- System Readiness Section -->
+    <section id="system-status" class="pg-section" aria-labelledby="status-heading">
+        <div class="pg-section-header mb-4">
+            <span class="pg-eyebrow">Live Diagnostics</span>
+            <h2 id="status-heading" class="h3 fw-bold mb-2">System Readiness Status</h2>
+            <p class="pg-muted mb-0">
+                Real-time backend status reported directly from Flask, SQLite, and the local model loader.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-md-4">
+                <article class="pg-card pg-status-card h-100">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <h3 class="h6 fw-bold mb-0">Web &amp; API Core</h3>
+                        <span class="pg-status-pill pg-status-ok">Active</span>
+                    </div>
+                    <p class="pg-muted small mb-0">
+                        Flask application factory, centralized configuration, and web/REST blueprints are operational.
+                    </p>
+                </article>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <article class="pg-card pg-status-card h-100">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <h3 class="h6 fw-bold mb-0">SQLite Storage</h3>
+                        {% if db_status and db_status.connected %}
+                        <span class="pg-status-pill pg-status-ok">Connected</span>
+                        {% else %}
+                        <span class="pg-status-pill pg-status-warn">Unavailable</span>
+                        {% endif %}
+                    </div>
+                    <p class="pg-muted small mb-0">
+                        Local SQLite &amp; SQLAlchemy engine verified for upcoming scan history and model metadata storage.
+                    </p>
+                </article>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <article class="pg-card pg-status-card h-100">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <h3 class="h6 fw-bold mb-0">Local ML Engine</h3>
+                        {% if model_status and model_status.available %}
+                        <span class="pg-status-pill pg-status-ok">Artifact Found</span>
+                        {% else %}
+                        <span class="pg-status-pill pg-status-pending">Training Required</span>
+                        {% endif %}
+                    </div>
+                    <p class="pg-muted small mb-0">
+                        {{ model_status.message if model_status else "Local model status unavailable." }}
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
+
 {% endif %}
+</div>
 {% endblock %}

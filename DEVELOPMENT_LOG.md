@@ -66,3 +66,39 @@ Completed and verified. All Day 1 deliverables are present, working, and ready f
 
 ### Next Implementation Requirements (Day 2)
 - Await Day 2 authorization (e.g., dataset exploration/provenance auditing, literature review, or database/URL validation model design).
+
+---
+
+## Day 2 – Professional UI Development (2026-12-17)
+
+### Status
+Completed and verified. Built the responsive **Obsidian Gold** landing page using locally bundled Bootstrap 5.3.3, modern HTML5/CSS3/JS, Light Mode default with persistent Dark Cybersecurity Mode toggle, and an honest URL scanner connected to `POST /api/scan` (no fake predictions).
+
+### Inspection & Preservation Summary
+- Inspected Day 1 templates (`base.html`, `index.html`), CSS (`style.css`), JS (`main.js`), routes (`main_routes.py`, `api_routes.py`), and `tests/test_app.py`.
+- Preserved Flask factory, SQLite readiness, ML boundaries, and existing `/health` and `/api/health` contracts.
+
+### Files Created
+- `app/static/vendor/bootstrap/bootstrap.min.css` (Bootstrap 5.3.3 CSS, bundled locally for offline support)
+- `app/static/vendor/bootstrap/bootstrap.bundle.min.js` (Bootstrap 5.3.3 JS bundle, bundled locally for offline support)
+
+### Files Modified
+- `app/templates/base.html`: Integrated local Bootstrap 5.3.3, responsive sticky navbar with mobile collapse toggler, working section/API links, Light/Dark toggle, and multi-column responsive footer.
+- `app/templates/index.html`: Built the complete landing page with Hero section, Architecture Telemetry panel, URL Input & Scan section (`#url-scan-form`), Feature Showcase (6 cards), How-It-Works 4-step pipeline, and System Readiness section.
+- `app/static/css/style.css`: Styled all Day 2 sections using Obsidian Gold Light Mode (default) and Dark Cybersecurity Mode tokens, plus reduced-motion accessibility support.
+- `app/static/js/main.js`: Added `data-bs-theme` synchronization, mobile navbar auto-collapse, Sample URL quick-fill button, and `fetch('/api/scan')` handling with loading spinner and honest `Model Training Required` / validation feedback.
+- `app/routes/api_routes.py`: Added offline `validate_submitted_url()` helper and `POST /api/scan` endpoint returning `400` on invalid input and `503` (`ModelNotTrainedError`) when no trained model exists.
+- `tests/test_app.py`: Expanded test suite to verify Day 2 landing sections, navigation links, local Bootstrap assets, and `POST /api/scan` validation/no-fake-prediction behavior.
+- `README.md` & `DEVELOPMENT_LOG.md`: Updated frontend stack and Day 2 status.
+
+### Tests & Verification Performed
+- `.\.venv\Scripts\python.exe -m pytest -v`: Run after final edits (see output recorded in Day 2 report).
+- Live Flask server probe (`run.py`): Verified HTTP 200 on `/`, `/health`, `/api/health`, Bootstrap CSS/JS, `style.css`, `main.js`, plus `400` and `503` on `POST /api/scan`.
+- Untested in live browser viewport: Interactive mobile drawer collapse and Light/Dark visual inspection in a desktop/mobile browser window.
+
+### Remaining Issues
+- Predictions remain disabled (`503 model_unavailable`) until datasets are audited and local ML models are trained.
+- Visual layout responsiveness and interactive theme toggle should be visually spot-checked in a local browser.
+
+### Next Implementation Requirements (Day 3)
+- Await Day 3 authorization (e.g., dataset selection/provenance auditing, database schema design, or offline lexical feature design).
