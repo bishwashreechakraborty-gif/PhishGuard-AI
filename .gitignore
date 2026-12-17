@@ -1,0 +1,62 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python Bytecode & Caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Jupyter Notebook Checkpoints
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# Local SQLite Databases & Flask Instance
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Trained Model Artifacts & Large Archives (track metadata/configs, ignore large binaries unless approved)
+models/trained/*.joblib
+models/trained/*.pkl
+models/trained/*.bin
+models/trained/*.onnx
+models/archives/*
+!models/archives/.gitkeep
+
+# Research Raw / Large Datasets & Temporary Outputs
+research/datasets/raw/*
+research/datasets/processed/*
+research/datasets/external/*
+!research/datasets/raw/.gitkeep
+!research/datasets/processed/.gitkeep
+!research/datasets/external/.gitkeep
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*.log

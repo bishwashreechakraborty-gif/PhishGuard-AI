@@ -1,0 +1,36 @@
+# PHISHGUARD AI – Research Log
+
+## Research Objective
+
+Develop a scientifically rigorous, reproducible, explainable phishing URL detection study grounded in locally trained machine learning models, leakage-free evaluation protocols, probability calibration, adversarial perturbation analysis, and SHAP-based interpretability.
+
+## Initial Research Direction
+
+- **Primary Focus:** Purely lexical and structural URL features extractable offline without visiting target websites.
+- **Evaluation Rigor:** Evaluate not only standard stratified splits, but also domain-grouped, temporal (where timestamps exist), and cross-dataset generalization.
+- **Interpretability & Calibration:** Clearly separate raw model scores, calibrated phishing probabilities, binary threshold decisions, and application risk scores.
+
+## Planned Dataset Investigation
+
+- `TODO`: Audit candidate public datasets (e.g., UCI PhiUSIIL Phishing URL Dataset, UCI Phishing Websites Dataset, vetted Kaggle phishing URL datasets) for license, provenance, label definitions, duplicates, missing values, and domain leakage.
+
+## Planned Experimental Methodology
+
+- `TODO`: Baseline-to-ensemble model progression (Logistic Regression, Decision Tree, Random Forest, Extra Trees, SVM, Gradient Boosting, XGBoost).
+- `TODO`: Planned research experiments A–L (feature group comparison, ablation, hyperparameter sensitivity, domain-grouped, temporal, cross-dataset, calibration, thresholding, adversarial perturbations, SHAP explainability, importance stability).
+
+## Decisions Still Pending
+
+- `TODO`: Final primary and cross-dataset benchmark selection.
+- `TODO`: Exact lexical feature set v1.0 specification in `FEATURE_DICTIONARY.md`.
+- `TODO`: Target false-positive vs. recall operating thresholds.
+
+## Chronological Log
+
+### Initialization Phase (2026-12-17)
+- Created `research/` workspace structure (`datasets/`, `dataset_documentation/`, `notebooks/`, `experiments/`, `results/`, `figures/`, `literature_review/`, `research_questions/`, `methodology/`, `paper_drafts/`, `references/`).
+- Initialized documentation templates with `TODO` markers; no datasets downloaded and no experiments conducted yet.
+
+### Day 1 – Project Foundation (2026-12-17)
+- Verified `research/` directory structure and template files remain intact.
+- Confirmed zero ML training, dataset ingestion, or experimental claims were introduced during Day 1 foundation verification.

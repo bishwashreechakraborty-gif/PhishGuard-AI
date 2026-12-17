@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PHISHGUARD AI{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</head>
+<body>
+    <header class="pg-header">
+        <div class="pg-container pg-header-inner">
+            <a href="{{ url_for('main.index') }}" class="pg-brand" aria-label="PHISHGUARD AI Home">
+                <span class="pg-brand-mark" aria-hidden="true">PG</span>
+                <span class="pg-brand-text">
+                    <strong>PHISHGUARD AI</strong>
+                    <small>Explainable Phishing Threat Intelligence</small>
+                </span>
+            </a>
+
+            <nav class="pg-nav" aria-label="Primary Navigation">
+                <span class="pg-badge pg-badge-gold">Initialization Shell</span>
+                <button
+                    type="button"
+                    id="theme-toggle"
+                    class="pg-theme-toggle"
+                    aria-label="Switch color theme"
+                    aria-pressed="false"
+                >
+                    <span class="pg-theme-indicator" aria-hidden="true"></span>
+                    <span id="theme-toggle-label">Dark Mode</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="pg-main">
+        <div class="pg-container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="pg-footer">
+        <div class="pg-container pg-footer-inner">
+            <span>PHISHGUARD AI &middot; Obsidian Gold Foundation</span>
+            <span>Local-First ML &middot; Offline Lexical Architecture</span>
+        </div>
+    </footer>
+</body>
+</html>

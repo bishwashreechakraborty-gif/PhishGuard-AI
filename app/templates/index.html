@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name or "PHISHGUARD AI" }} – Foundation{% endblock %}
+
+{% block content %}
+{% if error_code %}
+<section class="pg-card pg-error-card" role="alert">
+    <span class="pg-eyebrow">HTTP {{ error_code }}</span>
+    <h1>{{ error_message }}</h1>
+    <p class="pg-muted">Return to the PHISHGUARD AI foundation overview.</p>
+    <a href="{{ url_for('main.index') }}" class="pg-btn pg-btn-primary">Back to Home</a>
+</section>
+{% else %}
+<section class="pg-hero pg-card">
+    <div class="pg-hero-copy">
+        <span class="pg-eyebrow">Phase 0 &middot; System Foundation Ready</span>
+        <h1>{{ app_name }}</h1>
+        <p class="pg-lead">
+            An AI-powered, explainable phishing website detection and threat intelligence
+            platform built on independently trained, local machine learning models.
+        </p>
+        <div class="pg-actions">
+            <a href="{{ url_for('api.api_health') }}" class="pg-btn pg-btn-primary">Inspect Health JSON</a>
+            <span class="pg-version-tag">Build {{ app_version }}</span>
+        </div>
+    </div>
+</section>
+
+<section class="pg-status-grid" aria-label="System Readiness Overview">
+    <article class="pg-card pg-status-card">
+        <div class="pg-card-header">
+            <h2>Web &amp; API Core</h2>
+            <span class="pg-status-pill pg-status-ok">Active</span>
+        </div>
+        <p class="pg-muted">
+            Flask application factory, centralized environment configuration, and modular
+            web/API blueprints are initialized.
+        </p>
+    </article>
+
+    <article class="pg-card pg-status-card">
+        <div class="pg-card-header">
+            <h2>SQLite Storage</h2>
+            {% if db_status and db_status.connected %}
+            <span class="pg-status-pill pg-status-ok">Connected</span>
+            {% else %}
+            <span class="pg-status-pill pg-status-warn">Unavailable</span>
+            {% endif %}
+        </div>
+        <p class="pg-muted">
+            Local SQLite &amp; SQLAlchemy foundation is configured for future scan history,
+            model metadata, and application settings.
+        </p>
+    </article>
+
+    <article class="pg-card pg-status-card">
+        <div class="pg-card-header">
+            <h2>Local ML Engine</h2>
+            {% if model_status and model_status.available %}
+            <span class="pg-status-pill pg-status-ok">Artifact Found</span>
+            {% else %}
+            <span class="pg-status-pill pg-status-pending">Training Required</span>
+            {% endif %}
+        </div>
+        <p class="pg-muted">
+            {{ model_status.message if model_status else "Local model status unavailable." }}
+        </p>
+    </article>
+</section>
+
+<section class="pg-card pg-notice-card">
+    <h2>Foundation Guarantees</h2>
+    <ul class="pg-list">
+        <li><strong>Strict Local Inference:</strong> No external AI or hosted prediction APIs are used.</li>
+        <li><strong>No Fabricated Outputs:</strong> Predictions remain disabled until a real local model is trained and validated.</li>
+        <li><strong>Safe Offline Design:</strong> Submitted URLs will be analyzed lexically without automated fetching.</li>
+    </ul>
+</section>
+{% endif %}
+{% endblock %}
