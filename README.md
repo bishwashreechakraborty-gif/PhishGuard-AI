@@ -29,7 +29,7 @@ PhishGuard Ai/
 │   ├── __init__.py              # Flask application factory & error handlers (400/404/405/500)
 │   ├── models/                  # SQLAlchemy models (User, URLScanHistory) & DB initialization
 │   ├── ml/                      # Offline feature extractor, preprocessor, local model loader boundaries
-│   ├── services/                # Prediction and SHAP explanation service boundaries
+│   ├── services/                # URL validation engine (url_validator.py), prediction, and explanation boundaries
 │   ├── routes/                  # Web UI (main_routes.py) and REST API (api_routes.py)
 │   ├── templates/               # Jinja2 HTML templates (base.html, index.html)
 │   └── static/                  # Obsidian Gold CSS, theme JS, local Bootstrap 5, and assets
@@ -127,7 +127,7 @@ Then visit `http://127.0.0.1:5000/` for the Obsidian Gold landing page, or `http
 
 ## Current Development Status
 
-**Phase:** Day 3 – Backend and Database complete.
-- Flask application factory (`app/__init__.py`), Blueprints (`main_bp`, `api_bp`), centralized development/testing/production config (`config.py`), and JSON/HTML error handlers (`400`, `404`, `405`, `500`) are implemented.
-- SQLAlchemy `User` and `URLScanHistory` models, `scripts/init_db.py`, and table reporting in `/health` and `/api/health` are active and verified.
-- No ML datasets have been downloaded and no ML models have been trained yet; `POST /api/scan` continues to validate URLs offline and return `503 model_unavailable` honestly.
+**Phase:** Day 4 – URL Validation Engine complete.
+- Implemented offline `URLValidationService` (`app/services/url_validator.py`) covering URL format/length/encoding checks, strict `http`/`https` scheme enforcement, domain/TLD/subdomain extraction, IPv4 & IPv6 literal handling, IDN Unicode-to-Punycode handling, Punycode (`xn--`) detection, URL normalization, structural risk flags, and clear error codes/messages without ever visiting submitted URLs.
+- Integrated `URLValidationService` into `POST /api/scan` and added `POST /api/validate-url`, with updated UI diagnostic feedback in `main.js`.
+- No ML datasets have been downloaded and no ML models have been trained yet; `POST /api/scan` continues to return `503 model_unavailable` honestly after offline validation.

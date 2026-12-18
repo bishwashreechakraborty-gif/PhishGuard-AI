@@ -2,9 +2,12 @@
 
 from app.services.explanation_service import ExplanationNotReadyError, ExplanationService
 from app.services.prediction_service import PredictionService
+from app.services.url_validator import URLValidationResult, URLValidationService
 
 __all__ = [
     "PredictionService",
     "ExplanationService",
     "ExplanationNotReadyError",
+    "URLValidationService",
+    "URLValidationResult",
 ]

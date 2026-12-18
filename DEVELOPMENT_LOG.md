@@ -140,3 +140,35 @@ Completed and verified. Implemented SQLAlchemy `User` and `URLScanHistory` model
 
 ### Next Implementation Requirements (Day 4)
 - Await Day 4 authorization (e.g., scan history persistence/endpoints, authentication, or dataset research/feature engineering).
+
+---
+
+## Day 4 – URL Validation Engine (2026-12-18)
+
+### Status
+Completed and verified. Built the offline `URLValidationService` (`app/services/url_validator.py`) and integrated it into `/api/scan`, `/api/validate-url`, and frontend diagnostics without ever visiting submitted URLs.
+
+### Inspection & Preservation Summary
+- Inspected `app/services/__init__.py`, `app/services/prediction_service.py`, `app/routes/api_routes.py`, `app/static/js/main.js`, `requirements.txt`, and ran the 13 existing Day 3 tests.
+- Preserved existing database models, health endpoints, and safe missing-model `503` behavior.
+
+### Files Created
+- `app/services/url_validator.py`: Offline `URLValidationService` and `URLValidationResult` implementing format validation, `http`/`https` scheme validation, domain/TLD/subdomain extraction, IPv4 & IPv6 parsing, IDN (`idna`) handling, Punycode (`xn--`) detection, URL normalization, suspicious structure detection, and detailed error messages/codes.
+- `tests/test_url_validator.py`: Comprehensive Pytest unit suite covering legitimate, IPv4/IPv6, IDN/Punycode, malformed/dangerous-scheme, and structurally suspicious URLs.
+
+### Files Modified
+- `app/services/__init__.py`: Exported `URLValidationService` and `URLValidationResult`.
+- `app/routes/api_routes.py`: Replaced the basic Day 2 URL check with `URLValidationService`, added `POST /api/validate-url`, and returned structured `validation` metadata in `POST /api/scan` (`503 model_unavailable`) and `error_code` (`400 invalid_input`).
+- `app/static/js/main.js`: Displayed normalized URL, host/host_type, and structural flags from `/api/scan` while keeping honest `Local ML Model Required` messaging.
+- `tests/test_app.py`: Added `test_api_validate_url_endpoint` and verified `validation` payload on `POST /api/scan`.
+- `README.md` & `DEVELOPMENT_LOG.md`: Updated architecture summary and Day 4 log.
+
+### Tests & Verification Performed
+- Executed `.\.venv\Scripts\python.exe -m pytest -v` and live Flask HTTP probes against `/api/validate-url` and `/api/scan` after final edits (see Day 4 completion report for exact counts and output).
+
+### Remaining Issues
+- URL validation runs strictly offline on lexical syntax (no DNS/WHOIS/HTTP checks by design).
+- Phishing classification remains disabled (`503 model_unavailable`) until datasets and local ML models are built.
+
+### Next Implementation Requirements (Day 5)
+- Await Day 5 authorization (e.g., security hardening/headers/rate limiting, scan history persistence, or dataset/feature research).

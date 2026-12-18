@@ -89,8 +89,25 @@ def test_api_scan_validates_url_and_never_fabricates_predictions(client):
     data = valid_resp.get_json()
     assert data["status"] == "model_unavailable"
     assert data["url_validated"] is True
+    assert data["validation"]["domain"] == "example.com"
     assert data["prediction"] is None
     assert "training is required" in data["message"].lower()
+
+
+def test_api_validate_url_endpoint(client):
+    """POST /api/validate-url inspects valid and invalid URLs offline."""
+    ok_resp = client.post("/api/validate-url", json={"url": "https://xn--pypal-4ve.com/login"})
+    assert ok_resp.status_code == 200
+    ok_data = ok_resp.get_json()
+    assert ok_data["is_valid"] is True
+    assert ok_data["is_punycode"] is True
+    assert "punycode_domain" in ok_data["suspicious_flags"]
+
+    bad_resp = client.post("/api/validate-url", json={"url": "javascript:alert(1)"})
+    assert bad_resp.status_code == 400
+    bad_data = bad_resp.get_json()
+    assert bad_data["is_valid"] is False
+    assert bad_data["error_code"] == "unsupported_scheme"
 
 
 def test_sqlite_connection_in_app_context():

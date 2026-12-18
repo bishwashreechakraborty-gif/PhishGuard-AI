@@ -137,15 +137,24 @@
                             meta: "Validation runs locally without visiting the URL.",
                         });
                     } else if (response.status === 503 || data.status === "model_unavailable") {
+                        const val = data.validation || {};
+                        const flags = Array.isArray(val.suspicious_flags) && val.suspicious_flags.length
+                            ? " | Structural flags: " + val.suspicious_flags.join(", ")
+                            : " | Structural flags: none";
+                        const domainInfo = val.domain
+                            ? " | Host: " + val.domain + " (" + (val.host_type || "domain") + ")"
+                            : "";
                         setResultPanel(resultPanel, resultElements, {
                             title: "Local ML Model Required",
                             badgeText: "Model Not Trained",
                             badgeClass: "pg-status-pending",
                             message: data.message || "No locally trained model is installed.",
                             meta:
-                                "Submitted URL syntax verified (" +
+                                "Normalized URL: " +
                                 (data.submitted_url || rawUrl) +
-                                "). Zero external AI APIs or live URL fetches occurred, and no fake prediction was generated.",
+                                domainInfo +
+                                flags +
+                                " — Zero external AI APIs or live URL fetches occurred, and no fake prediction was generated.",
                         });
                     } else {
                         setResultPanel(resultPanel, resultElements, {

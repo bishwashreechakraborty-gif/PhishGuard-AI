@@ -1,44 +1,14 @@
 """REST API routes for PHISHGUARD AI."""
 
-from urllib.parse import urlparse
-
 from flask import Blueprint, current_app, jsonify, request
 
 from app.ml.model_loader import LocalModelLoader, ModelNotTrainedError
 from app.models import check_db_connection, get_table_names
 from app.services.prediction_service import PredictionService
+from app.services.url_validator import URLValidationService
 
 api_bp = Blueprint("api", __name__)
-
-MAX_URL_LENGTH = 2048
-
-
-def validate_submitted_url(raw_url: object) -> tuple[bool, str, str]:
-    """Validate submitted URL syntax offline without connecting to the host.
-
-    Returns (is_valid, cleaned_url_or_empty, error_message_or_empty).
-    """
-    if not isinstance(raw_url, str):
-        return False, "", "Please provide a URL string."
-
-    cleaned = raw_url.strip()
-    if not cleaned:
-        return False, "", "Please enter a URL to scan."
-
-    if len(cleaned) > MAX_URL_LENGTH:
-        return False, "", f"URL exceeds maximum allowed length of {MAX_URL_LENGTH} characters."
-
-    if any(ch.isspace() for ch in cleaned) or any(ord(ch) < 32 for ch in cleaned):
-        return False, "", "URL cannot contain spaces or control characters."
-
-    parsed = urlparse(cleaned)
-    if parsed.scheme.lower() not in {"http", "https"}:
-        return False, "", "URL must begin with http:// or https://."
-
-    if not parsed.netloc or "." not in parsed.netloc and "localhost" not in parsed.netloc.lower():
-        return False, "", "URL must include a valid domain or host."
-
-    return True, cleaned, ""
+url_validator = URLValidationService()
 
 
 def build_health_payload() -> tuple[dict, int]:
@@ -49,7 +19,6 @@ def build_health_payload() -> tuple[dict, int]:
         metadata_dir=current_app.config["MODEL_METADATA_DIR"],
     )
     model_status = loader.get_status()
-
     tables = get_table_names() if db_ok else []
 
     payload = {
@@ -75,23 +44,33 @@ def api_health():
     return jsonify(payload), status_code
 
 
+@api_bp.post("/validate-url")
+def api_validate_url():
+    """Validate, normalize, and structurally inspect a URL offline."""
+    body = request.get_json(silent=True) or {}
+    validation = url_validator.validate(body.get("url"))
+    status_code = 200 if validation.is_valid else 400
+    return jsonify(validation.to_dict()), status_code
+
+
 @api_bp.post("/scan")
 def api_scan():
-    """Validate a submitted URL and invoke the local prediction service boundary.
+    """Validate a submitted URL offline and invoke the local prediction service.
 
     Never visits the submitted URL and never fabricates predictions when no
     locally trained model is installed.
     """
     body = request.get_json(silent=True) or {}
-    is_valid, cleaned_url, error_msg = validate_submitted_url(body.get("url"))
-    if not is_valid:
+    validation = url_validator.validate(body.get("url"))
+    if not validation.is_valid:
         return (
             jsonify(
                 {
                     "status": "invalid_input",
                     "url_validated": False,
+                    "error_code": validation.error_code,
                     "prediction": None,
-                    "message": error_msg,
+                    "message": validation.error_message,
                 }
             ),
             400,
@@ -104,7 +83,7 @@ def api_scan():
     service = PredictionService(model_loader=loader)
 
     try:
-        result = service.predict_url(cleaned_url)
+        result = service.predict_url(validation.normalized_url)
         return jsonify(result), 200
     except ModelNotTrainedError as exc:
         return (
@@ -112,7 +91,8 @@ def api_scan():
                 {
                     "status": "model_unavailable",
                     "url_validated": True,
-                    "submitted_url": cleaned_url,
+                    "submitted_url": validation.normalized_url,
+                    "validation": validation.to_dict(),
                     "prediction": None,
                     "message": str(exc),
                 }
