@@ -34,3 +34,7 @@ Develop a scientifically rigorous, reproducible, explainable phishing URL detect
 ### Day 1 – Project Foundation (2026-12-17)
 - Verified `research/` directory structure and template files remain intact.
 - Confirmed zero ML training, dataset ingestion, or experimental claims were introduced during Day 1 foundation verification.
+
+### Day 5 – Advanced URL Feature Extraction (Part 1) (2026-12-18)
+- Locked `FEATURE_SCHEMA_V1` (`v1.0.0`, 15 deterministic offline lexical features) in `app/ml/feature_extractor.py`.
+- Documented definitions, extraction logic, interpretations, and limitations for all 15 features in `FEATURE_DICTIONARY.md` to enforce training/inference parity.

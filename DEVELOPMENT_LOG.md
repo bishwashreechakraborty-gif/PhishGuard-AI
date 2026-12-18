@@ -172,3 +172,34 @@ Completed and verified. Built the offline `URLValidationService` (`app/services/
 
 ### Next Implementation Requirements (Day 5)
 - Await Day 5 authorization (e.g., security hardening/headers/rate limiting, scan history persistence, or dataset/feature research).
+
+---
+
+## Day 5 – Advanced URL Feature Extraction (2026-12-18)
+
+### Status
+Completed and verified. Implemented Part 1 of the offline lexical URL feature extraction engine (`FEATURE_SCHEMA_V1`, version `1.0.0`, 15 locked features) in `app/ml/feature_extractor.py` and documented all 15 features in `FEATURE_DICTIONARY.md`.
+
+### Inspection & Preservation Summary
+- Inspected `app/ml/__init__.py`, `app/ml/feature_extractor.py`, `FEATURE_DICTIONARY.md`, `tests/test_features.py`, and ran the 45 existing Day 4 tests.
+- Preserved `FeaturePreprocessor`, `LocalModelLoader`, `PredictionService`, `ExplanationService`, and `URLValidationService`.
+
+### Files Created
+- None (implemented within existing `app/ml/feature_extractor.py` and `tests/test_features.py` boundaries).
+
+### Files Modified
+- `app/ml/feature_extractor.py`: Added reusable helper functions (`count_char`, `count_digits`, `count_special_chars`, `is_ip_literal`, `count_subdomains`, `count_query_params`, `has_suspicious_port`), locked `FEATURE_SCHEMA_V1` (`1.0.0`), and implemented `LexicalFeatureExtractor.extract()`, `extract_vector()`, and `extract_batch()`.
+- `app/ml/__init__.py`: Exported `FEATURE_SCHEMA_V1` and `FEATURE_SCHEMA_VERSION`.
+- `FEATURE_DICTIONARY.md`: Documented all 15 v1.0.0 features with data types, extraction procedures, cybersecurity interpretations, and known limitations.
+- `tests/test_features.py`: Added deterministic unit tests covering exact counts, schema ordering, IPv4/IPv6, batch extraction, invalid inputs, and safe missing-model boundaries.
+- `README.md`, `RESEARCH_LOG.md`, & `DEVELOPMENT_LOG.md`: Updated feature extraction status and Day 5 logs.
+
+### Tests & Verification Performed
+- Executed `.\.venv\Scripts\python.exe -m pytest -v` after final edits (see Day 5 completion report for exact counts).
+
+### Remaining Issues
+- Part 2 lexical features (e.g., URL/domain entropy, suspicious TLDs, keyword/brand/shortener indicators) remain `TODO` for upcoming feature engineering work.
+- No datasets have been ingested and no ML models have been trained yet.
+
+### Next Implementation Requirements (Day 6)
+- Await Day 6 authorization (e.g., Part 2 lexical features such as entropy/keywords/TLDs, dataset collection/auditing, or security/history features).
