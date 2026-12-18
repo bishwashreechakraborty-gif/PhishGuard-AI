@@ -26,17 +26,17 @@ Phishing URLs deceive users into disclosing credentials, financial data, or sens
 ```text
 PhishGuard Ai/
 ├── app/
-│   ├── __init__.py              # Flask application factory & error handlers
-│   ├── models/                  # SQLite / SQLAlchemy database initialization
+│   ├── __init__.py              # Flask application factory & error handlers (400/404/405/500)
+│   ├── models/                  # SQLAlchemy models (User, URLScanHistory) & DB initialization
 │   ├── ml/                      # Offline feature extractor, preprocessor, local model loader boundaries
 │   ├── services/                # Prediction and SHAP explanation service boundaries
 │   ├── routes/                  # Web UI (main_routes.py) and REST API (api_routes.py)
 │   ├── templates/               # Jinja2 HTML templates (base.html, index.html)
-│   └── static/                  # Obsidian Gold CSS, theme JS, and assets
+│   └── static/                  # Obsidian Gold CSS, theme JS, local Bootstrap 5, and assets
 ├── research/                    # Datasets, docs, notebooks, experiments, results, figures, paper drafts
 ├── models/                      # Local trained artifacts, metadata, and archives
 ├── tests/                       # Automated pytest suite
-├── scripts/                     # Utility and training scripts (upcoming)
+├── scripts/                     # Database initialization (init_db.py) & future training scripts
 ├── docs/                        # Extended documentation (upcoming)
 ├── instance/                    # Local SQLite database directory (git-ignored)
 ├── config.py                    # Centralized environment configuration
@@ -86,6 +86,19 @@ PhishGuard Ai/
    cp .env.example .env
    ```
 
+## Database Initialization
+
+Initialize (or verify) the local SQLite schema (`users` and `url_scan_history` tables):
+
+- **Windows (PowerShell):**
+  ```powershell
+  .\.venv\Scripts\python.exe scripts/init_db.py
+  ```
+- **Ubuntu / Linux (Bash, inside `.venv`):**
+  ```bash
+  python3 scripts/init_db.py
+  ```
+
 ## Running the Application
 
 With the virtual environment activated:
@@ -99,7 +112,7 @@ With the virtual environment activated:
   python3 run.py
   ```
 
-Then visit `http://127.0.0.1:5000/` for the Obsidian Gold foundation homepage, or `http://127.0.0.1:5000/api/health` (also available at `/health`) for the JSON health check.
+Then visit `http://127.0.0.1:5000/` for the Obsidian Gold landing page, or `http://127.0.0.1:5000/api/health` (also available at `/health`) for the JSON health check.
 
 ## Running Tests
 
@@ -114,6 +127,7 @@ Then visit `http://127.0.0.1:5000/` for the Obsidian Gold foundation homepage, o
 
 ## Current Development Status
 
-**Phase:** Day 2 – Professional UI Development complete.
-- Responsive Obsidian Gold landing page built with local Bootstrap 5.3.3, Light Mode default, persistent Dark Cybersecurity Mode toggle, navigation bar, hero section, URL scanner input, feature showcase, how-it-works pipeline, system readiness cards, and footer.
-- `POST /api/scan` validates submitted URL syntax offline and safely reports `503 model_unavailable` until a local ML model is trained—never returning fake predictions.
+**Phase:** Day 3 – Backend and Database complete.
+- Flask application factory (`app/__init__.py`), Blueprints (`main_bp`, `api_bp`), centralized development/testing/production config (`config.py`), and JSON/HTML error handlers (`400`, `404`, `405`, `500`) are implemented.
+- SQLAlchemy `User` and `URLScanHistory` models, `scripts/init_db.py`, and table reporting in `/health` and `/api/health` are active and verified.
+- No ML datasets have been downloaded and no ML models have been trained yet; `POST /api/scan` continues to validate URLs offline and return `503 model_unavailable` honestly.

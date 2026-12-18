@@ -102,3 +102,41 @@ Completed and verified. Built the responsive **Obsidian Gold** landing page usin
 
 ### Next Implementation Requirements (Day 3)
 - Await Day 3 authorization (e.g., dataset selection/provenance auditing, database schema design, or offline lexical feature design).
+
+---
+
+## Day 3 – Backend and Database (2026-12-18)
+
+### Status
+Completed and verified. Implemented SQLAlchemy `User` and `URLScanHistory` models, database initialization script (`scripts/init_db.py`), hardened development/production configuration, centralized `400`/`404`/`405`/`500` error handlers, and table diagnostics in `/health` and `/api/health`.
+
+### Inspection & Preservation Summary
+- Inspected Day 2 `config.py`, `app/__init__.py`, `app/models/__init__.py`, `app/routes/api_routes.py`, `scripts/`, `README.md`, and `tests/test_app.py`.
+- Preserved all Day 2 UI templates, Bootstrap vendor assets, and existing API route contracts.
+
+### Files Created
+- `app/models/base.py`: Shared `db` SQLAlchemy instance and `utc_now()` helper.
+- `app/models/user.py`: `User` model (`users` table) with Werkzeug password hashing and safe `to_dict()`.
+- `app/models/scan_history.py`: `URLScanHistory` model (`url_scan_history` table) with separated model decision, raw score, calibrated probability, risk score, provenance, and `User` foreign key.
+- `scripts/__init__.py`: Package marker for scripts.
+- `scripts/init_db.py`: CLI and importable database initialization script (`initialize_database()`).
+- `tests/test_database.py`: Tests for schema creation, `User` CRUD/password hashing, `URLScanHistory` CRUD/relationship, `scripts/init_db.py`, and development/production configuration settings.
+
+### Files Modified
+- `app/models/__init__.py`: Registered `User` and `URLScanHistory` and added `get_table_names()`.
+- `config.py`: Refined `DevelopmentConfig`, `TestingConfig`, and `ProductionConfig` (`SESSION_COOKIE_HTTPONLY`, `SESSION_COOKIE_SAMESITE`, `SESSION_COOKIE_SECURE`, `SQLALCHEMY_ENGINE_OPTIONS`).
+- `.env.example`: Documented `SESSION_COOKIE_SECURE=false` for local HTTP development.
+- `app/__init__.py`: Added production default-`SECRET_KEY` warning and unified `400`/`404`/`405`/`500` JSON & HTML error handlers with session rollback on `500`.
+- `app/routes/api_routes.py`: Included environment name and initialized database `tables` in `build_health_payload()`.
+- `tests/test_app.py`: Verified `tables` in `/health` and `/api/health` and added `405` JSON/HTML error handler checks.
+- `README.md` & `DEVELOPMENT_LOG.md`: Documented `scripts/init_db.py` and Day 3 status.
+
+### Tests & Verification Performed
+- Executed `.\.venv\Scripts\python.exe scripts/init_db.py`, `.\.venv\Scripts\python.exe -m pytest -v`, and live Flask probe after final edits (see Day 3 completion report for exact results).
+
+### Remaining Issues
+- `POST /api/scan` does not persist `URLScanHistory` rows yet (no fabricated scan history inserted; scan persistence will be wired alongside user/scan history endpoints when authorized).
+- Predictions remain disabled (`503 model_unavailable`) until ML datasets and training are implemented.
+
+### Next Implementation Requirements (Day 4)
+- Await Day 4 authorization (e.g., scan history persistence/endpoints, authentication, or dataset research/feature engineering).

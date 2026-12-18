@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 from flask import Blueprint, current_app, jsonify, request
 
 from app.ml.model_loader import LocalModelLoader, ModelNotTrainedError
-from app.models import check_db_connection
+from app.models import check_db_connection, get_table_names
 from app.services.prediction_service import PredictionService
 
 api_bp = Blueprint("api", __name__)
@@ -50,14 +50,18 @@ def build_health_payload() -> tuple[dict, int]:
     )
     model_status = loader.get_status()
 
+    tables = get_table_names() if db_ok else []
+
     payload = {
         "status": "ok" if db_ok else "degraded",
         "app": current_app.config["APP_NAME"],
         "version": current_app.config["APP_VERSION"],
+        "environment": current_app.config.get("ENV_NAME", "unknown"),
         "database": {
             "engine": "sqlite",
             "connected": db_ok,
             "detail": db_detail,
+            "tables": tables,
         },
         "ml_model": model_status,
     }

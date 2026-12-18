@@ -38,7 +38,7 @@ def test_homepage_renders_day2_sections_and_light_default(client):
 
 
 def test_health_endpoints_return_ok_and_missing_model_status(client):
-    """Both /health and /api/health report DB readiness and honest ML status."""
+    """Both /health and /api/health report DB readiness, tables, and ML status."""
     for path in ("/health", "/api/health"):
         response = client.get(path)
         assert response.status_code == 200
@@ -47,6 +47,8 @@ def test_health_endpoints_return_ok_and_missing_model_status(client):
         assert data["app"] == "PHISHGUARD AI"
         assert data["database"]["engine"] == "sqlite"
         assert data["database"]["connected"] is True
+        assert "users" in data["database"]["tables"]
+        assert "url_scan_history" in data["database"]["tables"]
         assert data["ml_model"]["available"] is False
         assert "training is required" in data["ml_model"]["message"].lower()
 
@@ -100,12 +102,20 @@ def test_sqlite_connection_in_app_context():
         assert detail == "connected"
 
 
-def test_not_found_handlers_respect_route_type(client):
-    """API 404 returns JSON while web 404 renders HTML."""
+def test_error_handlers_respect_route_type(client):
+    """API errors return JSON while web errors render HTML."""
     api_resp = client.get("/api/nonexistent")
     assert api_resp.status_code == 404
     assert api_resp.get_json()["status"] == 404
 
+    api_method_resp = client.get("/api/scan")
+    assert api_method_resp.status_code == 405
+    assert api_method_resp.get_json()["status"] == 405
+
     web_resp = client.get("/nonexistent-page")
     assert web_resp.status_code == 404
     assert "HTTP 404" in web_resp.get_data(as_text=True)
+
+    web_method_resp = client.post("/")
+    assert web_method_resp.status_code == 405
+    assert "HTTP 405" in web_method_resp.get_data(as_text=True)

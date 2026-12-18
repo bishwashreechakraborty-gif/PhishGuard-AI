@@ -10,20 +10,28 @@ INSTANCE_DIR = BASE_DIR / "instance"
 # Load environment variables from .env if present (never commit .env)
 load_dotenv(BASE_DIR / ".env")
 
+DEV_DEFAULT_SECRET_KEY = "dev-only-change-in-production"
+
 
 class BaseConfig:
     """Base configuration shared across environments."""
 
     APP_NAME = "PHISHGUARD AI"
-    APP_VERSION = "0.1.0-init"
+    APP_VERSION = "0.2.0-backend"
+    ENV_NAME = "base"
 
-    SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-in-production")
+    SECRET_KEY = os.environ.get("SECRET_KEY", DEV_DEFAULT_SECRET_KEY)
 
     # SQLite stored in instance/ by default
     SQLALCHEMY_DATABASE_URI = os.environ.get(
         "DATABASE_URL", f"sqlite:///{(INSTANCE_DIR / 'phishguard.db').as_posix()}"
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
+
+    # Session & cookie security baseline
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
 
     # Local ML artifact directories (no external prediction APIs permitted)
     MODEL_DIR = Path(os.environ.get("MODEL_DIR", BASE_DIR / "models" / "trained"))
@@ -37,23 +45,32 @@ class BaseConfig:
 class DevelopmentConfig(BaseConfig):
     """Local development configuration."""
 
+    ENV_NAME = "development"
     DEBUG = True
     TESTING = False
+    SESSION_COOKIE_SECURE = False
 
 
 class TestingConfig(BaseConfig):
     """Automated testing configuration using an isolated in-memory SQLite DB."""
 
+    ENV_NAME = "testing"
     DEBUG = False
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
+    SESSION_COOKIE_SECURE = False
 
 
 class ProductionConfig(BaseConfig):
-    """Production configuration requiring explicit environment secrets."""
+    """Production configuration with hardened runtime and cookie defaults."""
 
+    ENV_NAME = "production"
     DEBUG = False
     TESTING = False
+    PREFERRED_URL_SCHEME = "https"
+    SESSION_COOKIE_SECURE = (
+        os.environ.get("SESSION_COOKIE_SECURE", "true").lower() == "true"
+    )
 
 
 CONFIG_MAP = {
