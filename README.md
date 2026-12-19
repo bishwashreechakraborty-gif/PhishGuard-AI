@@ -138,11 +138,7 @@ Then visit `http://127.0.0.1:5000/` for the Obsidian Gold landing page, or `http
 - Integrated Obsidian Gold Light/Dark UI and SQLite database.
 
 **Note:** No ML model has been trained yet. `POST /api/scan` correctly returns `503 model_unavailable` until a validated local model is integrated.
-=======
-**Phase:** Advanced Feature Extraction (Complete 33-Feature Pipeline) complete.
-- Extended `LexicalFeatureExtractor` (`app/ml/feature_extractor.py`) to `FEATURE_SCHEMA_V2` (`v2.0.0`) with 33 deterministic offline features covering structural counts, Shannon entropy (`domain`, `hostname`, `url`), disjoint keyword groups, shorteners, Punycode, suspicious TLDs, redirects, percent/hex encoding, risky file extensions, brand impersonation, and structural anomalies—fully documented in `FEATURE_DICTIONARY.md`.
-- Offline `URLValidationService`, SQLite `User` and `URLScanHistory` models, and Obsidian Gold Light/Dark UI remain active; no ML models have been trained yet (`POST /api/scan` safely returns `503 model_unavailable`).
-=======
+
 **Phase:** Day 8 – Research Dataset Acquisition & Audit complete.
 - Evaluated UCI and Kaggle phishing datasets (`DATASET_SOURCES.md`, `DATASET_CARD.md`, `data/README.md`), selecting UCI PhiUSIIL (ID 967) as Primary and Kaggle `sid321axn/malicious-urls-dataset` as Independent Cross-Dataset Benchmark.
 - Created reproducible scripts (`scripts/download_dataset.py`, `scripts/inspect_dataset.py`), downloaded and SHA-256 verified UCI PhiUSIIL (`235,795` rows), and recorded the full read-only quality/leakage audit (`425` duplicate URLs, `54` cross-class overlapping domains).
