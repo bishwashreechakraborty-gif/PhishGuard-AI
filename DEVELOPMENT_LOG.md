@@ -264,3 +264,39 @@ Completed and verified. Implemented `RuleBasedPhishingEngine` (`app/services/rul
 
 ### Next Implementation Requirements (Day 8)
 - Await Day 8 authorization (e.g., dataset collection & auditing in `research/`, literature review, or ML preprocessing/baseline modeling).
+
+---
+
+## Day 8 – Research Dataset Acquisition (2026-12-19)
+
+### Status
+Completed and verified. Investigated and compared UCI and Kaggle phishing datasets, documented dataset sources and acquisition workflows (`DATASET_SOURCES.md`, `DATASET_CARD.md`, `data/README.md`), implemented reproducible download/verification/audit scripts (`scripts/download_dataset.py`, `scripts/inspect_dataset.py`), downloaded and verified **UCI PhiUSIIL** (`235,795` rows) into `data/raw/`, and audited its schema, duplicates, missing values, and cross-class domain overlap.
+
+### Inspection & Preservation Summary
+- Inspected `DATASET_CARD.md`, `RESEARCH_LOG.md`, `.gitignore`, `requirements.txt`, `research/datasets/`, and ran all 62 existing Day 7 tests.
+- Preserved all existing application, validation, feature extraction, and rule-engine modules.
+
+### Files Created
+- `DATASET_SOURCES.md`: Comparison of UCI PhiUSIIL, Kaggle Malicious URLs (`sid321axn/malicious-urls-dataset`), Kaggle Phishing Site URLs (`taruntiwarihp/phishing-site-urls`), and UCI Phishing Websites (ID 327), plus Primary/Benchmark recommendations and exact UCI/Kaggle acquisition instructions.
+- `data/README.md`: Data immutability rules and directory guide for `data/raw/`, `data/cleaned/`, and `data/manifests/`.
+- `data/raw/.gitkeep`, `data/cleaned/.gitkeep`: Directory keepers (actual raw/cleaned datasets are git-ignored).
+- `data/manifests/uci_phiusiil_manifest.json`: Verified download timestamp (`2026-12-19T06:54:03.426070+00:00`), source URL, license, and SHA-256 checksums for UCI PhiUSIIL archive and CSV.
+- `research/results/dataset_audit_uci_phiusiil.json`: Full read-only audit output (`235,795` rows × `56` cols, `425` duplicate URLs, `54` cross-class overlapping domains).
+- `scripts/download_dataset.py`: Reproducible UCI downloader, local Kaggle registration helper, zip-slip guard, SHA-256 checksum calculator, and integrity verifier.
+- `scripts/inspect_dataset.py`: Read-only CSV loader and quality/duplicate/leakage auditor.
+- `tests/test_dataset_scripts.py`: Unit tests for checksum verification, tampering detection, ZIP path-traversal safety, and CSV quality/leakage auditing.
+
+### Files Modified
+- `.gitignore`: Added `data/raw/*` and `data/cleaned/*` (keeping `.gitkeep`).
+- `DATASET_CARD.md`: Populated verified provenance, SHA-256 checksums, label definitions, quality audit findings, and benchmark/reference cards.
+- `README.md`, `RESEARCH_LOG.md`, & `DEVELOPMENT_LOG.md`: Updated dataset acquisition documentation and Day 8 status.
+
+### Tests & Verification Performed
+- Downloaded `uci_phiusiil` via `scripts/download_dataset.py`, verified checksums via `--verify`, audited CSV via `scripts/inspect_dataset.py`, and executed `.\.venv\Scripts\python.exe -m pytest -v` after final edits (see Day 8 completion report).
+
+### Remaining Issues
+- Kaggle benchmark (`sid321axn/malicious-urls-dataset`) requires Kaggle API credentials or manual browser download before local registration (`--register-local`).
+- Data cleaning, label inversion (`uci_phiusiil` `0/1` -> `1=phishing`), URL deduplication, and domain-grouped splitting into `data/cleaned/` are deferred to the preprocessing phase.
+
+### Next Implementation Requirements (Day 9)
+- Await Day 9 authorization (e.g., dataset cleaning & leakage-free preprocessing into `data/cleaned/`, or literature review/citations).

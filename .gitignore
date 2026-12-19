@@ -45,6 +45,10 @@ models/archives/*
 !models/archives/.gitkeep
 
 # Research Raw / Large Datasets & Temporary Outputs
+data/raw/*
+data/cleaned/*
+!data/raw/.gitkeep
+!data/cleaned/.gitkeep
 research/datasets/raw/*
 research/datasets/processed/*
 research/datasets/external/*

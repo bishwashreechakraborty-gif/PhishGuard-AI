@@ -42,3 +42,9 @@ Develop a scientifically rigorous, reproducible, explainable phishing URL detect
 ### Day 6 – Advanced Feature Extraction (Part 2) (2026-12-19)
 - Extended the offline lexical pipeline to `FEATURE_SCHEMA_V2` (`v2.0.0`, 33 locked features), preserving `FEATURE_SCHEMA_V1` as indices 0–14 and adding domain/hostname/URL entropy, digit ratio, disjoint keyword groups, URL shortener, Punycode, suspicious TLD, redirect, percent/hex encoding, risky file extension, excessive subdomain, brand impersonation, and structural anomaly features.
 - Updated `FEATURE_DICTIONARY.md` with limitations for every feature and documented that no single indicator is conclusive evidence of phishing.
+
+### Day 8 – Research Dataset Acquisition & Audit (2026-12-19)
+- Investigated UCI PhiUSIIL (ID 967), UCI Phishing Websites (ID 327), Kaggle `sid321axn/malicious-urls-dataset`, and Kaggle `taruntiwarihp/phishing-site-urls` in `DATASET_SOURCES.md`.
+- Selected **UCI PhiUSIIL** (`CC BY 4.0`, raw `URL` + `label`) as the Primary Dataset and **Kaggle Malicious URLs** (`CC0`, `phishing` vs `benign`) as the Independent Cross-Dataset Benchmark; excluded **UCI Phishing Websites (ID 327)** from training due to missing raw URLs and non-offline HTML/WHOIS features.
+- Downloaded and SHA-256 verified UCI PhiUSIIL (`235,795` rows × `56` cols; `100,945` phishing `label=0`, `134,850` legitimate `label=1`).
+- Audited quality & leakage in `research/results/dataset_audit_uci_phiusiil.json`: discovered **`425` duplicate `URL` strings**, **`54` cross-class overlapping domains**, and heavy representation of shared hosting/IPFS domains (`ipfs.io`: `1,197`, `docs.google.com`: `526`), confirming that deduplication and domain-grouped splits are mandatory before training.

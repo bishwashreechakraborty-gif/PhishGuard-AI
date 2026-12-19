@@ -1,0 +1,367 @@
+{
+  "dataset_name": "uci_phiusiil",
+  "file_path": "C:\\Users\\bishw\\OneDrive\\Documents\\PhishGuard Ai\\data\\raw\\uci_phiusiil\\extracted\\PhiUSIIL_Phishing_URL_Dataset.csv",
+  "file_size_bytes": 56854345,
+  "file_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+  "inspected_at_utc": "2026-12-19T06:54:34.035309+00:00",
+  "encoding": "utf-8-sig",
+  "row_count": 235795,
+  "column_count": 56,
+  "duplicate_row_count": 0,
+  "total_missing_cells": 24,
+  "label_column": "label",
+  "class_distribution": {
+    "0": {
+      "count": 100945,
+      "percentage": 42.81
+    },
+    "1": {
+      "count": 134850,
+      "percentage": 57.19
+    }
+  },
+  "url_audit": {
+    "url_column": "URL",
+    "non_empty_url_count": 235795,
+    "unique_url_count": 235370,
+    "duplicate_url_count": 425,
+    "unique_domain_count": 220077,
+    "top_10_domains": [
+      {
+        "domain": "ipfs.io",
+        "count": 1197
+      },
+      {
+        "domain": "docs.google.com",
+        "count": 526
+      },
+      {
+        "domain": "mail.deliverylifesupport.com",
+        "count": 370
+      },
+      {
+        "domain": "cloudflare-ipfs.com",
+        "count": 359
+      },
+      {
+        "domain": "storageapi.fleek.co",
+        "count": 318
+      },
+      {
+        "domain": "gateway.pinata.cloud",
+        "count": 275
+      },
+      {
+        "domain": "gateway.ipfs.io",
+        "count": 249
+      },
+      {
+        "domain": "ipfs.litnet.work",
+        "count": 223
+      },
+      {
+        "domain": "cf-ipfs.com",
+        "count": 190
+      },
+      {
+        "domain": "s3.amazonaws.com",
+        "count": 182
+      }
+    ],
+    "cross_class_overlapping_domain_count": 54,
+    "sample_overlapping_domains": [
+      "www.1x.com",
+      "www.adgf.am",
+      "www.airlinemeals.net",
+      "www.alphauniforms.ae",
+      "www.amna.gr",
+      "www.bestdoctors.com",
+      "www.cbass.com",
+      "www.che-fare.com",
+      "www.chippc.com",
+      "www.coinmama.com"
+    ]
+  },
+  "columns": [
+    {
+      "name": "FILENAME",
+      "inferred_type": "string",
+      "missing_count": 0
+    },
+    {
+      "name": "URL",
+      "inferred_type": "string",
+      "missing_count": 0
+    },
+    {
+      "name": "URLLength",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "Domain",
+      "inferred_type": "string",
+      "missing_count": 0
+    },
+    {
+      "name": "DomainLength",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "IsDomainIP",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "TLD",
+      "inferred_type": "string",
+      "missing_count": 19
+    },
+    {
+      "name": "URLSimilarityIndex",
+      "inferred_type": "float",
+      "missing_count": 0
+    },
+    {
+      "name": "CharContinuationRate",
+      "inferred_type": "float",
+      "missing_count": 0
+    },
+    {
+      "name": "TLDLegitimateProb",
+      "inferred_type": "float",
+      "missing_count": 0
+    },
+    {
+      "name": "URLCharProb",
+      "inferred_type": "float",
+      "missing_count": 0
+    },
+    {
+      "name": "TLDLength",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfSubDomain",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "HasObfuscation",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfObfuscatedChar",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "ObfuscationRatio",
+      "inferred_type": "float",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfLettersInURL",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "LetterRatioInURL",
+      "inferred_type": "float",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfDegitsInURL",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "DegitRatioInURL",
+      "inferred_type": "float",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfEqualsInURL",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfQMarkInURL",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfAmpersandInURL",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfOtherSpecialCharsInURL",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "SpacialCharRatioInURL",
+      "inferred_type": "float",
+      "missing_count": 0
+    },
+    {
+      "name": "IsHTTPS",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "LineOfCode",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "LargestLineLength",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "HasTitle",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "Title",
+      "inferred_type": "string",
+      "missing_count": 5
+    },
+    {
+      "name": "DomainTitleMatchScore",
+      "inferred_type": "float",
+      "missing_count": 0
+    },
+    {
+      "name": "URLTitleMatchScore",
+      "inferred_type": "float",
+      "missing_count": 0
+    },
+    {
+      "name": "HasFavicon",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "Robots",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "IsResponsive",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfURLRedirect",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfSelfRedirect",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "HasDescription",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfPopup",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfiFrame",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "HasExternalFormSubmit",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "HasSocialNet",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "HasSubmitButton",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "HasHiddenFields",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "HasPasswordField",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "Bank",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "Pay",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "Crypto",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "HasCopyrightInfo",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfImage",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfCSS",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfJS",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfSelfRef",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfEmptyRef",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "NoOfExternalRef",
+      "inferred_type": "integer",
+      "missing_count": 0
+    },
+    {
+      "name": "label",
+      "inferred_type": "integer",
+      "missing_count": 0
+    }
+  ]
+}
