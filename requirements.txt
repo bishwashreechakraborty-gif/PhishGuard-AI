@@ -1,8 +1,15 @@
-# PHISHGUARD AI - Initial Foundation Dependencies
-# Only core dependencies required for project initialization are included here.
-# Additional ML, research, and production WSGI packages will be added incrementally.
-
+# PHISHGUARD AI - Project Dependencies
+# Core Web & Database
 Flask>=3.0.0,<4.0.0
 Flask-SQLAlchemy>=3.1.0,<4.0.0
 python-dotenv>=1.0.0,<2.0.0
 pytest>=8.0.0,<9.0.0
+
+# EDA, Data Preprocessing, Visualization & Notebooks (Day 9)
+pandas>=2.2.0,<3.0.0
+numpy>=1.26.0,<3.0.0
+matplotlib>=3.8.0,<4.0.0
+scikit-learn>=1.4.0,<2.0.0
+nbformat>=5.10.0,<6.0.0
+nbconvert>=7.16.0,<8.0.0
+ipykernel>=6.29.0,<7.0.0

@@ -1,0 +1,59 @@
+{
+  "dataset_key": "uci_phiusiil",
+  "source_csv": "C:\\Users\\bishw\\OneDrive\\Documents\\PhishGuard Ai\\data\\raw\\uci_phiusiil\\extracted\\PhiUSIIL_Phishing_URL_Dataset.csv",
+  "source_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+  "random_seed": 42,
+  "oversampling_before_split": false,
+  "label_mapping": {
+    "raw_0": "1 (phishing)",
+    "raw_1": "0 (benign)"
+  },
+  "counts": {
+    "raw_rows": 235795,
+    "dropped_invalid_labels": 0,
+    "dropped_malformed_urls": 8,
+    "dropped_conflicting_url_rows": 2,
+    "dropped_duplicate_normalized_urls": 1106,
+    "dropped_cross_class_domain_rows": 110,
+    "conflicting_domains_count": 53,
+    "cleaned_total_rows": 234569
+  },
+  "splits": {
+    "strategy": "7-fold StratifiedGroupKFold grouped by normalized domain (1 fold val, 1 fold test, 5 folds train)",
+    "train": {
+      "rows": 167549,
+      "unique_domains": 157174,
+      "phishing_count": 71267,
+      "benign_count": 96282,
+      "phishing_pct": 42.54
+    },
+    "val": {
+      "rows": 33510,
+      "unique_domains": 31434,
+      "phishing_count": 14253,
+      "benign_count": 19257,
+      "phishing_pct": 42.53
+    },
+    "test": {
+      "rows": 33510,
+      "unique_domains": 31411,
+      "phishing_count": 14253,
+      "benign_count": 19257,
+      "phishing_pct": 42.53
+    }
+  },
+  "leakage_checks": {
+    "train_val_domain_overlap": 0,
+    "train_test_domain_overlap": 0,
+    "val_test_domain_overlap": 0,
+    "train_val_url_overlap": 0,
+    "train_test_url_overlap": 0,
+    "val_test_url_overlap": 0
+  },
+  "output_files": {
+    "cleaned_urls": "C:\\Users\\bishw\\OneDrive\\Documents\\PhishGuard Ai\\data\\cleaned\\uci_phiusiil\\cleaned_urls.csv",
+    "train": "C:\\Users\\bishw\\OneDrive\\Documents\\PhishGuard Ai\\data\\cleaned\\uci_phiusiil\\train.csv",
+    "val": "C:\\Users\\bishw\\OneDrive\\Documents\\PhishGuard Ai\\data\\cleaned\\uci_phiusiil\\val.csv",
+    "test": "C:\\Users\\bishw\\OneDrive\\Documents\\PhishGuard Ai\\data\\cleaned\\uci_phiusiil\\test.csv"
+  }
+}

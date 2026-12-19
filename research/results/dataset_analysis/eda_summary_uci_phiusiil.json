@@ -1,0 +1,208 @@
+{
+  "dataset_key": "uci_phiusiil",
+  "source_csv": "C:\\Users\\bishw\\OneDrive\\Documents\\PhishGuard Ai\\data\\raw\\uci_phiusiil\\extracted\\PhiUSIIL_Phishing_URL_Dataset.csv",
+  "source_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+  "shape": {
+    "rows": 235795,
+    "columns": 56,
+    "memory_mb": 166.17
+  },
+  "columns": {
+    "total": 56,
+    "string_metadata_columns": [
+      "FILENAME",
+      "URL",
+      "Domain",
+      "TLD",
+      "Title"
+    ],
+    "numeric_precomputed_columns_count": 51,
+    "note": "Precomputed HTML/DOM/similarity columns are excluded from live offline ML."
+  },
+  "label_analysis": {
+    "raw_convention": "0=phishing, 1=legitimate",
+    "standardized_convention": "1=phishing, 0=benign",
+    "invalid_label_count": 0,
+    "phishing_count": 100945,
+    "benign_count": 134850,
+    "phishing_pct": 42.81,
+    "benign_pct": 57.19,
+    "minority_to_majority_ratio": 0.7486
+  },
+  "missing_values": {
+    "empty_strings_total": 0,
+    "empty_strings_nonzero_cols": {},
+    "na_like_tokens_nonzero_cols": {
+      "TLD": 19,
+      "Title": 5
+    }
+  },
+  "duplicates_and_consistency": {
+    "duplicate_raw_rows": 0,
+    "duplicate_raw_urls": 425,
+    "duplicate_normalized_urls": 1107,
+    "conflicting_label_normalized_urls": 1
+  },
+  "url_validation_and_domains": {
+    "valid_http_https_urls": 235787,
+    "malformed_or_unsupported_urls": 8,
+    "validation_error_breakdown": {
+      "url_too_long": 8
+    },
+    "host_type_breakdown": {
+      "domain": 235179,
+      "ipv4": 608
+    },
+    "unique_domains": 220073,
+    "single_url_domains": 214545,
+    "multi_url_domains": 5528,
+    "top_10_domains": [
+      {
+        "domain": "ipfs.io",
+        "count": 1197
+      },
+      {
+        "domain": "docs.google.com",
+        "count": 526
+      },
+      {
+        "domain": "mail.deliverylifesupport.com",
+        "count": 370
+      },
+      {
+        "domain": "cloudflare-ipfs.com",
+        "count": 359
+      },
+      {
+        "domain": "storageapi.fleek.co",
+        "count": 318
+      },
+      {
+        "domain": "gateway.pinata.cloud",
+        "count": 275
+      },
+      {
+        "domain": "gateway.ipfs.io",
+        "count": 249
+      },
+      {
+        "domain": "ipfs.litnet.work",
+        "count": 223
+      },
+      {
+        "domain": "cf-ipfs.com",
+        "count": 190
+      },
+      {
+        "domain": "s3.amazonaws.com",
+        "count": 182
+      }
+    ],
+    "top_10_domain_share_pct": 1.65,
+    "top_10_tlds": [
+      {
+        "tld": "com",
+        "count": 112559
+      },
+      {
+        "tld": "org",
+        "count": 18793
+      },
+      {
+        "tld": "net",
+        "count": 7097
+      },
+      {
+        "tld": "app",
+        "count": 6508
+      },
+      {
+        "tld": "uk",
+        "count": 6395
+      },
+      {
+        "tld": "co",
+        "count": 5422
+      },
+      {
+        "tld": "io",
+        "count": 4200
+      },
+      {
+        "tld": "de",
+        "count": 3996
+      },
+      {
+        "tld": "ru",
+        "count": 3875
+      },
+      {
+        "tld": "au",
+        "count": 2979
+      }
+    ],
+    "cross_class_overlapping_domain_count": 54,
+    "sample_cross_class_domains": [
+      "www.1x.com",
+      "www.adgf.am",
+      "www.airlinemeals.net",
+      "www.alphauniforms.ae",
+      "www.amna.gr",
+      "www.bestdoctors.com",
+      "www.cbass.com",
+      "www.che-fare.com",
+      "www.chippc.com",
+      "www.coinmama.com",
+      "www.cutt.ly",
+      "www.dailynk.com",
+      "www.drivehq.com",
+      "www.dynu.com",
+      "www.ecrater.com"
+    ]
+  },
+  "suspicious_signals_by_class": {
+    "phishing": {
+      "excessive_hyphens_in_domain": 5401,
+      "unusually_long_url": 5004,
+      "percent_encoding": 881,
+      "excessive_subdomains": 5298,
+      "ip_address_host": 608,
+      "double_slash_in_path": 417,
+      "punycode_domain": 151,
+      "userinfo_in_url": 10,
+      "non_standard_port": 16
+    },
+    "benign": {
+      "excessive_subdomains": 1751,
+      "excessive_hyphens_in_domain": 134
+    }
+  },
+  "url_length_stats": {
+    "phishing": {
+      "min": 14,
+      "median": 34.0,
+      "mean": 46.24,
+      "p95": 99.0,
+      "max": 6097
+    },
+    "benign": {
+      "min": 16,
+      "median": 27.0,
+      "mean": 27.23,
+      "p95": 36.0,
+      "max": 58
+    }
+  },
+  "multi_source_overlap": {
+    "secondary_datasets_found": [],
+    "status": "no_secondary_raw_dataset_present",
+    "comparisons": {}
+  },
+  "generated_figures": [
+    "01_class_distribution.png",
+    "02_url_length_by_class.png",
+    "03_top_domains_concentration.png",
+    "04_data_quality_and_leakage_audit.png",
+    "05_offline_structural_signals_by_class.png"
+  ]
+}

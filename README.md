@@ -128,17 +128,6 @@ Then visit `http://127.0.0.1:5000/` for the Obsidian Gold landing page, or `http
 
 ## Current Development Status
 
-**Phase:** Day 7 – Rule-Based Phishing Detection Engine Complete.
-
-**Completed:**
-- Days 1–6: Implemented a deterministic 33-feature lexical extraction pipeline (`FEATURE_SCHEMA_V2`, v2.0.0).
-- Documented all features in `FEATURE_DICTIONARY.md`.
-- Day 7: Implemented `RuleBasedPhishingEngine` with 14 explainable heuristic rules.
-- Added `GET /api/rules` and `POST /api/rule-check` endpoints.
-- Integrated Obsidian Gold Light/Dark UI and SQLite database.
-
-**Note:** No ML model has been trained yet. `POST /api/scan` correctly returns `503 model_unavailable` until a validated local model is integrated.
-
-**Phase:** Day 8 – Research Dataset Acquisition & Audit complete.
-- Evaluated UCI and Kaggle phishing datasets (`DATASET_SOURCES.md`, `DATASET_CARD.md`, `data/README.md`), selecting UCI PhiUSIIL (ID 967) as Primary and Kaggle `sid321axn/malicious-urls-dataset` as Independent Cross-Dataset Benchmark.
-- Created reproducible scripts (`scripts/download_dataset.py`, `scripts/inspect_dataset.py`), downloaded and SHA-256 verified UCI PhiUSIIL (`235,795` rows), and recorded the full read-only quality/leakage audit (`425` duplicate URLs, `54` cross-class overlapping domains).
+**Phase:**– Exploratory Data Analysis & Preprocessing complete.
+- Completed 12-point EDA (`scripts/run_eda.py`) with 5 Matplotlib figures under `research/results/dataset_analysis/`, documented dataset biases (including benign URLs capped at `<= 58` chars in PhiUSIIL), and built leakage-free domain-grouped preprocessing (`scripts/preprocess_dataset.py`) producing `train.csv` (`167,549`), `val.csv` (`33,510`), and `test.csv` (`33,510`) with **0 domain or URL overlap**.
+- Created `DATA_PREPROCESSING_REPORT.md` and notebooks `notebooks/01_dataset_exploration.ipynb` and `notebooks/02_data_preprocessing.ipynb`; raw data remains immutable and verified via SHA-256.

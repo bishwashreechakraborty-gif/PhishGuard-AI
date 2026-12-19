@@ -300,3 +300,36 @@ Completed and verified. Investigated and compared UCI and Kaggle phishing datase
 
 ### Next Implementation Requirements (Day 9)
 - Await Day 9 authorization (e.g., dataset cleaning & leakage-free preprocessing into `data/cleaned/`, or literature review/citations).
+
+---
+
+## Day 9 – Exploratory Data Analysis and Preprocessing (2026-12-19)
+
+### Status
+Completed and verified. Performed full 12-point EDA with Matplotlib visualizations (`research/results/dataset_analysis/`), built a reproducible leakage-free preprocessing pipeline (`scripts/preprocess_dataset.py`), generated cleaned domain-grouped splits (`data/cleaned/uci_phiusiil/`), created Jupyter notebooks (`notebooks/01_dataset_exploration.ipynb`, `notebooks/02_data_preprocessing.ipynb`), and wrote `DATA_PREPROCESSING_REPORT.md`.
+
+### Inspection & Preservation Summary
+- Inspected Day 8 raw manifest, `data/`, `requirements.txt`, `app/ml/preprocessing.py`, and ran all 65 existing tests before adding Day 9 code.
+- Preserved raw `data/raw/uci_phiusiil/` unchanged (verified via SHA-256 before and after).
+
+### Files Created
+- `scripts/run_eda.py`: 12-point EDA and Matplotlib figure generator (`research/results/dataset_analysis/`).
+- `scripts/preprocess_dataset.py`: Leakage-free label standardization, URL normalization, deduplication, cross-class domain isolation, and domain-grouped `StratifiedGroupKFold` splitting into `data/cleaned/`.
+- `DATA_PREPROCESSING_REPORT.md`: Detailed EDA findings, dataset bias/leakage analysis, and documented preprocessing decisions.
+- `notebooks/01_dataset_exploration.ipynb` & `notebooks/02_data_preprocessing.ipynb`: Reproducible exploration and preprocessing notebooks.
+- `research/results/dataset_analysis/`: `eda_summary_uci_phiusiil.json`, `preprocessing_summary_uci_phiusiil.json`, and 5 Matplotlib `.png` plots.
+- `tests/test_preprocessing_pipeline.py`: Unit tests for EDA, `.na` TLD preservation, cross-dataset overlap, raw-file immutability, and zero-leakage splitting.
+
+### Files Modified
+- `requirements.txt`: Added `pandas`, `numpy`, `matplotlib`, `scikit-learn`, `nbformat`, `nbconvert`, and `ipykernel`.
+- `README.md`, `RESEARCH_LOG.md`, & `DEVELOPMENT_LOG.md`: Updated EDA/preprocessing docs and Day 9 logs.
+
+### Tests & Verification Performed
+- Executed `scripts/run_eda.py`, `scripts/preprocess_dataset.py`, `scripts/download_dataset.py --verify`, notebook execution, and `.\.venv\Scripts\python.exe -m pytest -v` (see Day 9 completion report).
+
+### Remaining Issues
+- Multi-source overlap against `kaggle_malicious_urls` remains pending Kaggle download; `compute_cross_dataset_overlap()` is ready and unit-tested.
+- Local ML model training has not started yet (scheduled for upcoming baseline modeling).
+
+### Next Implementation Requirements (Day 10)
+- Await Day 10 authorization (e.g., baseline ML model training and evaluation on the cleaned `train`/`val` splits).
