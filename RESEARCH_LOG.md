@@ -38,3 +38,7 @@ Develop a scientifically rigorous, reproducible, explainable phishing URL detect
 ### Day 5 – Advanced URL Feature Extraction (Part 1) (2026-12-18)
 - Locked `FEATURE_SCHEMA_V1` (`v1.0.0`, 15 deterministic offline lexical features) in `app/ml/feature_extractor.py`.
 - Documented definitions, extraction logic, interpretations, and limitations for all 15 features in `FEATURE_DICTIONARY.md` to enforce training/inference parity.
+
+### Day 6 – Advanced Feature Extraction (Part 2) (2026-12-19)
+- Extended the offline lexical pipeline to `FEATURE_SCHEMA_V2` (`v2.0.0`, 33 locked features), preserving `FEATURE_SCHEMA_V1` as indices 0–14 and adding domain/hostname/URL entropy, digit ratio, disjoint keyword groups, URL shortener, Punycode, suspicious TLD, redirect, percent/hex encoding, risky file extension, excessive subdomain, brand impersonation, and structural anomaly features.
+- Updated `FEATURE_DICTIONARY.md` with limitations for every feature and documented that no single indicator is conclusive evidence of phishing.

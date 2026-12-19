@@ -203,3 +203,33 @@ Completed and verified. Implemented Part 1 of the offline lexical URL feature ex
 
 ### Next Implementation Requirements (Day 6)
 - Await Day 6 authorization (e.g., Part 2 lexical features such as entropy/keywords/TLDs, dataset collection/auditing, or security/history features).
+
+---
+
+## Day 6 – Advanced Feature Extraction (2026-12-19)
+
+### Status
+Completed and verified. Extended `LexicalFeatureExtractor` into a unified 33-feature offline pipeline (`FEATURE_SCHEMA_V2`, schema version `2.0.0`) preserving all 15 Part 1 features in exact order and adding 18 entropy, keyword, encoding, TLD, shortener, redirect, file extension, brand impersonation, and structural features.
+
+### Inspection & Preservation Summary
+- Inspected `app/ml/feature_extractor.py`, `FEATURE_DICTIONARY.md`, `tests/test_features.py`, and ran all 53 existing Day 5 tests.
+- Preserved `FEATURE_SCHEMA_V1` exact names and ordering as the prefix (`FEATURE_SCHEMA_V2[:15]`) and kept missing-model safety intact.
+
+### Files Created
+- None (extended existing `app/ml/feature_extractor.py`, `FEATURE_DICTIONARY.md`, and `tests/test_features.py`).
+
+### Files Modified
+- `app/ml/feature_extractor.py`: Added `shannon_entropy`, `extract_registrable_domain`, `tokenize_url`, `count_keyword_matches`, `is_url_shortener_host`, `has_punycode_indicator`, `has_suspicious_tld_indicator`, `has_redirect_parameter`, `count_encoded_chars`, `has_hex_encoding_indicator`, `has_suspicious_file_extension`, `has_brand_impersonation_indicator`, and locked `FEATURE_SCHEMA_V2` (`2.0.0`, 33 features).
+- `app/ml/__init__.py`: Exported `FEATURE_SCHEMA_V2`.
+- `FEATURE_DICTIONARY.md`: Documented all 33 v2.0.0 features with definitions, extraction logic, interpretations, limitations, and the rule that no single feature is conclusive evidence of phishing.
+- `tests/test_features.py`: Expanded unit tests covering schema v2.0.0 count/order, entropy, disjoint keyword sets, shorteners, Punycode/IDN, suspicious TLDs, redirects, percent/hex encoding, risky file extensions, brand impersonation, edge cases, and invalid inputs.
+- `README.md`, `RESEARCH_LOG.md`, & `DEVELOPMENT_LOG.md`: Updated status and Day 6 records.
+
+### Tests & Verification Performed
+- Executed `.\.venv\Scripts\python.exe -m pytest -v` after final edits (see Day 6 completion report for exact counts).
+
+### Remaining Issues
+- Feature schema `v2.0.0` is ready for dataset feature generation; no datasets have been downloaded and no ML models have been trained yet.
+
+### Next Implementation Requirements (Day 7)
+- Await Day 7 authorization (e.g., dataset collection/auditing, literature review, or ML preprocessing/training pipeline setup).

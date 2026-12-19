@@ -1,21 +1,17 @@
 # PHISHGUARD AI – Feature Dictionary
 
-> **Schema Version:** `1.0.0` (`FEATURE_SCHEMA_V1`, Part 1 implemented in `app/ml/feature_extractor.py`)
+> **Schema Version:** `2.0.0` (`FEATURE_SCHEMA_V2`, 33 locked offline lexical features in `app/ml/feature_extractor.py`)
 > **Parity Rule:** Every feature defined here is computed identically during offline dataset processing and Flask inference without visiting submitted URLs.
-> **Stability Rule:** Never rename, remove, or reorder features in `FEATURE_SCHEMA_V1` without bumping the schema version and updating/retraining the complete ML pipeline.
+> **Stability Rule:** Never rename, remove, or reorder features in `FEATURE_SCHEMA_V2` without bumping `FEATURE_SCHEMA_VERSION` and retraining/re-validating the complete ML pipeline.
+> **Scientific Rule:** No single feature is conclusive evidence of phishing; predictions must combine calibrated multi-feature ML models.
 
-## Implemented Feature Groups (`v1.0.0` – 15 Features)
+## Implemented Feature Groups (`v2.0.0` – 33 Features)
 
-- **Structural & Length Counts:** `url_length`, `domain_length`, `num_subdomains`, `num_query_params`, `path_length`
-- **Character Counts:** `num_dots`, `num_hyphens`, `num_underscores`, `num_digits`, `num_special_chars`, `num_slashes`
-- **Binary Structural / Protocol Indicators:** `has_ip_address`, `has_at_symbol`, `has_https`, `has_suspicious_port`
+- **Part 1 – Structural, Length & Character Counts (Features 1–15):** `url_length`, `domain_length`, `num_dots`, `num_hyphens`, `num_underscores`, `num_digits`, `num_special_chars`, `num_subdomains`, `num_slashes`, `num_query_params`, `has_ip_address`, `has_at_symbol`, `has_https`, `has_suspicious_port`, `path_length`
+- **Part 2 – Information-Theoretic & Ratio Metrics (Features 16–19):** `domain_entropy`, `hostname_entropy`, `url_entropy`, `digit_ratio`
+- **Part 2 – Lexical Keywords & Threat Indicators (Features 20–33):** `suspicious_keyword_count`, `login_keyword_count`, `payment_keyword_count`, `is_url_shortener`, `has_punycode`, `has_suspicious_tld`, `has_redirect_param`, `encoded_char_count`, `has_hex_encoding`, `has_suspicious_file_ext`, `has_excessive_subdomains`, `has_brand_impersonation`, `has_double_slash_in_path`, `has_unusual_structure`
 
-## Planned Future Feature Groups (`TODO` – Next Part)
-
-- `TODO`: Information-theoretic entropy (URL entropy, domain entropy)
-- `TODO`: Lexical phishing indicators (Punycode, suspicious TLDs, URL encoding counts, redirect parameters, shorteners, suspicious keywords, brand similarity)
-
-## Feature Specification Table (`v1.0.0`)
+## Feature Specification Table (`v2.0.0`)
 
 | # | Feature Name | Group | Data Type | Definition | Extraction Procedure | Interpretation | Known Limitations |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -26,7 +22,7 @@
 | 5 | `num_underscores` | Character Count | `int` | Count of `_` characters across the URL | `cleaned_url.count("_")` | Underscores are invalid in standard DNS hostnames and often appear in crafted paths/queries. | Common in legitimate query parameter names (`utm_source`). |
 | 6 | `num_digits` | Character Count | `int` | Count of ASCII digits (`0`–`9`) across the URL | `sum(ch.isascii() and ch.isdigit())` | High digit counts can indicate IP literals, random tokens, or generated subdomains. | Legitimate session IDs, dates, and numeric IDs contain digits. |
 | 7 | `num_special_chars` | Character Count | `int` | Count of non-alphanumeric chars excluding `.`, `-`, `_`, `/` | Count `not ch.isalnum() and ch not in {'.','-','_','/'}` | Captures symbols like `:`, `?`, `&`, `=`, `@`, `%`, `#` while avoiding double-counting dots/hyphens/underscores/slashes. | Query-heavy legitimate URLs naturally score higher. |
-| 8 | `num_subdomains` | Structure | `int` | Number of subdomain labels beyond base domain + TLD | `0` for IPs/`localhost`/<=2 labels; else `len(labels) - 2` | Excessive subdomains (e.g., `paypal.login.verify.example.com`) mimic trusted brands. | Without a Public Suffix List, multi-part TLDs like `.co.uk` add +1 to the count. |
+| 8 | `num_subdomains` | Structure | `int` | Number of subdomain labels beyond base domain + TLD | `0` for IPs/`localhost`/<=2 labels; else `len(labels) - 2` | Excessive subdomains mimic trusted brands. | Without a Public Suffix List, multi-part TLDs like `.co.uk` add +1 to the count. |
 | 9 | `num_slashes` | Character Count | `int` | Count of `/` characters across the URL | `cleaned_url.count("/")` | Deep path nesting or `//` redirects increase slash counts. | Content-rich legitimate sites also have nested paths. |
 | 10 | `num_query_params` | Structure | `int` | Number of parsed query key-value pairs | `len(parse_qsl(parsed.query, keep_blank_values=True))` | Many parameters can indicate open redirects or credential-passing payloads. | Legitimate analytics/search URLs often have multiple parameters. |
 | 11 | `has_ip_address` | Indicator | `int` (`0`/`1`) | Whether hostname is an IPv4 or IPv6 literal | `1` if `ipaddress.ip_address(host)` succeeds, else `0` | Consumer websites rarely serve login pages directly over raw IP addresses. | Local admin tools or test servers may legitimately use IPs. |
@@ -34,3 +30,21 @@
 | 13 | `has_https` | Protocol | `int` (`0`/`1`) | Whether URL scheme is `https` | `int(parsed.scheme.lower() == "https")` | Plain `http` lacks transport encryption; still, modern phishing frequently uses free HTTPS certs. | HTTPS alone does not prove legitimacy. |
 | 14 | `has_suspicious_port` | Protocol | `int` (`0`/`1`) | Whether an explicit non-standard port (`not in {80, 443}`) or malformed port is present | `1` if port is malformed or explicit port != `80`/`443`, else `0` | Phishing kits occasionally run on non-standard ports (`8080`, `8443`, etc.). | Developer staging environments also use non-standard ports. |
 | 15 | `path_length` | Length | `int` | Character length of URL path component | `len(parsed.path)` | Long paths can hide brand keywords or encoded redirect targets. | Legitimate CMS article slugs can also have long paths. |
+| 16 | `domain_entropy` | Entropy | `float` | Base-2 Shannon entropy of extracted registrable domain (`0.0` if empty) | `shannon_entropy(extract_registrable_domain(host, is_ip))` | Random/DGA-generated domains typically exhibit higher character entropy. | Short domains and legitimate CDN names vary naturally in entropy. |
+| 17 | `hostname_entropy` | Entropy | `float` | Base-2 Shannon entropy of the full hostname (`0.0` if empty) | `shannon_entropy(host)` | High hostname entropy relative to `domain_entropy` can indicate randomized subdomains. | Legitimate multi-tenant cloud hostnames can also be high entropy. |
+| 18 | `url_entropy` | Entropy | `float` | Base-2 Shannon entropy of the entire trimmed URL | `shannon_entropy(cleaned_url)` | Encoded payloads, long tokens, and obfuscated paths elevate overall URL entropy. | Legitimate OAuth/SSO URLs with random state tokens also have high entropy. |
+| 19 | `digit_ratio` | Ratio | `float` | Proportion of ASCII digits relative to total URL length | `round(num_digits / url_len, 6)` | High digit ratios can reflect IP addresses, numeric subdomains, or obfuscated tokens. | Numeric article/product IDs legitimately raise `digit_ratio`. |
+| 20 | `suspicious_keyword_count` | Lexical | `int` | Count of distinct urgency/security-lure tokens matched | Tokenize `[a-z0-9]+`, count matches in `SUSPICIOUS_KEYWORDS` | Words like `verify`, `secure`, `update`, `urgent`, `suspended` appear frequently in credential lures. | Legitimate account security pages also use words like `verify` or `update`. |
+| 21 | `login_keyword_count` | Lexical | `int` | Count of distinct authentication-related tokens matched | Tokenize `[a-z0-9]+`, count matches in `LOGIN_KEYWORDS` | Phishing pages often mimic login/SSO/2FA flows (`login`, `signin`, `auth`, `otp`). | Legitimate authentication portals also contain these tokens. |
+| 22 | `payment_keyword_count` | Lexical | `int` | Count of distinct payment/financial tokens matched | Tokenize `[a-z0-9]+`, count matches in `PAYMENT_KEYWORDS` | Financial lure URLs frequently reference `billing`, `invoice`, `wallet`, `card`, `bank`. | Legitimate e-commerce and banking URLs contain these words. |
+| 23 | `is_url_shortener` | Indicator | `int` (`0`/`1`) | Whether host matches a curated known URL shortener domain | Exact or subdomain match against `URL_SHORTENER_DOMAINS` | Shorteners conceal the true destination host offline. | Legitimate marketing and social links frequently use shorteners. |
+| 24 | `has_punycode` | Indicator | `int` (`0`/`1`) | Whether host contains `xn--` Punycode labels or IDN encoding to `xn--` | Check `xn--` labels or `idna` encoding of non-ASCII host | Detects potential IDN homograph spoofing domains. | Legitimate internationalized websites in non-Latin scripts also use Punycode. |
+| 25 | `has_suspicious_tld` | Indicator | `int` (`0`/`1`) | Whether TLD belongs to curated high-abuse TLD list | Check `labels[-1]` against `SUSPICIOUS_TLDS` | Low-cost or unrestricted TLDs (`tk`, `xyz`, `top`, etc.) appear disproportionately in phishing campaigns. | Many legitimate startups and projects also use TLDs like `.xyz` or `.online`. |
+| 26 | `has_redirect_param` | Indicator | `int` (`0`/`1`) | Whether query contains redirect parameter keys or URL-like values | Check `parse_qsl` keys in `REDIRECT_PARAM_KEYS` or `http(s)://` / `//` values | Open redirect parameters (`?next=`, `?redirect=`) abuse trusted domains to forward victims. | Legitimate SSO/OAuth login flows also use `redirect_uri` or `next`. |
+| 27 | `encoded_char_count` | Encoding | `int` | Count of `%XX` percent-encoded sequences in the URL | `len(re.findall(r"%([0-9A-Fa-f]{2})", cleaned_url))` | Excessive percent encoding can hide keywords or characters from human inspection. | Legitimate URLs with spaces or non-ASCII query params use `%20` etc. |
+| 28 | `has_hex_encoding` | Encoding | `int` (`0`/`1`) | Whether `0x`/`\x` literals, `>=3` `%XX` codes, or ASCII alphanumeric `%XX` encoding appear | Regex + ASCII alphanumeric byte check (`0-9`, `A-Z`, `a-z`) | Encoding normal letters/digits (`%61`) or using `0x` hex notation is unnecessary in normal URLs and signals obfuscation. | Complex query parameters with multiple encoded tokens can exceed 3 `%XX` sequences. |
+| 29 | `has_suspicious_file_ext` | Indicator | `int` (`0`/`1`) | Whether final path segment ends with a risky executable/archive extension | Check final path segment against `SUSPICIOUS_FILE_EXTENSIONS` | Links pointing directly to `.exe`, `.zip`, `.ps1`, `.apk`, `.scr`, etc. pose payload risks. | Legitimate software download mirrors also serve `.zip` or `.exe` files. |
+| 30 | `has_excessive_subdomains` | Structure | `int` (`0`/`1`) | Whether `num_subdomains >= 3` | `int(num_subdomains >= 3)` | Deep subdomain hierarchies mimic brand + security wording before the real domain. | Enterprise multi-region cloud services can legitimately have deep subdomains. |
+| 31 | `has_brand_impersonation` | Indicator | `int` (`0`/`1`) | Whether a curated target brand appears in host/path/query outside its own base domain label | Check `TARGET_BRANDS` in `host/path/query` while `primary_label != brand` | Flags domains like `paypal-verify.evil.com` or `evil.com/google/login` without flagging `paypal.com`. | Can trigger on legitimate third-party integrations, news articles, or OAuth callbacks mentioning a brand. |
+| 32 | `has_double_slash_in_path` | Structure | `int` (`0`/`1`) | Whether `//` appears inside `parsed.path` | `int("//" in parsed.path)` | Double slashes in paths are used in path-confusion and redirect tricks. | Occasional CMS misconfigurations produce double slashes harmlessly. |
+| 33 | `has_unusual_structure` | Structure | `int` (`0`/`1`) | Composite flag when any structural anomaly holds (`@`, `//` in path, non-standard port, IP, Punycode, len>=100, >=3 domain hyphens, >=3 subdomains) | `int(any([...]))` | Summarizes non-standard structural complexity for downstream models. | Composite indicator only; must never be used alone as a phishing verdict. |

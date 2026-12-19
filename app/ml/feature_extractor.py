@@ -1,23 +1,189 @@
 """Offline URL lexical feature extraction engine for PHISHGUARD AI.
 
-Extracts deterministic lexical and structural features directly from a URL
-string without visiting or fetching the target website.
+Extracts deterministic lexical, information-theoretic, and structural features
+directly from a URL string without visiting or fetching the target website.
 
-IMPORTANT: Do not change feature names or ordering in FEATURE_SCHEMA_V1 after
+No single feature is treated as conclusive evidence of phishing; features are
+designed to work together in locally trained, calibrated machine learning models.
+
+IMPORTANT: Do not change feature names or ordering in FEATURE_SCHEMA_V2 after
 models are trained without bumping FEATURE_SCHEMA_VERSION and retraining/re-validating
 the complete ML pipeline.
 """
 
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 import ipaddress
+import math
+import re
 from urllib.parse import parse_qsl, urlparse
 
-FEATURE_SCHEMA_VERSION = "1.0.0"
+FEATURE_SCHEMA_VERSION = "2.0.0"
 
 STANDARD_WEB_PORTS = {80, 443}
 EXCLUDED_FROM_SPECIAL_CHARS = {".", "-", "_", "/"}
+COMMON_SECOND_LEVEL_DOMAINS = {"co", "com", "org", "net", "gov", "edu", "ac"}
 
-# Locked ordered schema for v1.0.0 (Part 1: 15 core lexical features)
+URL_SHORTENER_DOMAINS = {
+    "bit.ly",
+    "tinyurl.com",
+    "t.co",
+    "goo.gl",
+    "ow.ly",
+    "is.gd",
+    "buff.ly",
+    "rebrand.ly",
+    "cutt.ly",
+    "rb.gy",
+    "shorturl.at",
+    "tiny.cc",
+    "lnkd.in",
+    "youtu.be",
+    "t.ly",
+    "s.id",
+}
+
+SUSPICIOUS_TLDS = {
+    "tk",
+    "ml",
+    "ga",
+    "cf",
+    "gq",
+    "xyz",
+    "top",
+    "club",
+    "online",
+    "site",
+    "website",
+    "icu",
+    "buzz",
+    "click",
+    "link",
+    "live",
+    "work",
+    "support",
+    "zip",
+    "mov",
+}
+
+REDIRECT_PARAM_KEYS = {
+    "redirect",
+    "redirect_uri",
+    "redirect_url",
+    "redir",
+    "next",
+    "url",
+    "target",
+    "dest",
+    "destination",
+    "return",
+    "return_to",
+    "returnto",
+    "continue",
+    "goto",
+    "forward",
+    "out",
+    "callback",
+    "rurl",
+}
+
+# Disjoint curated keyword sets matched on alphanumeric tokens
+SUSPICIOUS_KEYWORDS = (
+    "verify",
+    "secure",
+    "update",
+    "confirm",
+    "suspend",
+    "suspended",
+    "urgent",
+    "recover",
+    "unlock",
+    "webscr",
+    "validate",
+    "alert",
+    "support",
+    "helpdesk",
+    "cmd",
+)
+
+LOGIN_KEYWORDS = (
+    "login",
+    "signin",
+    "logon",
+    "auth",
+    "authenticate",
+    "password",
+    "passcode",
+    "credential",
+    "credentials",
+    "oauth",
+    "sso",
+    "2fa",
+    "mfa",
+    "otp",
+)
+
+PAYMENT_KEYWORDS = (
+    "pay",
+    "payment",
+    "billing",
+    "invoice",
+    "wallet",
+    "bank",
+    "banking",
+    "card",
+    "checkout",
+    "refund",
+    "transfer",
+    "crypto",
+)
+
+SUSPICIOUS_FILE_EXTENSIONS = (
+    ".exe",
+    ".zip",
+    ".rar",
+    ".7z",
+    ".scr",
+    ".bat",
+    ".cmd",
+    ".ps1",
+    ".vbs",
+    ".apk",
+    ".iso",
+    ".msi",
+    ".dll",
+    ".jar",
+    ".hta",
+)
+
+TARGET_BRANDS = (
+    "paypal",
+    "google",
+    "microsoft",
+    "apple",
+    "amazon",
+    "facebook",
+    "instagram",
+    "netflix",
+    "linkedin",
+    "dropbox",
+    "chase",
+    "wellsfargo",
+    "bankofamerica",
+    "citibank",
+    "hsbc",
+    "adobe",
+    "docusign",
+    "github",
+    "steam",
+    "coinbase",
+    "binance",
+)
+
+_TOKEN_RE = re.compile(r"[a-z0-9]+")
+_PERCENT_HEX_RE = re.compile(r"%([0-9A-Fa-f]{2})")
+_HEX_LITERAL_RE = re.compile(r"(?:0x|\\x)[0-9A-Fa-f]{2,}")
+
+# Part 1 locked schema (15 core features - preserved in exact order)
 FEATURE_SCHEMA_V1: tuple[str, ...] = (
     "url_length",
     "domain_length",
@@ -34,6 +200,28 @@ FEATURE_SCHEMA_V1: tuple[str, ...] = (
     "has_https",
     "has_suspicious_port",
     "path_length",
+)
+
+# Combined Part 1 + Part 2 locked schema (33 features)
+FEATURE_SCHEMA_V2: tuple[str, ...] = FEATURE_SCHEMA_V1 + (
+    "domain_entropy",
+    "hostname_entropy",
+    "url_entropy",
+    "digit_ratio",
+    "suspicious_keyword_count",
+    "login_keyword_count",
+    "payment_keyword_count",
+    "is_url_shortener",
+    "has_punycode",
+    "has_suspicious_tld",
+    "has_redirect_param",
+    "encoded_char_count",
+    "has_hex_encoding",
+    "has_suspicious_file_ext",
+    "has_excessive_subdomains",
+    "has_brand_impersonation",
+    "has_double_slash_in_path",
+    "has_unusual_structure",
 )
 
 
@@ -96,14 +284,143 @@ def has_suspicious_port(parsed_url) -> bool:
     return port not in STANDARD_WEB_PORTS
 
 
+def shannon_entropy(text: str) -> float:
+    """Compute Shannon entropy (base-2, rounded to 6 decimals) of a string."""
+    if not text:
+        return 0.0
+    length = len(text)
+    counts = Counter(text)
+    entropy = -sum((count / length) * math.log2(count / length) for count in counts.values())
+    return round(entropy, 6)
+
+
+def extract_registrable_domain(host: str, is_ip: bool) -> str:
+    """Extract base domain + TLD from host (or return host for IPs/localhost)."""
+    if not host or is_ip or host.lower() == "localhost":
+        return host
+    labels = [label for label in host.rstrip(".").split(".") if label]
+    if len(labels) <= 2:
+        return ".".join(labels)
+    if (
+        len(labels) >= 3
+        and len(labels[-1]) == 2
+        and labels[-2] in COMMON_SECOND_LEVEL_DOMAINS
+    ):
+        return ".".join(labels[-3:])
+    return ".".join(labels[-2:])
+
+
+def tokenize_url(url_text: str) -> set[str]:
+    """Return lowercase alphanumeric tokens extracted from a URL string."""
+    return set(_TOKEN_RE.findall(url_text.lower()))
+
+
+def count_keyword_matches(tokens: set[str], keywords: tuple[str, ...]) -> int:
+    """Count how many curated keywords appear in the URL token set."""
+    return sum(1 for kw in keywords if kw in tokens)
+
+
+def is_url_shortener_host(host: str) -> bool:
+    """Return True if host matches a known URL shortener domain."""
+    if not host:
+        return False
+    cleaned = host.rstrip(".").lower()
+    return cleaned in URL_SHORTENER_DOMAINS or any(
+        cleaned.endswith("." + shortener) for shortener in URL_SHORTENER_DOMAINS
+    )
+
+
+def has_punycode_indicator(host: str) -> bool:
+    """Return True if host contains xn-- labels or non-ASCII IDN that encodes to xn--."""
+    if not host:
+        return False
+    cleaned = host.rstrip(".").lower()
+    if any(label.startswith("xn--") for label in cleaned.split(".")):
+        return True
+    if any(ord(ch) > 127 for ch in cleaned):
+        try:
+            ascii_host = cleaned.encode("idna").decode("ascii").lower()
+            return any(label.startswith("xn--") for label in ascii_host.split("."))
+        except UnicodeError:
+            return False
+    return False
+
+
+def has_suspicious_tld_indicator(host: str, is_ip: bool) -> bool:
+    """Return True if the extracted TLD is in the curated suspicious TLD set."""
+    if not host or is_ip or host.lower() == "localhost":
+        return False
+    labels = [label for label in host.rstrip(".").split(".") if label]
+    if len(labels) < 2:
+        return False
+    return labels[-1].lower() in SUSPICIOUS_TLDS
+
+
+def has_redirect_parameter(query: str) -> bool:
+    """Return True if query contains redirect parameter keys or nested URL values."""
+    if not query:
+        return False
+    for key, value in parse_qsl(query, keep_blank_values=True):
+        if key.strip().lower() in REDIRECT_PARAM_KEYS:
+            return True
+        val_lower = value.strip().lower()
+        if val_lower.startswith(("http://", "https://", "//")):
+            return True
+    return False
+
+
+def count_encoded_chars(url_text: str) -> int:
+    """Count valid percent-encoded %XX sequences in the URL."""
+    return len(_PERCENT_HEX_RE.findall(url_text))
+
+
+def has_hex_encoding_indicator(url_text: str, encoded_count: int) -> bool:
+    """Return True if explicit 0x/\\x hex literals, heavy %XX encoding, or ASCII hex-obfuscation appears."""
+    if _HEX_LITERAL_RE.search(url_text):
+        return True
+    if encoded_count >= 3:
+        return True
+    for hex_pair in _PERCENT_HEX_RE.findall(url_text):
+        byte_val = int(hex_pair, 16)
+        # Letters and digits do not require percent-encoding in standard URLs
+        if (48 <= byte_val <= 57) or (65 <= byte_val <= 90) or (97 <= byte_val <= 122):
+            return True
+    return False
+
+
+def has_suspicious_file_extension(path: str) -> bool:
+    """Return True if the final path segment ends with a suspicious executable/archive extension."""
+    if not path:
+        return False
+    segment = path.rstrip("/").rsplit("/", 1)[-1].lower()
+    if not segment:
+        return False
+    return any(segment.endswith(ext) for ext in SUSPICIOUS_FILE_EXTENSIONS)
+
+
+def has_brand_impersonation_indicator(
+    host: str, path: str, query: str, is_ip: bool
+) -> bool:
+    """Return True if a curated brand name appears outside its own registered second-level label."""
+    haystack = f"{host} {path} {query}".lower()
+    registrable = extract_registrable_domain(host, is_ip) if host else ""
+    reg_labels = [lbl for lbl in registrable.split(".") if lbl]
+    primary_label = reg_labels[0] if (not is_ip and reg_labels) else ""
+
+    for brand in TARGET_BRANDS:
+        if brand in haystack and primary_label != brand:
+            return True
+    return False
+
+
 class LexicalFeatureExtractor:
-    """Deterministic offline extractor for URL lexical features."""
+    """Deterministic offline extractor for URL lexical and structural features."""
 
     schema_version: str = FEATURE_SCHEMA_VERSION
-    feature_names: tuple[str, ...] = FEATURE_SCHEMA_V1
+    feature_names: tuple[str, ...] = FEATURE_SCHEMA_V2
 
-    def extract(self, url: str) -> dict[str, int]:
-        """Extract all 15 locked lexical features in fixed schema order.
+    def extract(self, url: str) -> dict[str, int | float]:
+        """Extract all 33 locked lexical features in fixed schema order.
 
         Raises ValueError if url is not a non-empty string.
         """
@@ -115,32 +432,85 @@ class LexicalFeatureExtractor:
         host = (parsed.hostname or "").lower()
         ip_present = is_ip_literal(host)
 
+        url_len = len(cleaned_url)
+        num_digits = count_digits(cleaned_url)
+        num_subdomains = count_subdomains(host, ip_present)
+        has_at = "@" in cleaned_url
+        suspicious_port = has_suspicious_port(parsed)
+
+        registrable_domain = extract_registrable_domain(host, ip_present)
+        tokens = tokenize_url(cleaned_url)
+        punycode_present = has_punycode_indicator(host)
+        encoded_count = count_encoded_chars(cleaned_url)
+        double_slash_path = "//" in parsed.path
+        excessive_subdomains = num_subdomains >= 3
+
+        unusual_structure = any(
+            [
+                has_at,
+                double_slash_path,
+                suspicious_port,
+                ip_present,
+                punycode_present,
+                url_len >= 100,
+                count_char(host, "-") >= 3,
+                excessive_subdomains,
+            ]
+        )
+
         feature_values = OrderedDict(
             [
-                ("url_length", len(cleaned_url)),
+                # Part 1 (15 features)
+                ("url_length", url_len),
                 ("domain_length", len(host)),
                 ("num_dots", count_char(cleaned_url, ".")),
                 ("num_hyphens", count_char(cleaned_url, "-")),
                 ("num_underscores", count_char(cleaned_url, "_")),
-                ("num_digits", count_digits(cleaned_url)),
+                ("num_digits", num_digits),
                 ("num_special_chars", count_special_chars(cleaned_url)),
-                ("num_subdomains", count_subdomains(host, ip_present)),
+                ("num_subdomains", num_subdomains),
                 ("num_slashes", count_char(cleaned_url, "/")),
                 ("num_query_params", count_query_params(parsed.query)),
                 ("has_ip_address", int(ip_present)),
-                ("has_at_symbol", int("@" in cleaned_url)),
+                ("has_at_symbol", int(has_at)),
                 ("has_https", int(parsed.scheme.lower() == "https")),
-                ("has_suspicious_port", int(has_suspicious_port(parsed))),
+                ("has_suspicious_port", int(suspicious_port)),
                 ("path_length", len(parsed.path)),
+                # Part 2 (18 features)
+                ("domain_entropy", shannon_entropy(registrable_domain)),
+                ("hostname_entropy", shannon_entropy(host)),
+                ("url_entropy", shannon_entropy(cleaned_url)),
+                ("digit_ratio", round(num_digits / url_len, 6)),
+                ("suspicious_keyword_count", count_keyword_matches(tokens, SUSPICIOUS_KEYWORDS)),
+                ("login_keyword_count", count_keyword_matches(tokens, LOGIN_KEYWORDS)),
+                ("payment_keyword_count", count_keyword_matches(tokens, PAYMENT_KEYWORDS)),
+                ("is_url_shortener", int(is_url_shortener_host(host))),
+                ("has_punycode", int(punycode_present)),
+                ("has_suspicious_tld", int(has_suspicious_tld_indicator(host, ip_present))),
+                ("has_redirect_param", int(has_redirect_parameter(parsed.query))),
+                ("encoded_char_count", encoded_count),
+                ("has_hex_encoding", int(has_hex_encoding_indicator(cleaned_url, encoded_count))),
+                ("has_suspicious_file_ext", int(has_suspicious_file_extension(parsed.path))),
+                ("has_excessive_subdomains", int(excessive_subdomains)),
+                (
+                    "has_brand_impersonation",
+                    int(
+                        has_brand_impersonation_indicator(
+                            host, parsed.path, parsed.query, ip_present
+                        )
+                    ),
+                ),
+                ("has_double_slash_in_path", int(double_slash_path)),
+                ("has_unusual_structure", int(unusual_structure)),
             ]
         )
         return dict(feature_values)
 
-    def extract_vector(self, url: str) -> list[int]:
+    def extract_vector(self, url: str) -> list[int | float]:
         """Return feature values as an ordered list matching feature_names."""
         features = self.extract(url)
         return [features[name] for name in self.feature_names]
 
-    def extract_batch(self, urls: list[str]) -> list[dict[str, int]]:
+    def extract_batch(self, urls: list[str]) -> list[dict[str, int | float]]:
         """Extract structured feature dictionaries for multiple URLs."""
         return [self.extract(url) for url in urls]

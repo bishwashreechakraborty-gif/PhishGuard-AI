@@ -6,6 +6,7 @@ extraction. No external AI or hosted prediction APIs are permitted.
 
 from app.ml.feature_extractor import (
     FEATURE_SCHEMA_V1,
+    FEATURE_SCHEMA_V2,
     FEATURE_SCHEMA_VERSION,
     LexicalFeatureExtractor,
 )
@@ -14,6 +15,7 @@ from app.ml.preprocessing import FeaturePreprocessor, PreprocessingNotReadyError
 
 __all__ = [
     "FEATURE_SCHEMA_V1",
+    "FEATURE_SCHEMA_V2",
     "FEATURE_SCHEMA_VERSION",
     "LexicalFeatureExtractor",
     "LocalModelLoader",
