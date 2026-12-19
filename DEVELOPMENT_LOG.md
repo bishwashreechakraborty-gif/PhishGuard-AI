@@ -233,3 +233,34 @@ Completed and verified. Extended `LexicalFeatureExtractor` into a unified 33-fea
 
 ### Next Implementation Requirements (Day 7)
 - Await Day 7 authorization (e.g., dataset collection/auditing, literature review, or ML preprocessing/training pipeline setup).
+
+---
+
+## Day 7 – Rule-Based Phishing Detection (2026-12-19)
+
+### Status
+Completed and verified. Implemented `RuleBasedPhishingEngine` (`app/services/rule_engine.py`) using the 33 extracted lexical features (`v2.0.0`), documented severity weights, explainable rule signals, and Flask test endpoints (`GET /api/rules`, `POST /api/rule-check`).
+
+### Inspection & Preservation Summary
+- Inspected `app/services/__init__.py`, `app/routes/api_routes.py`, `app/services/prediction_service.py`, `tests/test_app.py`, and verified all 56 existing Day 6 tests passed.
+- Preserved `POST /api/scan` (`503 model_unavailable`) so rule-based heuristics never masquerade as trained ML predictions.
+
+### Files Created
+- `app/services/rule_engine.py`: Documented 14-rule `RULE_CATALOG`, fixed `SEVERITY_WEIGHTS` (`low=5`, `medium=10`, `high=15`, `critical=20`), `SIGNAL_LEVEL_THRESHOLDS`, `RuleSignal`, `RuleEvaluationResult`, and `RuleBasedPhishingEngine`.
+- `tests/test_rule_engine.py`: Unit tests covering catalog integrity, legitimate URLs (including official brand sites), all rule categories, multi-signal suspicious URLs, and invalid feature dictionary rejection.
+
+### Files Modified
+- `app/services/__init__.py`: Exported `RuleBasedPhishingEngine`, `RuleEvaluationResult`, `RuleSignal`, `RULE_CATALOG`, and `SEVERITY_WEIGHTS`.
+- `app/routes/api_routes.py`: Added `GET /api/rules` and `POST /api/rule-check` (validating via `URLValidationService`, extracting features via `LexicalFeatureExtractor`, and evaluating `RuleBasedPhishingEngine`).
+- `tests/test_app.py`: Added `test_api_rules_and_rule_check_endpoints`.
+- `README.md` & `DEVELOPMENT_LOG.md`: Documented rule-based detection endpoints and Day 7 status.
+
+### Tests & Verification Performed
+- Executed `.\.venv\Scripts\python.exe -m pytest -v` and live Flask HTTP probes on `/api/rules` and `/api/rule-check` after final edits (see Day 7 completion report for exact results).
+
+### Remaining Issues
+- Rule-based heuristics are strictly deterministic explainable indicators and do not replace trained ML models or calibrated probabilities.
+- Dataset collection, preprocessing, and local ML training remain upcoming.
+
+### Next Implementation Requirements (Day 8)
+- Await Day 8 authorization (e.g., dataset collection & auditing in `research/`, literature review, or ML preprocessing/baseline modeling).

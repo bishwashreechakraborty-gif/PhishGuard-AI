@@ -110,6 +110,37 @@ def test_api_validate_url_endpoint(client):
     assert bad_data["error_code"] == "unsupported_scheme"
 
 
+def test_api_rules_and_rule_check_endpoints(client):
+    """GET /api/rules and POST /api/rule-check expose documented heuristic signals."""
+    rules_resp = client.get("/api/rules")
+    assert rules_resp.status_code == 200
+    rules_data = rules_resp.get_json()
+    assert len(rules_data["rules"]) == 14
+    assert "severity_weights" in rules_data
+
+    bad_resp = client.post("/api/rule-check", json={"url": "ftp://example.com"})
+    assert bad_resp.status_code == 400
+    assert bad_resp.get_json()["status"] == "invalid_input"
+
+    legit_resp = client.post("/api/rule-check", json={"url": "https://example.com/about"})
+    assert legit_resp.status_code == 200
+    legit_data = legit_resp.get_json()
+    assert legit_data["status"] == "ok"
+    assert legit_data["feature_schema_version"] == "2.0.0"
+    assert legit_data["rule_assessment"]["signal_level"] == "none"
+    assert legit_data["rule_assessment"]["triggered_count"] == 0
+
+    susp_resp = client.post(
+        "/api/rule-check",
+        json={"url": "http://paypal.verify.login.sub.evil.tk:8080/auth?next=https://evil.tk"},
+    )
+    assert susp_resp.status_code == 200
+    susp_data = susp_resp.get_json()
+    assert susp_data["rule_assessment"]["engine"] == "rule_based_heuristic"
+    assert susp_data["rule_assessment"]["signal_level"] in {"elevated", "high"}
+    assert susp_data["rule_assessment"]["triggered_count"] >= 5
+
+
 def test_sqlite_connection_in_app_context():
     """SQLite database connection check succeeds within the app context."""
     app = create_app("testing")

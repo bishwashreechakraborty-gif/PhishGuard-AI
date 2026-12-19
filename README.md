@@ -29,7 +29,7 @@ PhishGuard Ai/
 │   ├── __init__.py              # Flask application factory & error handlers (400/404/405/500)
 │   ├── models/                  # SQLAlchemy models (User, URLScanHistory) & DB initialization
 │   ├── ml/                      # Offline feature extractor, preprocessor, local model loader boundaries
-│   ├── services/                # URL validation engine (url_validator.py), prediction, and explanation boundaries
+│   ├── services/                # URL validation, rule-based heuristic engine, prediction & explanation boundaries
 │   ├── routes/                  # Web UI (main_routes.py) and REST API (api_routes.py)
 │   ├── templates/               # Jinja2 HTML templates (base.html, index.html)
 │   └── static/                  # Obsidian Gold CSS, theme JS, local Bootstrap 5, and assets
@@ -127,6 +127,12 @@ Then visit `http://127.0.0.1:5000/` for the Obsidian Gold landing page, or `http
 
 ## Current Development Status
 
+<<<<<<< HEAD
 **Phase:** Advanced Feature Extraction (Complete 33-Feature Pipeline) complete.
 - Extended `LexicalFeatureExtractor` (`app/ml/feature_extractor.py`) to `FEATURE_SCHEMA_V2` (`v2.0.0`) with 33 deterministic offline features covering structural counts, Shannon entropy (`domain`, `hostname`, `url`), disjoint keyword groups, shorteners, Punycode, suspicious TLDs, redirects, percent/hex encoding, risky file extensions, brand impersonation, and structural anomalies—fully documented in `FEATURE_DICTIONARY.md`.
 - Offline `URLValidationService`, SQLite `User` and `URLScanHistory` models, and Obsidian Gold Light/Dark UI remain active; no ML models have been trained yet (`POST /api/scan` safely returns `503 model_unavailable`).
+=======
+**Phase:** Day 7 – Rule-Based Phishing Detection Engine complete.
+- Implemented `RuleBasedPhishingEngine` (`app/services/rule_engine.py`) with 14 documented heuristic rules, fixed severity-tier weights (`low=5`, `medium=10`, `high=15`, `critical=20`), explainable detection signals, and reproducible `signal_level` thresholds driven strictly by `LexicalFeatureExtractor` (`v2.0.0`).
+- Added Flask endpoints `GET /api/rules` and `POST /api/rule-check` for heuristic inspection while keeping `POST /api/scan` strictly isolated (`503 model_unavailable`) until locally trained ML models exist.
+>>>>>>> 73de074 (Rule-Based Phishing Detection)

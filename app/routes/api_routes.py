@@ -2,13 +2,17 @@
 
 from flask import Blueprint, current_app, jsonify, request
 
+from app.ml.feature_extractor import LexicalFeatureExtractor
 from app.ml.model_loader import LocalModelLoader, ModelNotTrainedError
 from app.models import check_db_connection, get_table_names
 from app.services.prediction_service import PredictionService
+from app.services.rule_engine import RuleBasedPhishingEngine
 from app.services.url_validator import URLValidationService
 
 api_bp = Blueprint("api", __name__)
 url_validator = URLValidationService()
+feature_extractor = LexicalFeatureExtractor()
+rule_engine = RuleBasedPhishingEngine(feature_extractor=feature_extractor)
 
 
 def build_health_payload() -> tuple[dict, int]:
@@ -51,6 +55,52 @@ def api_validate_url():
     validation = url_validator.validate(body.get("url"))
     status_code = 200 if validation.is_valid else 400
     return jsonify(validation.to_dict()), status_code
+
+
+@api_bp.get("/rules")
+def api_rules():
+    """Return documented heuristic rules, severity weights, and thresholds."""
+    return jsonify(rule_engine.get_rule_catalog()), 200
+
+
+@api_bp.post("/rule-check")
+def api_rule_check():
+    """Evaluate a URL offline using extracted features and documented heuristic rules.
+
+    This test endpoint demonstrates rule-based heuristic signals only and
+    never replaces or impersonates trained local ML predictions.
+    """
+    body = request.get_json(silent=True) or {}
+    validation = url_validator.validate(body.get("url"))
+    if not validation.is_valid:
+        return (
+            jsonify(
+                {
+                    "status": "invalid_input",
+                    "url_validated": False,
+                    "error_code": validation.error_code,
+                    "message": validation.error_message,
+                }
+            ),
+            400,
+        )
+
+    features = feature_extractor.extract(validation.raw_url)
+    assessment = rule_engine.evaluate(url=validation.raw_url, features=features)
+    return (
+        jsonify(
+            {
+                "status": "ok",
+                "url_validated": True,
+                "url": validation.raw_url,
+                "normalized_url": validation.normalized_url,
+                "feature_schema_version": feature_extractor.schema_version,
+                "features": features,
+                "rule_assessment": assessment.to_dict(),
+            }
+        ),
+        200,
+    )
 
 
 @api_bp.post("/scan")
