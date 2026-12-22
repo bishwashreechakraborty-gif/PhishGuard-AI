@@ -1,0 +1,455 @@
+{
+  "dataset_key": "uci_phiusiil",
+  "schema_version": "3.0.0",
+  "feature_count": 40,
+  "train_rows_analyzed": 167549,
+  "note": "Statistics computed strictly on train split only; val and test splits untouched.",
+  "top_15_correlated_features": [
+    {
+      "feature": "has_https",
+      "train_mean": 0.7795,
+      "train_std": 0.4146,
+      "phishing_mean": 0.4817,
+      "benign_mean": 1.0,
+      "pearson_corr_with_label": -0.6182
+    },
+    {
+      "feature": "num_slashes",
+      "train_mean": 2.4218,
+      "train_std": 1.0054,
+      "phishing_mean": 2.9918,
+      "benign_mean": 2.0,
+      "pearson_corr_with_label": 0.4877
+    },
+    {
+      "feature": "digit_ratio",
+      "train_mean": 0.0283,
+      "train_std": 0.0705,
+      "phishing_mean": 0.0637,
+      "benign_mean": 0.002,
+      "pearson_corr_with_label": 0.4328
+    },
+    {
+      "feature": "url_entropy",
+      "train_mean": 3.9587,
+      "train_std": 0.3119,
+      "phishing_mean": 4.1012,
+      "benign_mean": 3.8532,
+      "pearson_corr_with_label": 0.3931
+    },
+    {
+      "feature": "letter_ratio",
+      "train_mean": 0.7773,
+      "train_std": 0.0747,
+      "phishing_mean": 0.7465,
+      "benign_mean": 0.8001,
+      "pearson_corr_with_label": -0.3547
+    },
+    {
+      "feature": "domain_digit_ratio",
+      "train_mean": 0.0306,
+      "train_std": 0.0905,
+      "phishing_mean": 0.0679,
+      "benign_mean": 0.0031,
+      "pearson_corr_with_label": 0.3545
+    },
+    {
+      "feature": "num_hyphens",
+      "train_mean": 0.3446,
+      "train_std": 0.9745,
+      "phishing_mean": 0.6989,
+      "benign_mean": 0.0824,
+      "pearson_corr_with_label": 0.3128
+    },
+    {
+      "feature": "path_length",
+      "train_mean": 3.3979,
+      "train_std": 13.0964,
+      "phishing_mean": 7.9886,
+      "benign_mean": 0.0,
+      "pearson_corr_with_label": 0.3016
+    },
+    {
+      "feature": "hostname_entropy",
+      "train_mean": 3.4773,
+      "train_std": 0.3959,
+      "phishing_mean": 3.6133,
+      "benign_mean": 3.3765,
+      "pearson_corr_with_label": 0.2957
+    },
+    {
+      "feature": "domain_length",
+      "train_mean": 21.516,
+      "train_std": 9.0599,
+      "phishing_mean": 24.5927,
+      "benign_mean": 19.2387,
+      "pearson_corr_with_label": 0.2922
+    },
+    {
+      "feature": "url_length",
+      "train_mean": 34.922,
+      "train_std": 31.0919,
+      "phishing_mean": 45.302,
+      "benign_mean": 27.2387,
+      "pearson_corr_with_label": 0.2872
+    },
+    {
+      "feature": "num_digits",
+      "train_mean": 1.8028,
+      "train_std": 7.4398,
+      "phishing_mean": 4.1696,
+      "benign_mean": 0.0509,
+      "pearson_corr_with_label": 0.2737
+    },
+    {
+      "feature": "has_suspicious_tld",
+      "train_mean": 0.0535,
+      "train_std": 0.2249,
+      "phishing_mean": 0.1244,
+      "benign_mean": 0.001,
+      "pearson_corr_with_label": 0.2713
+    },
+    {
+      "feature": "special_char_ratio",
+      "train_mean": 0.0355,
+      "train_std": 0.0107,
+      "phishing_mean": 0.0323,
+      "benign_mean": 0.0378,
+      "pearson_corr_with_label": -0.2571
+    },
+    {
+      "feature": "has_unusual_structure",
+      "train_mean": 0.0694,
+      "train_std": 0.2541,
+      "phishing_mean": 0.145,
+      "benign_mean": 0.0134,
+      "pearson_corr_with_label": 0.2559
+    }
+  ],
+  "all_feature_stats": [
+    {
+      "feature": "url_length",
+      "train_mean": 34.922,
+      "train_std": 31.0919,
+      "phishing_mean": 45.302,
+      "benign_mean": 27.2387,
+      "pearson_corr_with_label": 0.2872
+    },
+    {
+      "feature": "domain_length",
+      "train_mean": 21.516,
+      "train_std": 9.0599,
+      "phishing_mean": 24.5927,
+      "benign_mean": 19.2387,
+      "pearson_corr_with_label": 0.2922
+    },
+    {
+      "feature": "num_dots",
+      "train_mean": 2.2521,
+      "train_std": 0.8115,
+      "phishing_mean": 2.3759,
+      "benign_mean": 2.1604,
+      "pearson_corr_with_label": 0.1313
+    },
+    {
+      "feature": "num_hyphens",
+      "train_mean": 0.3446,
+      "train_std": 0.9745,
+      "phishing_mean": 0.6989,
+      "benign_mean": 0.0824,
+      "pearson_corr_with_label": 0.3128
+    },
+    {
+      "feature": "num_underscores",
+      "train_mean": 0.0328,
+      "train_std": 0.4428,
+      "phishing_mean": 0.0771,
+      "benign_mean": 0.0,
+      "pearson_corr_with_label": 0.086
+    },
+    {
+      "feature": "num_digits",
+      "train_mean": 1.8028,
+      "train_std": 7.4398,
+      "phishing_mean": 4.1696,
+      "benign_mean": 0.0509,
+      "pearson_corr_with_label": 0.2737
+    },
+    {
+      "feature": "num_special_chars",
+      "train_mean": 1.1768,
+      "train_std": 1.8425,
+      "phishing_mean": 1.4158,
+      "benign_mean": 1.0,
+      "pearson_corr_with_label": 0.1116
+    },
+    {
+      "feature": "num_subdomains",
+      "train_mean": 1.1627,
+      "train_std": 0.5966,
+      "phishing_mean": 1.1658,
+      "benign_mean": 1.1604,
+      "pearson_corr_with_label": 0.0045
+    },
+    {
+      "feature": "num_slashes",
+      "train_mean": 2.4218,
+      "train_std": 1.0054,
+      "phishing_mean": 2.9918,
+      "benign_mean": 2.0,
+      "pearson_corr_with_label": 0.4877
+    },
+    {
+      "feature": "num_query_params",
+      "train_mean": 0.0557,
+      "train_std": 0.5519,
+      "phishing_mean": 0.1309,
+      "benign_mean": 0.0,
+      "pearson_corr_with_label": 0.1172
+    },
+    {
+      "feature": "has_ip_address",
+      "train_mean": 0.0025,
+      "train_std": 0.0499,
+      "phishing_mean": 0.0059,
+      "benign_mean": 0.0,
+      "pearson_corr_with_label": 0.0581
+    },
+    {
+      "feature": "has_at_symbol",
+      "train_mean": 0.0053,
+      "train_std": 0.0727,
+      "phishing_mean": 0.0125,
+      "benign_mean": 0.0,
+      "pearson_corr_with_label": 0.085
+    },
+    {
+      "feature": "has_https",
+      "train_mean": 0.7795,
+      "train_std": 0.4146,
+      "phishing_mean": 0.4817,
+      "benign_mean": 1.0,
+      "pearson_corr_with_label": -0.6182
+    },
+    {
+      "feature": "has_suspicious_port",
+      "train_mean": 0.0001,
+      "train_std": 0.0077,
+      "phishing_mean": 0.0001,
+      "benign_mean": 0.0,
+      "pearson_corr_with_label": 0.009
+    },
+    {
+      "feature": "path_length",
+      "train_mean": 3.3979,
+      "train_std": 13.0964,
+      "phishing_mean": 7.9886,
+      "benign_mean": 0.0,
+      "pearson_corr_with_label": 0.3016
+    },
+    {
+      "feature": "domain_entropy",
+      "train_mean": 3.2355,
+      "train_std": 0.3771,
+      "phishing_mean": 3.1762,
+      "benign_mean": 3.2795,
+      "pearson_corr_with_label": -0.1354
+    },
+    {
+      "feature": "hostname_entropy",
+      "train_mean": 3.4773,
+      "train_std": 0.3959,
+      "phishing_mean": 3.6133,
+      "benign_mean": 3.3765,
+      "pearson_corr_with_label": 0.2957
+    },
+    {
+      "feature": "url_entropy",
+      "train_mean": 3.9587,
+      "train_std": 0.3119,
+      "phishing_mean": 4.1012,
+      "benign_mean": 3.8532,
+      "pearson_corr_with_label": 0.3931
+    },
+    {
+      "feature": "digit_ratio",
+      "train_mean": 0.0283,
+      "train_std": 0.0705,
+      "phishing_mean": 0.0637,
+      "benign_mean": 0.002,
+      "pearson_corr_with_label": 0.4328
+    },
+    {
+      "feature": "suspicious_keyword_count",
+      "train_mean": 0.0054,
+      "train_std": 0.0753,
+      "phishing_mean": 0.0125,
+      "benign_mean": 0.0001,
+      "pearson_corr_with_label": 0.0813
+    },
+    {
+      "feature": "login_keyword_count",
+      "train_mean": 0.0174,
+      "train_std": 0.1448,
+      "phishing_mean": 0.0408,
+      "benign_mean": 0.0001,
+      "pearson_corr_with_label": 0.1388
+    },
+    {
+      "feature": "payment_keyword_count",
+      "train_mean": 0.0026,
+      "train_std": 0.0518,
+      "phishing_mean": 0.0059,
+      "benign_mean": 0.0002,
+      "pearson_corr_with_label": 0.0544
+    },
+    {
+      "feature": "is_url_shortener",
+      "train_mean": 0.004,
+      "train_std": 0.0635,
+      "phishing_mean": 0.0095,
+      "benign_mean": 0.0,
+      "pearson_corr_with_label": 0.0741
+    },
+    {
+      "feature": "has_punycode",
+      "train_mean": 0.0006,
+      "train_std": 0.0253,
+      "phishing_mean": 0.0015,
+      "benign_mean": 0.0,
+      "pearson_corr_with_label": 0.0294
+    },
+    {
+      "feature": "has_suspicious_tld",
+      "train_mean": 0.0535,
+      "train_std": 0.2249,
+      "phishing_mean": 0.1244,
+      "benign_mean": 0.001,
+      "pearson_corr_with_label": 0.2713
+    },
+    {
+      "feature": "has_redirect_param",
+      "train_mean": 0.0025,
+      "train_std": 0.0499,
+      "phishing_mean": 0.0059,
+      "benign_mean": 0.0,
+      "pearson_corr_with_label": 0.0581
+    },
+    {
+      "feature": "encoded_char_count",
+      "train_mean": 0.0219,
+      "train_std": 0.5924,
+      "phishing_mean": 0.0515,
+      "benign_mean": 0.0,
+      "pearson_corr_with_label": 0.043
+    },
+    {
+      "feature": "has_hex_encoding",
+      "train_mean": 0.0024,
+      "train_std": 0.0489,
+      "phishing_mean": 0.0056,
+      "benign_mean": 0.0,
+      "pearson_corr_with_label": 0.0568
+    },
+    {
+      "feature": "has_suspicious_file_ext",
+      "train_mean": 0.0,
+      "train_std": 0.0,
+      "phishing_mean": 0.0,
+      "benign_mean": 0.0,
+      "pearson_corr_with_label": 0.0
+    },
+    {
+      "feature": "has_excessive_subdomains",
+      "train_mean": 0.0294,
+      "train_std": 0.1689,
+      "phishing_mean": 0.0522,
+      "benign_mean": 0.0125,
+      "pearson_corr_with_label": 0.1163
+    },
+    {
+      "feature": "has_brand_impersonation",
+      "train_mean": 0.0131,
+      "train_std": 0.1137,
+      "phishing_mean": 0.0295,
+      "benign_mean": 0.001,
+      "pearson_corr_with_label": 0.1237
+    },
+    {
+      "feature": "has_double_slash_in_path",
+      "train_mean": 0.0019,
+      "train_std": 0.0431,
+      "phishing_mean": 0.0044,
+      "benign_mean": 0.0,
+      "pearson_corr_with_label": 0.0502
+    },
+    {
+      "feature": "has_unusual_structure",
+      "train_mean": 0.0694,
+      "train_std": 0.2541,
+      "phishing_mean": 0.145,
+      "benign_mean": 0.0134,
+      "pearson_corr_with_label": 0.2559
+    },
+    {
+      "feature": "letter_ratio",
+      "train_mean": 0.7773,
+      "train_std": 0.0747,
+      "phishing_mean": 0.7465,
+      "benign_mean": 0.8001,
+      "pearson_corr_with_label": -0.3547
+    },
+    {
+      "feature": "special_char_ratio",
+      "train_mean": 0.0355,
+      "train_std": 0.0107,
+      "phishing_mean": 0.0323,
+      "benign_mean": 0.0378,
+      "pearson_corr_with_label": -0.2571
+    },
+    {
+      "feature": "uppercase_ratio",
+      "train_mean": 0.0,
+      "train_std": 0.0,
+      "phishing_mean": 0.0,
+      "benign_mean": 0.0,
+      "pearson_corr_with_label": 0.0
+    },
+    {
+      "feature": "domain_digit_ratio",
+      "train_mean": 0.0306,
+      "train_std": 0.0905,
+      "phishing_mean": 0.0679,
+      "benign_mean": 0.0031,
+      "pearson_corr_with_label": 0.3545
+    },
+    {
+      "feature": "domain_to_url_ratio",
+      "train_mean": 0.6731,
+      "train_std": 0.1371,
+      "phishing_mean": 0.6405,
+      "benign_mean": 0.6972,
+      "pearson_corr_with_label": -0.2045
+    },
+    {
+      "feature": "query_length",
+      "train_mean": 2.1266,
+      "train_std": 23.8049,
+      "phishing_mean": 4.9997,
+      "benign_mean": 0.0,
+      "pearson_corr_with_label": 0.1038
+    },
+    {
+      "feature": "max_brand_similarity",
+      "train_mean": 0.313,
+      "train_std": 0.1119,
+      "phishing_mean": 0.3335,
+      "benign_mean": 0.2979,
+      "pearson_corr_with_label": 0.1573
+    }
+  ],
+  "generated_figures": [
+    "01_feature_correlations_train.png",
+    "02_character_distribution_train.png"
+  ]
+}

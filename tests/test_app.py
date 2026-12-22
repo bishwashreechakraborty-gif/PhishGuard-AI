@@ -126,7 +126,7 @@ def test_api_rules_and_rule_check_endpoints(client):
     assert legit_resp.status_code == 200
     legit_data = legit_resp.get_json()
     assert legit_data["status"] == "ok"
-    assert legit_data["feature_schema_version"] == "2.0.0"
+    assert legit_data["feature_schema_version"] == "3.0.0"
     assert legit_data["rule_assessment"]["signal_level"] == "none"
     assert legit_data["rule_assessment"]["triggered_count"] == 0
 

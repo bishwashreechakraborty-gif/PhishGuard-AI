@@ -10,7 +10,7 @@ and must never be presented as calibrated phishing probabilities.
 from dataclasses import asdict, dataclass, field
 from typing import Any, Callable
 
-from app.ml.feature_extractor import FEATURE_SCHEMA_V2, LexicalFeatureExtractor
+from app.ml.feature_extractor import LexicalFeatureExtractor
 
 # Fixed, documented severity-tier weights (never arbitrary per-URL scores)
 SEVERITY_WEIGHTS: dict[str, int] = {
@@ -419,7 +419,9 @@ class RuleBasedPhishingEngine:
     ) -> RuleEvaluationResult:
         """Run all documented heuristic rules using extracted lexical features."""
         extracted = features if features is not None else self.feature_extractor.extract(url)
-        missing_keys = [name for name in FEATURE_SCHEMA_V2 if name not in extracted]
+        missing_keys = [
+            name for name in self.feature_extractor.feature_names if name not in extracted
+        ]
         if missing_keys:
             raise ValueError(
                 f"Feature dictionary is missing required keys: {', '.join(missing_keys)}"

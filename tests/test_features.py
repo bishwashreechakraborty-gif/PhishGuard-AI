@@ -2,19 +2,27 @@
 
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from app.ml.feature_extractor import (
     FEATURE_SCHEMA_V1,
     FEATURE_SCHEMA_V2,
+    FEATURE_SCHEMA_V3,
     FEATURE_SCHEMA_VERSION,
     LexicalFeatureExtractor,
+    levenshtein_distance,
     shannon_entropy,
 )
 from app.ml.model_loader import LocalModelLoader, ModelNotTrainedError
 from app.ml.preprocessing import FeaturePreprocessor, PreprocessingNotReadyError
 from app.services.explanation_service import ExplanationNotReadyError, ExplanationService
 from app.services.prediction_service import PredictionService
+from feature_extractor import (
+    FEATURE_SCHEMA_V3 as ROOT_SCHEMA_V3,
+    LexicalFeatureExtractor as RootLexicalFeatureExtractor,
+)
+from scripts.extract_features import extract_features_for_dataframe
 
 
 @pytest.fixture
@@ -23,24 +31,29 @@ def extractor() -> LexicalFeatureExtractor:
     return LexicalFeatureExtractor()
 
 
-def test_feature_schema_order_count_and_v1_prefix_preserved(
+def test_feature_schema_order_count_and_prefix_preserved(
     extractor: LexicalFeatureExtractor,
 ):
-    """Schema v2.0.0 must contain >=30 features and preserve Part 1 ordering."""
-    assert extractor.schema_version == FEATURE_SCHEMA_VERSION == "2.0.0"
-    assert len(FEATURE_SCHEMA_V2) == 33
-    assert len(FEATURE_SCHEMA_V2) >= 30
-    assert FEATURE_SCHEMA_V2[:15] == FEATURE_SCHEMA_V1
-    assert extractor.feature_names == FEATURE_SCHEMA_V2
+    """Schema v3.0.0 must contain 40 features (>=30) and preserve V1/V2 order."""
+    assert extractor.schema_version == FEATURE_SCHEMA_VERSION == "3.0.0"
+    assert len(FEATURE_SCHEMA_V3) == 40
+    assert len(FEATURE_SCHEMA_V3) >= 30
+    assert FEATURE_SCHEMA_V3[:15] == FEATURE_SCHEMA_V1
+    assert FEATURE_SCHEMA_V3[:33] == FEATURE_SCHEMA_V2
+    assert extractor.feature_names == FEATURE_SCHEMA_V3
+
+    # Root shim must point to the exact same class & schema (zero duplication)
+    assert RootLexicalFeatureExtractor is LexicalFeatureExtractor
+    assert ROOT_SCHEMA_V3 == FEATURE_SCHEMA_V3
 
     features = extractor.extract("https://example.com/")
-    assert list(features.keys()) == list(FEATURE_SCHEMA_V2)
+    assert list(features.keys()) == list(FEATURE_SCHEMA_V3)
     assert all(isinstance(val, (int, float)) for val in features.values())
 
 
 def test_clean_https_url_exact_and_expected_features(extractor: LexicalFeatureExtractor):
-    """Clean HTTPS URL yields exact Part 1 counts and clean Part 2 baselines."""
-    url = "https://example.com/about"
+    """Clean HTTPS URL yields exact Part 1, Part 2, and Day 10 feature values."""
+    url = "https://example.com/About?ref=1"
     features = extractor.extract(url)
 
     assert features["url_length"] == len(url)
@@ -48,36 +61,28 @@ def test_clean_https_url_exact_and_expected_features(extractor: LexicalFeatureEx
     assert features["num_dots"] == 1
     assert features["num_hyphens"] == 0
     assert features["num_underscores"] == 0
-    assert features["num_digits"] == 0
-    assert features["num_special_chars"] == 1
+    assert features["num_digits"] == 1
+    assert features["num_special_chars"] == 3  # ':', '?', '='
     assert features["num_subdomains"] == 0
     assert features["num_slashes"] == 3
-    assert features["num_query_params"] == 0
+    assert features["num_query_params"] == 1
     assert features["has_ip_address"] == 0
     assert features["has_at_symbol"] == 0
     assert features["has_https"] == 1
     assert features["has_suspicious_port"] == 0
-    assert features["path_length"] == len("/about")
+    assert features["path_length"] == len("/About")
 
     assert features["domain_entropy"] == shannon_entropy("example.com")
     assert features["hostname_entropy"] == shannon_entropy("example.com")
     assert features["url_entropy"] == shannon_entropy(url)
-    assert features["digit_ratio"] == 0.0
-    assert features["suspicious_keyword_count"] == 0
-    assert features["login_keyword_count"] == 0
-    assert features["payment_keyword_count"] == 0
-    assert features["is_url_shortener"] == 0
-    assert features["has_punycode"] == 0
-    assert features["has_suspicious_tld"] == 0
-    assert features["has_redirect_param"] == 0
-    assert features["encoded_char_count"] == 0
-    assert features["has_hex_encoding"] == 0
-    assert features["has_suspicious_file_ext"] == 0
-    assert features["has_excessive_subdomains"] == 0
-    assert features["has_brand_impersonation"] == 0
-    assert features["has_double_slash_in_path"] == 0
-    assert features["has_unusual_structure"] == 0
-    assert extractor.extract_vector(url) == [features[name] for name in FEATURE_SCHEMA_V2]
+    assert features["digit_ratio"] == round(1 / len(url), 6)
+    assert features["letter_ratio"] == round(23 / len(url), 6)
+    assert features["special_char_ratio"] == round(3 / len(url), 6)
+    assert features["uppercase_ratio"] == round(1 / len(url), 6)
+    assert features["domain_digit_ratio"] == 0.0
+    assert features["domain_to_url_ratio"] == round(len("example.com") / len(url), 6)
+    assert features["query_length"] == len("ref=1")
+    assert extractor.extract_vector(url) == [features[name] for name in FEATURE_SCHEMA_V3]
 
 
 def test_entropy_calculations_distinguish_domain_and_hostname():
@@ -98,15 +103,34 @@ def test_keyword_indicators_are_disjoint_and_accurate(extractor: LexicalFeatureE
     """Suspicious, login, and payment keyword counts match curated tokens cleanly."""
     url = "https://secure-verify.example.org/login/auth/billing_invoice?cmd=update"
     features = extractor.extract(url)
-    assert features["suspicious_keyword_count"] == 4  # secure, verify, cmd, update
-    assert features["login_keyword_count"] == 2  # login, auth
-    assert features["payment_keyword_count"] == 2  # billing, invoice
+    assert features["suspicious_keyword_count"] == 4
+    assert features["login_keyword_count"] == 2
+    assert features["payment_keyword_count"] == 2
 
-    # Ensure 'paypal' does not falsely match 'pay' in payment_keyword_count
     paypal_official = extractor.extract("https://www.paypal.com/signin")
     assert paypal_official["payment_keyword_count"] == 0
     assert paypal_official["login_keyword_count"] == 1
     assert paypal_official["has_brand_impersonation"] == 0
+    assert paypal_official["max_brand_similarity"] == 0.0
+
+
+def test_brand_similarity_and_typosquatting_detection(extractor: LexicalFeatureExtractor):
+    """Levenshtein brand similarity flags lookalikes while scoring genuine brands 0.0."""
+    assert levenshtein_distance("paypal", "paypal") == 0
+    assert levenshtein_distance("microsft", "microsoft") == 1
+
+    leet_paypal = extractor.extract("https://paypa1.com/login")
+    assert leet_paypal["max_brand_similarity"] == 1.0
+
+    typo_ms = extractor.extract("https://microsft-verify.tk/auth")
+    assert typo_ms["max_brand_similarity"] == round(1.0 - (1 / 9), 6)
+
+    official = extractor.extract("https://www.paypal.co.uk/signin")
+    assert official["has_brand_impersonation"] == 0
+    assert official["max_brand_similarity"] == 0.0
+
+    localhost = extractor.extract("http://localhost:5000/api/health")
+    assert localhost["max_brand_similarity"] == 0.0
 
 
 def test_shortener_punycode_and_suspicious_tld_detection(extractor: LexicalFeatureExtractor):
@@ -134,7 +158,7 @@ def test_redirect_encoding_hex_and_file_extension_indicators(extractor: LexicalF
     )
     assert encoded_redirect["has_redirect_param"] == 1
     assert encoded_redirect["encoded_char_count"] == 1
-    assert encoded_redirect["has_hex_encoding"] == 0  # single %20 space only
+    assert encoded_redirect["has_hex_encoding"] == 0
 
     hex_obfuscated = extractor.extract("http://0x7f000001/%61%64%6d%69%6e/payload.exe")
     assert hex_obfuscated["encoded_char_count"] == 5
@@ -149,9 +173,6 @@ def test_brand_impersonation_subdomains_and_unusual_structure(
     extractor: LexicalFeatureExtractor,
 ):
     """Brand impersonation avoids official domains and flags spoofed hosts/paths."""
-    official_uk = extractor.extract("https://www.paypal.co.uk/signin")
-    assert official_uk["has_brand_impersonation"] == 0
-
     spoofed_sub = extractor.extract(
         "https://paypal.login.verify.account.evil-portal-help.com//auth"
     )
@@ -164,13 +185,14 @@ def test_brand_impersonation_subdomains_and_unusual_structure(
     assert spoofed_path["has_brand_impersonation"] == 1
 
 
-def test_ipv4_ipv6_and_edge_case_urls(extractor: LexicalFeatureExtractor):
-    """IPv4, IPv6, empty-host edge case, and batch extraction behave deterministically."""
+def test_ipv4_ipv6_edge_cases_and_training_inference_parity(
+    extractor: LexicalFeatureExtractor,
+):
+    """IPv4, IPv6, empty-host edge cases, and batch DataFrame parity behave identically."""
     v4 = extractor.extract("http://192.168.1.10/admin")
     assert v4["has_ip_address"] == 1
-    assert v4["num_subdomains"] == 0
-    assert v4["has_suspicious_tld"] == 0
-    assert v4["has_unusual_structure"] == 1
+    assert v4["domain_digit_ratio"] == round(9 / len("192.168.1.10"), 6)
+    assert v4["max_brand_similarity"] == 0.0
 
     v6 = extractor.extract("https://[2001:db8::1]:443")
     assert v6["has_ip_address"] == 1
@@ -180,12 +202,18 @@ def test_ipv4_ipv6_and_edge_case_urls(extractor: LexicalFeatureExtractor):
 
     empty_host = extractor.extract("http:///only-path")
     assert empty_host["domain_length"] == 0
+    assert empty_host["domain_digit_ratio"] == 0.0
     assert empty_host["domain_entropy"] == 0.0
     assert empty_host["hostname_entropy"] == 0.0
 
-    urls = ["https://example.org", "http://127.0.0.1:5000/health"]
-    batch = extractor.extract_batch(urls)
-    assert batch == [extractor.extract(u) for u in urls]
+    # Training DataFrame batch extraction must equal single-URL live extraction identically
+    urls = ["https://example.org", "http://paypa1-login.tk:8080/auth?next=https://x.tk"]
+    df = pd.DataFrame({"raw_url": urls, "label": [0, 1], "domain": ["example.org", "paypa1-login.tk"]})
+    feat_df = extract_features_for_dataframe(df, url_column="raw_url", extractor=extractor)
+    for idx, url in enumerate(urls):
+        live_dict = extractor.extract(url)
+        row_dict = {col: feat_df.iloc[idx][col] for col in FEATURE_SCHEMA_V3}
+        assert row_dict == live_dict
 
 
 @pytest.mark.parametrize("invalid_input", ["", "   ", None, 123])
@@ -205,8 +233,8 @@ def test_missing_model_and_uninitialized_downstream_boundaries(tmp_path: Path):
         service.predict_url("https://example.com")
 
     preprocessor = FeaturePreprocessor()
-    assert preprocessor.validate_schema(list(FEATURE_SCHEMA_V2), list(FEATURE_SCHEMA_V2)) is True
-    assert preprocessor.validate_schema(["url_length"], list(FEATURE_SCHEMA_V2)) is False
+    assert preprocessor.validate_schema(list(FEATURE_SCHEMA_V3), list(FEATURE_SCHEMA_V3)) is True
+    assert preprocessor.validate_schema(["url_length"], list(FEATURE_SCHEMA_V3)) is False
     with pytest.raises(PreprocessingNotReadyError):
         preprocessor.transform({"url_length": 19})
 

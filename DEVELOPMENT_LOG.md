@@ -333,3 +333,39 @@ Completed and verified. Performed full 12-point EDA with Matplotlib visualizatio
 
 ### Next Implementation Requirements (Day 10)
 - Await Day 10 authorization (e.g., baseline ML model training and evaluation on the cleaned `train`/`val` splits).
+
+---
+
+## Day 10 – Independent URL Feature Engineering (2026-12-22)
+
+### Status
+Completed and verified. Extended the offline feature extractor to `FEATURE_SCHEMA_V3` (`v3.0.0`, 40 locked features), added root re-export `feature_extractor.py`, extracted 40-feature matrices across `train`/`val`/`test`, computed training-split-only correlations and visualizations, documented all 40 features, and executed `notebooks/03_feature_engineering.ipynb`.
+
+### Inspection & Preservation Summary
+- Inspected `app/ml/feature_extractor.py`, `FEATURE_DICTIONARY.md`, `RESEARCH_LOG.md`, `tests/test_features.py`, `app/services/rule_engine.py`, and ran all 67 existing tests.
+- Preserved `FEATURE_SCHEMA_V1` (0–14) and `FEATURE_SCHEMA_V2` (0–32) in exact order inside `FEATURE_SCHEMA_V3` (0–39).
+
+### Files Created
+- `feature_extractor.py`: Zero-duplication root re-export of `app.ml.feature_extractor`.
+- `scripts/extract_features.py`: Deterministic batch feature extraction and training-split-only statistical analysis + chart generator.
+- `FEATURE_ENGINEERING_REPORT.md`: Independent methodology, parity guarantees, training-split empirical findings, and bias/zero-variance observations.
+- `notebooks/03_feature_engineering.ipynb`: Executed notebook verifying 100% training/inference parity and displaying training-split correlations and charts.
+- `research/results/feature_engineering/`: `feature_summary_uci_phiusiil.json`, `01_feature_correlations_train.png`, `02_character_distribution_train.png`.
+
+### Files Modified
+- `app/ml/feature_extractor.py`: Added `count_letters`, `count_uppercase`, `levenshtein_distance`, `compute_max_brand_similarity`, and 7 new features (`letter_ratio`, `special_char_ratio`, `uppercase_ratio`, `domain_digit_ratio`, `domain_to_url_ratio`, `query_length`, `max_brand_similarity`) to lock `FEATURE_SCHEMA_V3` (`v3.0.0`).
+- `app/ml/__init__.py`: Exported `FEATURE_SCHEMA_V3`.
+- `app/services/rule_engine.py`: Validated extracted features against `self.feature_extractor.feature_names`.
+- `FEATURE_DICTIONARY.md`: Added mathematical/logical definitions, extraction procedures, expected usefulness, and limitations for all 40 features.
+- `tests/test_features.py` & `tests/test_app.py`: Added unit tests for `v3.0.0`, Levenshtein brand similarity, character distribution ratios, root shim identity, training/inference DataFrame parity, and updated schema version assertion.
+- `RESEARCH_LOG.md`, `README.md`, & `DEVELOPMENT_LOG.md`: Logged Day 10 completion.
+
+### Tests & Verification Performed
+- Executed `scripts/extract_features.py --dataset uci_phiusiil`, `notebooks/03_feature_engineering.ipynb`, and `.\.venv\Scripts\python.exe -m pytest -v` after final edits (see Day 10 report).
+
+### Remaining Issues
+- Feature matrices for `kaggle_malicious_urls` await Kaggle dataset acquisition.
+- Baseline ML model training and evaluation on `train_features.csv` / `val_features.csv` are ready to begin when authorized.
+
+### Next Implementation Requirements (Day 11)
+- Await Day 11 authorization (e.g., baseline local ML model training, evaluation metrics, and experiment tracking).

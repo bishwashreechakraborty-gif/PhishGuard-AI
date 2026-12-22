@@ -128,6 +128,6 @@ Then visit `http://127.0.0.1:5000/` for the Obsidian Gold landing page, or `http
 
 ## Current Development Status
 
-**Phase:**– Exploratory Data Analysis & Preprocessing complete.
-- Completed 12-point EDA (`scripts/run_eda.py`) with 5 Matplotlib figures under `research/results/dataset_analysis/`, documented dataset biases (including benign URLs capped at `<= 58` chars in PhiUSIIL), and built leakage-free domain-grouped preprocessing (`scripts/preprocess_dataset.py`) producing `train.csv` (`167,549`), `val.csv` (`33,510`), and `test.csv` (`33,510`) with **0 domain or URL overlap**.
-- Created `DATA_PREPROCESSING_REPORT.md` and notebooks `notebooks/01_dataset_exploration.ipynb` and `notebooks/02_data_preprocessing.ipynb`; raw data remains immutable and verified via SHA-256.
+**Phase:** Day 10 – Independent URL Feature Engineering (`FEATURE_SCHEMA_V3`, 40 features) complete.
+- Extended `app/ml/feature_extractor.py` (re-exported at `feature_extractor.py`) to `v3.0.0` with 40 deterministic offline lexical, character-distribution, entropy, keyword, structural, and Levenshtein brand-similarity features—fully documented in `FEATURE_DICTIONARY.md` and `FEATURE_ENGINEERING_REPORT.md`.
+- Extracted `train_features.csv`, `val_features.csv`, and `test_features.csv` via `scripts/extract_features.py`, executed `notebooks/03_feature_engineering.ipynb`, and verified 100% training/inference parity.
