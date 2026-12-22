@@ -128,6 +128,6 @@ Then visit `http://127.0.0.1:5000/` for the Obsidian Gold landing page, or `http
 
 ## Current Development Status
 
-**Phase:** Day 10 – Independent URL Feature Engineering (`FEATURE_SCHEMA_V3`, 40 features) complete.
-- Extended `app/ml/feature_extractor.py` (re-exported at `feature_extractor.py`) to `v3.0.0` with 40 deterministic offline lexical, character-distribution, entropy, keyword, structural, and Levenshtein brand-similarity features—fully documented in `FEATURE_DICTIONARY.md` and `FEATURE_ENGINEERING_REPORT.md`.
-- Extracted `train_features.csv`, `val_features.csv`, and `test_features.csv` via `scripts/extract_features.py`, executed `notebooks/03_feature_engineering.ipynb`, and verified 100% training/inference parity.
+**Phase:** Day 11 – Experimental Design & Data Leakage Prevention complete.
+- Formalized `EXPERIMENT_PROTOCOL.md`, `research/experiments/split_config.yaml`, `scripts/create_splits.py`, and train-only `FeaturePreprocessor` (`app/ml/preprocessing.py`).
+- Verified on cleaned `uci_phiusiil` (`234,569` rows) that stratified random splitting leaks `1,363` domains into `test`, whereas our primary domain-grouped split and 5-fold train-only CV maintain **0 domain overlap** and **0 URL overlap**, with `test` held strictly untouched until final evaluation.

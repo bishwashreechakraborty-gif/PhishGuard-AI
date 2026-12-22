@@ -1,0 +1,55 @@
+# PHISHGUARD AI - Reproducible Experimental Split & Leakage Prevention Configuration
+protocol_version: "1.0.0"
+random_seed: 42
+
+dataset:
+  key: "uci_phiusiil"
+  name: "UCI PhiUSIIL Phishing URL Dataset"
+  version: "UCI-967-v1"
+  raw_csv_sha256: "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6"
+  cleaned_urls_path: "data/cleaned/uci_phiusiil/cleaned_urls.csv"
+  feature_schema_version: "3.0.0"
+  timestamp_column: null
+
+split_ratios:
+  train: 0.70
+  validation: 0.15
+  test: 0.15
+
+strategies:
+  stratified_random_baseline:
+    enabled: true
+    method: "StratifiedShuffleSplit"
+    ratios: [0.70, 0.15, 0.15]
+    purpose: "Baseline comparison only; susceptible to domain leakage across multi-URL hosts."
+
+  domain_grouped_primary:
+    enabled: true
+    method: "StratifiedGroupKFold"
+    n_splits: 7
+    train_folds: 5
+    validation_folds: 1
+    test_folds: 1
+    group_by: "domain"
+    purpose: "Primary evaluation protocol preventing domain leakage to unseen hosts."
+
+  temporal:
+    enabled: false
+    reason: "UCI PhiUSIIL does not include a reliable URL collection timestamp column."
+    fallback_when_available: "Chronological ascending sort with 0.70 / 0.15 / 0.15 cutoffs."
+
+cross_validation:
+  method: "StratifiedGroupKFold"
+  n_splits: 5
+  group_by: "domain"
+  shuffle: true
+  applied_exclusively_to: "train_split"
+
+leakage_guards:
+  deduplicate_normalized_urls: true
+  drop_conflicting_url_labels: true
+  drop_cross_class_domains: true
+  oversampling_before_split: false
+  fit_preprocessing_on_train_only: true
+  keep_final_test_untouched_during_tuning: true
+  exclude_precomputed_webpage_features: true

@@ -369,3 +369,36 @@ Completed and verified. Extended the offline feature extractor to `FEATURE_SCHEM
 
 ### Next Implementation Requirements (Day 11)
 - Await Day 11 authorization (e.g., baseline local ML model training, evaluation metrics, and experiment tracking).
+
+---
+
+## Day 11 – Experimental Design and Data Leakage Prevention (2026-12-22)
+
+### Status
+Completed and verified. Formalized `EXPERIMENT_PROTOCOL.md` and `research/experiments/split_config.yaml`, built `scripts/create_splits.py` (stratified random baseline, domain-grouped primary split, chronological temporal split, and train-only 5-fold CV), implemented train-only `FeaturePreprocessor` (`app/ml/preprocessing.py`), executed the split verification audit, and added comprehensive leakage tests (`tests/test_data_leakage.py`).
+
+### Inspection & Preservation Summary
+- Inspected `EXPERIMENT_PROTOCOL.md`, `app/ml/preprocessing.py`, `RESEARCH_LOG.md`, `requirements.txt`, and ran all 68 existing tests before changes.
+- Preserved `PreprocessingNotReadyError` and schema validation contracts while adding train-only `fit` / `transform` / `fit_transform`.
+
+### Files Created
+- `research/experiments/split_config.yaml`: Reproducible YAML split, seed (`42`), CV, and leakage-guard configuration.
+- `scripts/create_splits.py`: Implements stratified random baseline, domain-grouped primary split, chronological temporal split, train-only 5-fold CV, and `audit_split_leakage()`.
+- `research/experiments/split_verification_uci_phiusiil.json`: Empirical split audit proving random splitting leaks `1,363` domains into `test` while domain-grouped splitting & 5-fold CV achieve `0` domain overlap.
+- `tests/test_data_leakage.py`: Unit tests covering random vs. unseen-domain leakage, temporal ordering & missing-timestamp rejection, train-only CV isolation, duplicate URL/domain detection, feature leakage exclusion, train-only `FeaturePreprocessor` fitting, and `split_config.yaml` invariants.
+
+### Files Modified
+- `requirements.txt`: Added `PyYAML>=6.0,<7.0` and installed into `.venv`.
+- `EXPERIMENT_PROTOCOL.md`: Documented ratios, seeds, grouping strategy, random vs. unseen-domain evaluation, 4 leakage-prevention controls, empirical verification table, and limitations.
+- `app/ml/preprocessing.py`: Implemented train-only `VarianceThreshold` + `StandardScaler` fitting and transformation.
+- `RESEARCH_LOG.md`, `README.md`, & `DEVELOPMENT_LOG.md`: Logged Day 11 completion.
+
+### Tests & Verification Performed
+- Executed `.\.venv\Scripts\python.exe scripts/create_splits.py` and `.\.venv\Scripts\python.exe -m pytest -v` after final edits (see Day 11 report).
+
+### Remaining Issues
+- Temporal evaluation remains disabled on `uci_phiusiil` (`skipped_no_timestamp_column`) until a timestamped external source is acquired.
+- Local baseline model training begins on Day 12 using only `train` and inner CV / `val` splits, keeping `test` untouched.
+
+### Next Implementation Requirements (Day 12)
+- Await Day 12 authorization (e.g., baseline ML model training and evaluation on `domain_grouped` train/CV/val splits).

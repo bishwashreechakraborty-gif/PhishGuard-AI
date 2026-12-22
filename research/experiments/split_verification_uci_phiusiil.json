@@ -1,0 +1,113 @@
+{
+  "protocol_version": "1.0.0",
+  "dataset": {
+    "key": "uci_phiusiil",
+    "name": "UCI PhiUSIIL Phishing URL Dataset",
+    "version": "UCI-967-v1",
+    "raw_csv_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+    "cleaned_urls_path": "data/cleaned/uci_phiusiil/cleaned_urls.csv",
+    "feature_schema_version": "3.0.0",
+    "timestamp_column": null
+  },
+  "random_seed": 42,
+  "stratified_random_baseline": {
+    "train": {
+      "rows": 164198,
+      "unique_domains": 155127,
+      "phishing_count": 69841,
+      "benign_count": 94357,
+      "phishing_pct": 42.53
+    },
+    "val": {
+      "rows": 35185,
+      "unique_domains": 33877,
+      "phishing_count": 14966,
+      "benign_count": 20219,
+      "phishing_pct": 42.54
+    },
+    "test": {
+      "rows": 35186,
+      "unique_domains": 33918,
+      "phishing_count": 14966,
+      "benign_count": 20220,
+      "phishing_pct": 42.53
+    },
+    "leakage_audit": {
+      "train_val_url_overlap": 0,
+      "train_test_url_overlap": 0,
+      "val_test_url_overlap": 0,
+      "train_val_domain_overlap": 1364,
+      "train_test_domain_overlap": 1363,
+      "val_test_domain_overlap": 489
+    }
+  },
+  "domain_grouped_primary": {
+    "train": {
+      "rows": 167549,
+      "unique_domains": 157174,
+      "phishing_count": 71267,
+      "benign_count": 96282,
+      "phishing_pct": 42.54
+    },
+    "val": {
+      "rows": 33510,
+      "unique_domains": 31434,
+      "phishing_count": 14253,
+      "benign_count": 19257,
+      "phishing_pct": 42.53
+    },
+    "test": {
+      "rows": 33510,
+      "unique_domains": 31411,
+      "phishing_count": 14253,
+      "benign_count": 19257,
+      "phishing_pct": 42.53
+    },
+    "leakage_audit": {
+      "train_val_url_overlap": 0,
+      "train_test_url_overlap": 0,
+      "val_test_url_overlap": 0,
+      "train_val_domain_overlap": 0,
+      "train_test_domain_overlap": 0,
+      "val_test_domain_overlap": 0
+    }
+  },
+  "train_only_cross_validation": {
+    "n_splits": 5,
+    "fold_sizes": [
+      {
+        "train": 134039,
+        "val": 33510
+      },
+      {
+        "train": 134039,
+        "val": 33510
+      },
+      {
+        "train": 134039,
+        "val": 33510
+      },
+      {
+        "train": 134040,
+        "val": 33509
+      },
+      {
+        "train": 134039,
+        "val": 33510
+      }
+    ],
+    "fold_domain_overlaps": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "max_fold_domain_overlap": 0
+  },
+  "temporal_split": {
+    "enabled": false,
+    "status": "skipped_no_timestamp_column",
+    "reason": "UCI PhiUSIIL does not include a reliable URL collection timestamp column."
+  }
+}
