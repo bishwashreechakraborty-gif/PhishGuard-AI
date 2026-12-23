@@ -16,7 +16,7 @@ Phishing URLs deceive users into disclosing credentials, financial data, or sens
 ## Technology Stack
 
 - **Backend:** Python 3.12, Flask, Flask-SQLAlchemy, SQLite, python-dotenv
-- **Machine Learning (planned incrementally):** Scikit-learn, Pandas, NumPy, XGBoost, SHAP, Joblib
+- **Machine Learning:** Scikit-learn, Pandas, NumPy, XGBoost, Joblib (SHAP planned incrementally)
 - **Frontend:** HTML5, CSS3, JavaScript, Bootstrap 5.3.3 (bundled locally for offline support), Obsidian Gold Light/Dark UI
 - **Testing:** pytest
 - **Research & Deployment (planned incrementally):** Jupyter Notebook, Matplotlib, Seaborn, Git, Docker
@@ -128,6 +128,7 @@ Then visit `http://127.0.0.1:5000/` for the Obsidian Gold landing page, or `http
 
 ## Current Development Status
 
-**Phase:** Day 11 – Experimental Design & Data Leakage Prevention complete.
-- Formalized `EXPERIMENT_PROTOCOL.md`, `research/experiments/split_config.yaml`, `scripts/create_splits.py`, and train-only `FeaturePreprocessor` (`app/ml/preprocessing.py`).
-- Verified on cleaned `uci_phiusiil` (`234,569` rows) that stratified random splitting leaks `1,363` domains into `test`, whereas our primary domain-grouped split and 5-fold train-only CV maintain **0 domain overlap** and **0 URL overlap**, with `test` held strictly untouched until final evaluation.
+**Phase:** Day 12 – Local Machine Learning Model Training & Validation Comparison complete.
+- Implemented reproducible local training & evaluation pipeline ([ml/train.py](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/ml/train.py), [ml/evaluate.py](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/ml/evaluate.py), [ml/experiment_runner.py](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/ml/experiment_runner.py)) with 5-fold `StratifiedGroupKFold` (`domain`-grouped CV) strictly inside `train_features.csv` (`167,549` rows) and untouched `test_features.csv`.
+- Trained and serialized all 7 local algorithms (`XGBoost`, `Gradient Boosting`, `Random Forest`, `Extra Trees`, `Decision Tree`, calibrated `LinearSVC`, and `Logistic Regression`) into `models/trained/` with SHA-256 metadata in `models/metadata/`.
+- Evaluated on `val_features.csv` (`33,510` rows) using multi-metric ranking (`XGBoost` ranked #1 with Validation MCC `0.9943`, Recall `0.9939`, Specificity `0.9996`, PR-AUC `0.9988`, Brier `0.00256`; see [MODEL_TRAINING_REPORT.md](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/MODEL_TRAINING_REPORT.md)).

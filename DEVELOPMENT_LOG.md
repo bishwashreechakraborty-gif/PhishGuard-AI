@@ -402,3 +402,39 @@ Completed and verified. Formalized `EXPERIMENT_PROTOCOL.md` and `research/experi
 
 ### Next Implementation Requirements (Day 12)
 - Await Day 12 authorization (e.g., baseline ML model training and evaluation on `domain_grouped` train/CV/val splits).
+
+---
+
+## Day 12 – Train Local Machine Learning Models (2026-12-22)
+
+### Status
+Completed and verified. Trained and tuned all 7 local machine learning algorithms (`logistic_regression`, `decision_tree`, `random_forest`, `extra_trees`, `svm`, `gradient_boosting`, `xgboost`) using `StratifiedGroupKFold` (`domain`-grouped CV) on `train_features.csv`, evaluated on `val_features.csv` with `test_features.csv` untouched, serialized all model artifacts + SHA-256 metadata, and generated comparison figures and `MODEL_TRAINING_REPORT.md`.
+
+### Inspection & Preservation Summary
+- Inspected `data/cleaned/uci_phiusiil/`, `models/trained/`, `models/metadata/`, `requirements.txt`, `app/ml/model_loader.py`, `app/ml/preprocessing.py`, and `config.py`.
+- Preserved Flask `app/` missing-model boundaries and isolated `TestingConfig.MODEL_DIR` / `TestingConfig.MODEL_METADATA_DIR` in `config.py` so automated app boundary tests remain decoupled from trained local research artifacts until Flask ML integration day.
+
+### Files Created
+- `ml/__init__.py`: Package exports for local ML training & evaluation modules.
+- `ml/evaluate.py`: Computes Accuracy, Precision, Recall, Specificity, F1, Macro F1, ROC-AUC, PR-AUC, MCC, FPR, FNR, Brier Score, confusion matrix counts, multi-metric composite ranking, and Matplotlib figures (`01_model_comparison_metrics.png`, `02_roc_curves_val.png`, `03_pr_curves_val.png`, `04_confusion_matrices_val.png`).
+- `ml/train.py`: Implements all 7 model specs, fold-isolated `FeaturePreprocessor` fitting inside 5-fold `StratifiedGroupKFold`, hyperparameter tuning by CV MCC, separate `.joblib` serialization (`models/trained/*.joblib`), and SHA-256 checksummed metadata JSONs (`models/metadata/*_metadata.json`).
+- `ml/experiment_runner.py`: Orchestrates train/validation experiment batch execution, JSONL training logging, CSV/JSON result tracking, and plot generation while never reading `test_features.csv`.
+- `research/results/model_comparison/`: Generated `model_comparison_val.csv`, `experiment_records.json`, `training_log.jsonl`, and 4 PNG evaluation plots.
+- `MODEL_TRAINING_REPORT.md`: Complete Day 12 report documenting protocol, actual observed validation metrics, confusion matrices, artifact hashes, and dataset-bias caveats.
+- `tests/test_ml_training.py`: Unit & integration tests verifying exact metric calculations, 7-model training/serialization parity, and untouched test-split isolation.
+
+### Files Modified
+- `requirements.txt`: Added `xgboost>=2.0.0,<3.0.0` and `joblib>=1.3.0,<2.0.0` (installed `xgboost==2.1.4` and verified `joblib==1.6.0`).
+- `config.py`: Isolated `TestingConfig.MODEL_DIR` and `TestingConfig.MODEL_METADATA_DIR` to `instance/testing_models_empty` and `instance/testing_metadata_empty`.
+- `RESEARCH_LOG.md`, `README.md`, & `DEVELOPMENT_LOG.md`: Logged Day 12 completion and observed experimental results.
+
+### Tests & Verification Performed
+- Executed `.\.venv\Scripts\python.exe ml/experiment_runner.py` across all 167,549 training rows and 33,510 validation rows (`xgboost` ranked #1 on validation composite score `0.9962`, MCC `0.9943`, Recall `0.9939`, Specificity `0.9996`, FNR `0.00610`, FPR `0.00036`).
+- Executed `.\.venv\Scripts\python.exe -m pytest -v` after final edits.
+
+### Remaining Issues
+- `test_features.csv` remains reserved and untouched until calibration, threshold selection, and final model evaluation.
+- Flask prediction endpoints still intentionally return `503 model_unavailable` until Flask ML integration is explicitly scheduled; probability calibration, threshold optimization, cross-dataset testing, and SHAP explainability remain pending upcoming days.
+
+### Next Implementation Requirements (Day 13)
+- Await Day 13 authorization (e.g., deeper model evaluation / calibration / threshold selection or explainability experiments).

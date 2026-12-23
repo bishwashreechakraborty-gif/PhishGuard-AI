@@ -66,3 +66,17 @@ Develop a scientifically rigorous, reproducible, explainable phishing URL detect
 - Implemented leakage-safe `FeaturePreprocessor` (`app/ml/preprocessing.py`) fitting `VarianceThreshold` and `StandardScaler` exclusively on `X_train` with zero test/validation contamination.
 - **Empirical Leakage Measurement (`split_verification_uci_phiusiil.json`):** Verified that a stratified random `70/15/15` split of cleaned `uci_phiusiil` (`234,569` rows) leaks **`1,363` domains into `test`** and **`1,364` domains into `val`**, whereas our domain-grouped primary split and all 5 inner CV folds achieve **`0` domain overlap** and **`0` URL overlap**.
 - Verified all 8 leakage-prevention rules via `tests/test_data_leakage.py`.
+
+### Day 12 – Local Machine Learning Model Training & Validation Comparison (2026-12-22)
+- Implemented reproducible local training and evaluation pipeline (`ml/train.py`, `ml/evaluate.py`, `ml/experiment_runner.py`) with zero external AI services and zero usage of precomputed dataset webpage columns.
+- Trained and tuned all 7 required model families (`logistic_regression`, `decision_tree`, `random_forest`, `extra_trees`, `svm` via calibrated `LinearSVC`, `gradient_boosting`, and `xgboost`) using `StratifiedGroupKFold` (5 folds, grouped by `domain`, seed `42`) strictly inside `train_features.csv` (`167,549` rows), fitting `FeaturePreprocessor` separately inside each CV fold and retaining `38` active features (`has_suspicious_file_ext` and `uppercase_ratio` dropped for zero variance).
+- Evaluated tuned models on `val_features.csv` (`33,510` rows, `0` domain overlap with train) while keeping `test_features.csv` completely untouched.
+- **Actual Observed Validation Ranking (Composite Multi-Metric Score; never accuracy alone):**
+  1. `XGBoost`: MCC `0.9943`, Recall `0.9939`, Specificity `0.9996`, Macro F1 `0.9971`, PR-AUC `0.9988`, Brier `0.00256` (`TP=14,166`, `FN=87`, `FP=7`, `TN=19,250`).
+  2. `Gradient Boosting`: MCC `0.9936`, Recall `0.9932`, Specificity `0.9996`, Macro F1 `0.9968`, PR-AUC `0.9985`, Brier `0.00283`.
+  3. `Random Forest`: MCC `0.9930`, Recall `0.9928`, Specificity `0.9994`, Macro F1 `0.9965`, PR-AUC `0.9988`, Brier `0.00304`.
+  4. `Extra Trees`: MCC `0.9929`, Recall `0.9924`, Specificity `0.9995`, Macro F1 `0.9964`, PR-AUC `0.9988`, Brier `0.00338`.
+  5. `Decision Tree`: MCC `0.9928`, Recall `0.9935`, Specificity `0.9986`, Macro F1 `0.9964`, PR-AUC `0.9979`, Brier `0.00312`.
+  6. `SVM (LinearSVC + Calibrated)`: MCC `0.9898`, Recall `0.9898`, Specificity `0.9989`, Macro F1 `0.9949`, PR-AUC `0.9984`, Brier `0.00421`.
+  7. `Logistic Regression`: MCC `0.9891`, Recall `0.9891`, Specificity `0.9988`, Macro F1 `0.9945`, PR-AUC `0.9984`, Brier `0.00428`.
+- Saved all 7 serialized model bundles (`models/trained/*.joblib`), SHA-256 checksummed metadata JSONs (`models/metadata/*_metadata.json`), training logs (`training_log.jsonl`), comparison table/charts (`research/results/model_comparison/`), and `MODEL_TRAINING_REPORT.md`. Noted honestly that high PhiUSIIL validation scores reflect benchmark URL structure bias (`benign path_length mean = 0.0`) and require cross-dataset, adversarial, calibration, and threshold experiments next.

@@ -58,6 +58,8 @@ class TestingConfig(BaseConfig):
     DEBUG = False
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
+    MODEL_DIR = INSTANCE_DIR / "testing_models_empty"
+    MODEL_METADATA_DIR = INSTANCE_DIR / "testing_metadata_empty"
     SESSION_COOKIE_SECURE = False
 
 
