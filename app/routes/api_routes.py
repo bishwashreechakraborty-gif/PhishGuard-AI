@@ -1,10 +1,12 @@
 """REST API routes for PHISHGUARD AI."""
 
+import json
+
 from flask import Blueprint, current_app, jsonify, request
 
 from app.ml.feature_extractor import LexicalFeatureExtractor
 from app.ml.model_loader import LocalModelLoader, ModelNotTrainedError
-from app.models import check_db_connection, get_table_names
+from app.models import URLScanHistory, check_db_connection, db, get_table_names
 from app.services.prediction_service import PredictionService
 from app.services.rule_engine import RuleBasedPhishingEngine
 from app.services.url_validator import URLValidationService
@@ -21,6 +23,7 @@ def build_health_payload() -> tuple[dict, int]:
     loader = LocalModelLoader(
         model_dir=current_app.config["MODEL_DIR"],
         metadata_dir=current_app.config["MODEL_METADATA_DIR"],
+        registry_path=current_app.config.get("MODEL_REGISTRY_PATH"),
     )
     model_status = loader.get_status()
     tables = get_table_names() if db_ok else []
@@ -126,14 +129,76 @@ def api_scan():
             400,
         )
 
+    raw_mode = body.get("threshold_mode")
+    threshold_mode = str(raw_mode).strip().lower() if raw_mode is not None else "balanced"
+    if threshold_mode not in {"balanced", "high_recall"}:
+        return (
+            jsonify(
+                {
+                    "status": "invalid_input",
+                    "url_validated": True,
+                    "error_code": "INVALID_THRESHOLD_MODE",
+                    "prediction": None,
+                    "message": "threshold_mode must be either 'balanced' or 'high_recall'.",
+                }
+            ),
+            400,
+        )
+
     loader = LocalModelLoader(
         model_dir=current_app.config["MODEL_DIR"],
         metadata_dir=current_app.config["MODEL_METADATA_DIR"],
+        registry_path=current_app.config.get("MODEL_REGISTRY_PATH"),
     )
     service = PredictionService(model_loader=loader)
 
     try:
-        result = service.predict_url(validation.normalized_url)
+        result = service.predict_url(
+            validation.normalized_url,
+            validation=validation,
+            threshold_mode=threshold_mode,
+            include_explanation=True,
+            top_k=5,
+        )
+
+        # Persist completed scan record locally when database tables exist
+        scan_id = None
+        saved_to_history = False
+        try:
+            pred = result["prediction"]
+            meta = result["model_metadata"]
+            source_raw = str(body.get("source") or "web").strip()[:32] or "web"
+            history_row = URLScanHistory(
+                submitted_url=result["submitted_url"],
+                normalized_url=result["normalized_url"],
+                domain=(validation.domain or "")[:255] or None,
+                scan_status="completed",
+                model_decision=pred["model_decision"],
+                raw_model_score=pred["raw_model_score"],
+                calibrated_probability=pred["calibrated_probability"],
+                risk_score=pred["application_risk_score"],
+                risk_level=pred["risk_tier"],
+                model_name=meta["model_name"][:120],
+                model_version=meta["model_version"][:64],
+                feature_schema_version=meta["feature_schema_version"][:64],
+                explanation_json=json.dumps(
+                    {
+                        "explanation": result.get("explanation"),
+                        "rule_assessment": result.get("rule_assessment"),
+                        "threshold_mode": threshold_mode,
+                    }
+                ),
+                source=source_raw,
+            )
+            db.session.add(history_row)
+            db.session.commit()
+            scan_id = history_row.id
+            saved_to_history = True
+        except Exception:
+            db.session.rollback()
+
+        result["scan_id"] = scan_id
+        result["saved_to_history"] = saved_to_history
         return jsonify(result), 200
     except ModelNotTrainedError as exc:
         return (

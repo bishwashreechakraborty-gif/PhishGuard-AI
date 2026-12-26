@@ -38,6 +38,9 @@ class BaseConfig:
     MODEL_METADATA_DIR = Path(
         os.environ.get("MODEL_METADATA_DIR", BASE_DIR / "models" / "metadata")
     )
+    MODEL_REGISTRY_PATH = Path(
+        os.environ.get("MODEL_REGISTRY_PATH", BASE_DIR / "ml" / "model_metadata.json")
+    )
 
     LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
 
@@ -60,6 +63,7 @@ class TestingConfig(BaseConfig):
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     MODEL_DIR = INSTANCE_DIR / "testing_models_empty"
     MODEL_METADATA_DIR = INSTANCE_DIR / "testing_metadata_empty"
+    MODEL_REGISTRY_PATH = INSTANCE_DIR / "testing_model_metadata_missing.json"
     SESSION_COOKIE_SECURE = False
 
 

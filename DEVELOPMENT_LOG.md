@@ -541,3 +541,37 @@ Completed and verified. Built the versioned local model registry ([ml/model_regi
 
 ### Next Implementation Requirements (Day 16)
 - Await Day 16 authorization (e.g., Flask backend prediction integration, REST API `/api/scan`, or database scan history wiring).
+
+---
+
+## Day 16 – Frontend and Backend Integration (2026-12-26)
+
+### Status
+Completed and verified. Connected the Obsidian Gold web frontend ([app/templates/index.html](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/app/templates/index.html), [app/static/js/main.js](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/app/static/js/main.js), [app/static/css/style.css](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/app/static/css/style.css)) to the offline Flask detection pipeline ([app/ml/model_loader.py](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/app/ml/model_loader.py), [app/services/prediction_service.py](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/app/services/prediction_service.py), [app/services/explanation_service.py](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/app/services/explanation_service.py), [app/routes/api_routes.py](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/app/routes/api_routes.py)) backed by the verified calibrated local model (`1.0.0-xgb-platt`), deterministic heuristic rules, local SHAP TreeExplainer attributions, and SQLite `URLScanHistory` persistence.
+
+### Inspection & Preservation Summary
+- Inspected `config.py`, `app/__init__.py`, `app/ml/model_loader.py`, `app/services/prediction_service.py`, `app/services/explanation_service.py`, `app/services/rule_engine.py`, `app/routes/main_routes.py`, `app/routes/api_routes.py`, `app/models/scan_history.py`, `app/templates/index.html`, `app/static/js/main.js`, `app/static/css/style.css`, and `tests/test_app.py`.
+- Preserved missing-model safety in `TestingConfig` (`MODEL_REGISTRY_PATH` isolated to `instance/testing_model_metadata_missing.json`) so existing missing-model boundary tests (`test_app.py`, `test_features.py`) continue verifying honest HTTP `503` behavior when no trained artifact is configured.
+- Fixed a package-level circular import (`app.ml.model_loader` -> `ml.__init__` -> `ml.advanced_experiments` -> `scripts.preprocess_dataset` -> `app.services`) by moving `ml.*` imports into execution methods in `model_loader.py`, `prediction_service.py`, and `explanation_service.py`.
+
+### Files Created
+- `tests/test_frontend_integration.py`: Integration test suite covering live homepage model status (`Artifact Ready`, `1.0.0-xgb-platt`), `/api/health` active registry check, offline static JS/CSS checks, end-to-end `POST /api/scan` benign and phishing assessments, SQLite `URLScanHistory` persistence, `high_recall` threshold mode (`0.22`), and HTTP `400` input validation.
+
+### Files Modified
+- `config.py`: Added `MODEL_REGISTRY_PATH` to `BaseConfig` (`ml/model_metadata.json`) and isolated `TestingConfig.MODEL_REGISTRY_PATH` to a non-existent path.
+- `app/ml/model_loader.py`: Implemented registry-backed SHA-256 and `FEATURE_SCHEMA_V3` verification (`get_status`, `load_active_model`) with honest missing-model reporting.
+- `app/services/prediction_service.py`: Coordinated offline `URLValidationService`, `raw_url` `LexicalFeatureExtractor` parity, `LocalModelLoader`, `PostHocCalibrator`, threshold mode selection (`balanced` `0.39` vs `high_recall` `0.22`), `RuleBasedPhishingEngine`, and `ExplanationService`.
+- `app/services/explanation_service.py`: Connected `explain_prediction` to `ml.explain` local SHAP computation while preserving `ExplanationNotReadyError` when unloaded.
+- `app/routes/main_routes.py` & `app/routes/api_routes.py`: Passed `MODEL_REGISTRY_PATH` to `LocalModelLoader`; updated `POST /api/scan` to validate `threshold_mode`, invoke full offline prediction + SHAP + rule analysis, and persist scans to `URLScanHistory`.
+- `app/templates/index.html`, `app/static/js/main.js`, & `app/static/css/style.css`: Added sensitivity threshold selector, loading banner shimmer, 0–100 risk score meter, strict 4-metric separation tiles, Top-5 SHAP contribution bars, heuristic rule signal cards rendered via XSS-safe DOM APIs (`textContent`/`createElement`), and provenance footer while preserving Light Mode default, Dark Mode toggle, and `prefers-reduced-motion`.
+
+### Tests & Verification Performed
+- Ran live local HTTP server probe (`GET /`, `GET /static/js/main.js`, `GET /api/health`, `POST /api/scan` benign/phishing/invalid URLs): verified HTTP 200 on benign (`https://www.wikipedia.org` -> `legitimate`, `LOW`, calibrated probability `0.000636`, risk score `0.08`, `scan_id=1`) and phishing (`http://paypal-verify-login.tk/secure/confirm?next=http://evil.tk` -> `phishing`, `CRITICAL`, calibrated probability `0.999997`, risk score `100.0`, `6` heuristic rules, `scan_id=2`), plus HTTP 400 (`missing_scheme`) on malformed input.
+- Executed `.\.venv\Scripts\python.exe -m pytest -v` across all test suites after final edits.
+
+### Remaining Issues
+- Scan history UI table (`history.html`), dedicated analytics dashboard (`dashboard.html`), and bulk CSV/URL scanning endpoints remain to be built on upcoming application days (backend currently persists each completed scan into SQLite `url_scan_history`).
+- As documented in `MODEL_CARD.md`, legitimate deep inner-page URLs can still trigger false positives when trained solely on UCI PhiUSIIL (`train.csv`).
+
+### Next Implementation Requirements (Day 17)
+- Await Day 17 authorization (e.g., scan history UI, dashboard charts, bulk URL scanning, or API documentation/security hardening).

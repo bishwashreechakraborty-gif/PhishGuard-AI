@@ -23,6 +23,7 @@ def index():
     loader = LocalModelLoader(
         model_dir=current_app.config["MODEL_DIR"],
         metadata_dir=current_app.config["MODEL_METADATA_DIR"],
+        registry_path=current_app.config.get("MODEL_REGISTRY_PATH"),
     )
     model_status = loader.get_status()
 

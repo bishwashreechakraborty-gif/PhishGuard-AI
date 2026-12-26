@@ -466,6 +466,206 @@ html[data-theme="dark"] .pg-btn-primary:focus-visible {
     opacity: 1;
 }
 
+/* Day 16: Scanner Mode Selector, Loading Banner, Risk Meter, SHAP & Rule Cards */
+.pg-mode-select {
+    background-color: var(--pg-surface-elevated);
+    border: 1px solid var(--pg-border);
+    color: var(--pg-text);
+    font-size: 0.92rem;
+    border-radius: 10px;
+}
+
+.pg-mode-select:focus {
+    border-color: var(--pg-gold);
+    box-shadow: 0 0 0 0.2rem var(--pg-gold-soft);
+    background-color: var(--pg-surface);
+    color: var(--pg-text);
+}
+
+.pg-loading-banner {
+    background-color: var(--pg-surface-elevated);
+    border: 1px solid var(--pg-border);
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+}
+
+.pg-loading-bar {
+    height: 4px;
+    width: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--pg-gold-soft), var(--pg-gold), var(--pg-gold-soft));
+    background-size: 200% 100%;
+    animation: pg-shimmer 1.4s ease-in-out infinite;
+    margin-bottom: 0.45rem;
+}
+
+@keyframes pg-shimmer {
+    0% {
+        background-position: 100% 0;
+    }
+    100% {
+        background-position: -100% 0;
+    }
+}
+
+.pg-status-danger {
+    background-color: rgba(153, 27, 27, 0.16);
+    color: #991b1b;
+    border: 1px solid rgba(153, 27, 27, 0.3);
+}
+
+html[data-theme="dark"] .pg-status-danger {
+    background-color: rgba(239, 68, 68, 0.24);
+    color: #fecaca;
+    border-color: rgba(248, 113, 113, 0.4);
+}
+
+.pg-risk-box,
+.pg-subpanel {
+    background-color: var(--pg-surface);
+    border: 1px solid var(--pg-border);
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+}
+
+.pg-risk-number {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--pg-text);
+    line-height: 1.1;
+}
+
+.pg-risk-meter {
+    height: 12px;
+    width: 100%;
+    background-color: var(--pg-surface-elevated);
+    border: 1px solid var(--pg-border);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.pg-risk-bar {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1), background-color var(--pg-transition);
+}
+
+.pg-risk-low {
+    background: linear-gradient(90deg, #15803d, #22c55e);
+}
+
+.pg-risk-moderate {
+    background: linear-gradient(90deg, var(--pg-gold-strong), var(--pg-gold));
+}
+
+.pg-risk-high {
+    background: linear-gradient(90deg, #d97706, #ea580c);
+}
+
+.pg-risk-critical {
+    background: linear-gradient(90deg, #b91c1c, #ef4444);
+}
+
+.pg-metric-tile {
+    background-color: var(--pg-surface-elevated);
+    border: 1px solid var(--pg-border);
+    border-radius: 10px;
+    padding: 0.65rem 0.75rem;
+    height: 100%;
+}
+
+.pg-metric-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--pg-text-muted);
+    margin-bottom: 0.2rem;
+}
+
+.pg-metric-value {
+    font-size: 0.96rem;
+    color: var(--pg-text);
+    word-break: break-word;
+}
+
+.pg-shap-list,
+.pg-rules-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.pg-shap-row {
+    background-color: var(--pg-surface-elevated);
+    border: 1px solid var(--pg-border);
+    border-radius: 9px;
+    padding: 0.55rem 0.75rem;
+}
+
+.pg-shap-feature {
+    color: var(--pg-gold-strong);
+    font-weight: 700;
+    font-size: 0.82rem;
+}
+
+.pg-shap-contrib {
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pg-shap-pos {
+    color: var(--pg-warn-text);
+}
+
+.pg-shap-neg {
+    color: var(--pg-ok-text);
+}
+
+.pg-shap-track {
+    height: 6px;
+    width: 100%;
+    border-radius: 999px;
+    background-color: var(--pg-surface);
+    border: 1px solid var(--pg-border);
+    overflow: hidden;
+}
+
+.pg-shap-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 300ms ease-out;
+}
+
+.pg-shap-fill-pos {
+    background-color: #dc2626;
+}
+
+.pg-shap-fill-neg {
+    background-color: #16a34a;
+}
+
+.pg-rule-item,
+.pg-rule-empty {
+    background-color: var(--pg-surface-elevated);
+    border: 1px solid var(--pg-border);
+    border-radius: 9px;
+    padding: 0.65rem 0.8rem;
+}
+
+.pg-rule-evidence {
+    color: var(--pg-gold-strong);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    word-break: break-word;
+}
+
+.pg-provenance-bar {
+    border-top: 1px solid var(--pg-border);
+}
+
 /* Reduced-motion accessibility support */
 @media (prefers-reduced-motion: reduce) {
     html {
