@@ -32,6 +32,12 @@ from ml.explain import (
     format_local_explanation,
     run_explainability_and_calibration_suite,
 )
+from ml.model_registry import (
+    LocalModelUnavailableError,
+    ModelRegistry,
+    register_default_model,
+)
+from ml.predict import LocalPhishingPredictor, run_final_heldout_evaluation
 from ml.train import (
     DEFAULT_RANDOM_SEED,
     MODEL_ORDER,
@@ -43,8 +49,11 @@ from ml.train import (
 __all__ = [
     "DEFAULT_RANDOM_SEED",
     "FEATURE_GROUPS",
+    "LocalModelUnavailableError",
+    "LocalPhishingPredictor",
     "MODEL_ORDER",
     "MODEL_SPECS",
+    "ModelRegistry",
     "PostHocCalibrator",
     "REQUIRED_METRIC_KEYS",
     "compute_application_risk_score",
@@ -62,9 +71,11 @@ __all__ = [
     "format_prediction_outputs",
     "optimize_thresholds",
     "rank_models_multi_metric",
+    "register_default_model",
     "run_all_day13_experiments",
     "run_calibration_experiments",
     "run_explainability_and_calibration_suite",
+    "run_final_heldout_evaluation",
     "run_temporal_evaluation_check",
     "save_comparison_plots",
     "save_comparison_table",

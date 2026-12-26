@@ -1,0 +1,1124 @@
+{
+  "model_version": "1.0.0-xgb-platt",
+  "model_checksum": "41e7ed5887589866ae2a5e3cdea9a66b3411eee4014748b799d32a251d35cfbd",
+  "held_out_test_metrics": {
+    "rows_evaluated": 33510,
+    "balanced_operating_point": {
+      "threshold": 0.39,
+      "accuracy": 0.9976424947776783,
+      "precision": 0.9987332864180155,
+      "recall": 0.995720199256297,
+      "specificity": 0.9990652749649478,
+      "f1": 0.9972244668517022,
+      "macro_f1": 0.9975877761288623,
+      "roc_auc": 0.9985946006103158,
+      "pr_auc": 0.9989255362728249,
+      "mcc": 0.9951789916049689,
+      "fpr": 0.0009347250350521888,
+      "fnr": 0.00427980074370308,
+      "brier_score": 0.002110426992103605,
+      "confusion_matrix": {
+        "tn": 19239,
+        "fp": 18,
+        "fn": 61,
+        "tp": 14192
+      },
+      "support_legitimate": 19257,
+      "support_phishing": 14253
+    },
+    "default_050_operating_point": {
+      "threshold": 0.5,
+      "accuracy": 0.99773202029245,
+      "precision": 0.9991549890852757,
+      "recall": 0.9955097172525083,
+      "specificity": 0.9993768499766319,
+      "f1": 0.9973290222815773,
+      "macro_f1": 0.9976791872803934,
+      "roc_auc": 0.9985946006103158,
+      "pr_auc": 0.9989255362728249,
+      "mcc": 0.9953634056121212,
+      "fpr": 0.0006231500233681258,
+      "fnr": 0.004490282747491756,
+      "brier_score": 0.002110426992103605,
+      "confusion_matrix": {
+        "tn": 19245,
+        "fp": 12,
+        "fn": 64,
+        "tp": 14189
+      },
+      "support_legitimate": 19257,
+      "support_phishing": 14253
+    },
+    "high_recall_security_operating_point": {
+      "threshold": 0.22,
+      "accuracy": 0.9972545508803342,
+      "precision": 0.997610513739546,
+      "recall": 0.9959306812600855,
+      "specificity": 0.9982344082671236,
+      "f1": 0.996769889754933,
+      "macro_f1": 0.9971913178080805,
+      "roc_auc": 0.9985946006103158,
+      "pr_auc": 0.9989255362728249,
+      "mcc": 0.9943837062308998,
+      "fpr": 0.0017655917328763566,
+      "fnr": 0.004069318739914404,
+      "brier_score": 0.002110426992103605,
+      "confusion_matrix": {
+        "tn": 19223,
+        "fp": 34,
+        "fn": 58,
+        "tp": 14195
+      },
+      "support_legitimate": 19257,
+      "support_phishing": 14253
+    },
+    "uncalibrated_050": {
+      "threshold": 0.5,
+      "accuracy": 0.9977917039689644,
+      "precision": 0.9995067991263299,
+      "recall": 0.9952992352487195,
+      "specificity": 0.9996364958197019,
+      "f1": 0.9973985797651691,
+      "macro_f1": 0.9977400945696795,
+      "roc_auc": 0.9985946006103158,
+      "pr_auc": 0.9989255362728249,
+      "mcc": 0.9954868886961501,
+      "fpr": 0.0003635041802980734,
+      "fnr": 0.0047007647512804325,
+      "brier_score": 0.002092694832781142,
+      "confusion_matrix": {
+        "tn": 19250,
+        "fp": 7,
+        "fn": 67,
+        "tp": 14186
+      },
+      "support_legitimate": 19257,
+      "support_phishing": 14253
+    },
+    "unique_domains": 31411,
+    "domain_overlap_with_train": 0,
+    "domain_overlap_with_val": 0,
+    "test_file": "data/cleaned/uci_phiusiil/test_features.csv"
+  },
+  "realistic_url_samples": [
+    {
+      "submitted_url": "https://www.wikipedia.org",
+      "normalized_url": "https://www.wikipedia.org/",
+      "domain": "www.wikipedia.org",
+      "url_suspicious_flags": [],
+      "prediction": {
+        "model_decision": "legitimate",
+        "raw_model_score": -7.333591,
+        "uncalibrated_model_score_0_1": 0.000653,
+        "calibrated_probability": 0.000636,
+        "decision_threshold": 0.39,
+        "application_risk_score": 0.08,
+        "risk_tier": "LOW"
+      },
+      "explanation": {
+        "base_value": -0.296241,
+        "shap_sum": -7.037349,
+        "predicted_margin_from_shap": -7.33359,
+        "top_5_influential_features": [
+          {
+            "feature": "has_https",
+            "feature_value": 1.0,
+            "shap_contribution": -2.213901,
+            "abs_shap": 2.213901,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "num_slashes",
+            "feature_value": 2.0,
+            "shap_contribution": -1.952005,
+            "abs_shap": 1.952005,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "hostname_entropy",
+            "feature_value": 3.219528,
+            "shap_contribution": -1.491989,
+            "abs_shap": 1.491989,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "path_length",
+            "feature_value": 0.0,
+            "shap_contribution": -0.385069,
+            "abs_shap": 0.385069,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "domain_to_url_ratio",
+            "feature_value": 0.68,
+            "shap_contribution": -0.275211,
+            "abs_shap": 0.275211,
+            "direction": "decreases_phishing_risk"
+          }
+        ],
+        "positive_contributions": [
+          {
+            "feature": "num_dots",
+            "feature_value": 2.0,
+            "shap_contribution": 0.081343,
+            "abs_shap": 0.081343,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_subdomains",
+            "feature_value": 1.0,
+            "shap_contribution": 0.034385,
+            "abs_shap": 0.034385,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "url_entropy",
+            "feature_value": 3.813661,
+            "shap_contribution": 0.032211,
+            "abs_shap": 0.032211,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "special_char_ratio",
+            "feature_value": 0.04,
+            "shap_contribution": 0.011016,
+            "abs_shap": 0.011016,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "has_unusual_structure",
+            "feature_value": 0.0,
+            "shap_contribution": 0.005231,
+            "abs_shap": 0.005231,
+            "direction": "increases_phishing_risk"
+          }
+        ],
+        "negative_contributions": [
+          {
+            "feature": "has_https",
+            "feature_value": 1.0,
+            "shap_contribution": -2.213901,
+            "abs_shap": 2.213901,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "num_slashes",
+            "feature_value": 2.0,
+            "shap_contribution": -1.952005,
+            "abs_shap": 1.952005,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "hostname_entropy",
+            "feature_value": 3.219528,
+            "shap_contribution": -1.491989,
+            "abs_shap": 1.491989,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "path_length",
+            "feature_value": 0.0,
+            "shap_contribution": -0.385069,
+            "abs_shap": 0.385069,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "domain_to_url_ratio",
+            "feature_value": 0.68,
+            "shap_contribution": -0.275211,
+            "abs_shap": 0.275211,
+            "direction": "decreases_phishing_risk"
+          }
+        ],
+        "total_positive_shap": 0.165025,
+        "total_negative_shap": -7.202374
+      },
+      "model_metadata": {
+        "model_name": "PhishGuard-AI XGBoost Lexical Classifier",
+        "model_key": "xgboost",
+        "model_version": "1.0.0-xgb-platt",
+        "algorithm": "Gradient Boosted Decision Trees (XGBClassifier, tree_method='hist') + Platt Sigmoid Calibration",
+        "feature_schema_version": "3.0.0",
+        "active_feature_count": 38,
+        "calibration_method": "platt_sigmoid",
+        "threshold_mode": "balanced",
+        "model_checksum": "41e7ed5887589866ae2a5e3cdea9a66b3411eee4014748b799d32a251d35cfbd"
+      },
+      "offline_mode": true
+    },
+    {
+      "submitted_url": "https://www.python.org",
+      "normalized_url": "https://www.python.org/",
+      "domain": "www.python.org",
+      "url_suspicious_flags": [],
+      "prediction": {
+        "model_decision": "legitimate",
+        "raw_model_score": -6.707956,
+        "uncalibrated_model_score_0_1": 0.00122,
+        "calibrated_probability": 0.001229,
+        "decision_threshold": 0.39,
+        "application_risk_score": 0.16,
+        "risk_tier": "LOW"
+      },
+      "explanation": {
+        "base_value": -0.296241,
+        "shap_sum": -6.411714,
+        "predicted_margin_from_shap": -6.707955,
+        "top_5_influential_features": [
+          {
+            "feature": "has_https",
+            "feature_value": 1.0,
+            "shap_contribution": -2.215838,
+            "abs_shap": 2.215838,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "hostname_entropy",
+            "feature_value": 3.182006,
+            "shap_contribution": -2.009912,
+            "abs_shap": 2.009912,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "num_slashes",
+            "feature_value": 2.0,
+            "shap_contribution": -1.942927,
+            "abs_shap": 1.942927,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "domain_entropy",
+            "feature_value": 3.121928,
+            "shap_contribution": 0.66913,
+            "abs_shap": 0.66913,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "path_length",
+            "feature_value": 0.0,
+            "shap_contribution": -0.380871,
+            "abs_shap": 0.380871,
+            "direction": "decreases_phishing_risk"
+          }
+        ],
+        "positive_contributions": [
+          {
+            "feature": "domain_entropy",
+            "feature_value": 3.121928,
+            "shap_contribution": 0.66913,
+            "abs_shap": 0.66913,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_dots",
+            "feature_value": 2.0,
+            "shap_contribution": 0.132305,
+            "abs_shap": 0.132305,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_subdomains",
+            "feature_value": 1.0,
+            "shap_contribution": 0.119345,
+            "abs_shap": 0.119345,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "special_char_ratio",
+            "feature_value": 0.045455,
+            "shap_contribution": 0.070816,
+            "abs_shap": 0.070816,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "url_entropy",
+            "feature_value": 3.572624,
+            "shap_contribution": 0.048454,
+            "abs_shap": 0.048454,
+            "direction": "increases_phishing_risk"
+          }
+        ],
+        "negative_contributions": [
+          {
+            "feature": "has_https",
+            "feature_value": 1.0,
+            "shap_contribution": -2.215838,
+            "abs_shap": 2.215838,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "hostname_entropy",
+            "feature_value": 3.182006,
+            "shap_contribution": -2.009912,
+            "abs_shap": 2.009912,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "num_slashes",
+            "feature_value": 2.0,
+            "shap_contribution": -1.942927,
+            "abs_shap": 1.942927,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "path_length",
+            "feature_value": 0.0,
+            "shap_contribution": -0.380871,
+            "abs_shap": 0.380871,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "domain_to_url_ratio",
+            "feature_value": 0.636364,
+            "shap_contribution": -0.268145,
+            "abs_shap": 0.268145,
+            "direction": "decreases_phishing_risk"
+          }
+        ],
+        "total_positive_shap": 1.043598,
+        "total_negative_shap": -7.45531
+      },
+      "model_metadata": {
+        "model_name": "PhishGuard-AI XGBoost Lexical Classifier",
+        "model_key": "xgboost",
+        "model_version": "1.0.0-xgb-platt",
+        "algorithm": "Gradient Boosted Decision Trees (XGBClassifier, tree_method='hist') + Platt Sigmoid Calibration",
+        "feature_schema_version": "3.0.0",
+        "active_feature_count": 38,
+        "calibration_method": "platt_sigmoid",
+        "threshold_mode": "balanced",
+        "model_checksum": "41e7ed5887589866ae2a5e3cdea9a66b3411eee4014748b799d32a251d35cfbd"
+      },
+      "offline_mode": true
+    },
+    {
+      "submitted_url": "https://www.wikipedia.org/wiki/Phishing",
+      "normalized_url": "https://www.wikipedia.org/wiki/Phishing",
+      "domain": "www.wikipedia.org",
+      "url_suspicious_flags": [],
+      "prediction": {
+        "model_decision": "phishing",
+        "raw_model_score": 7.890147,
+        "uncalibrated_model_score_0_1": 0.999626,
+        "calibrated_probability": 0.999831,
+        "decision_threshold": 0.39,
+        "application_risk_score": 99.99,
+        "risk_tier": "CRITICAL"
+      },
+      "explanation": {
+        "base_value": -0.296241,
+        "shap_sum": 8.186388,
+        "predicted_margin_from_shap": 7.890147,
+        "top_5_influential_features": [
+          {
+            "feature": "num_slashes",
+            "feature_value": 4.0,
+            "shap_contribution": 7.725167,
+            "abs_shap": 7.725167,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "path_length",
+            "feature_value": 14.0,
+            "shap_contribution": 1.813259,
+            "abs_shap": 1.813259,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "hostname_entropy",
+            "feature_value": 3.219528,
+            "shap_contribution": -0.978808,
+            "abs_shap": 0.978808,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "has_https",
+            "feature_value": 1.0,
+            "shap_contribution": -0.939674,
+            "abs_shap": 0.939674,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "url_length",
+            "feature_value": 39.0,
+            "shap_contribution": 0.666409,
+            "abs_shap": 0.666409,
+            "direction": "increases_phishing_risk"
+          }
+        ],
+        "positive_contributions": [
+          {
+            "feature": "num_slashes",
+            "feature_value": 4.0,
+            "shap_contribution": 7.725167,
+            "abs_shap": 7.725167,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "path_length",
+            "feature_value": 14.0,
+            "shap_contribution": 1.813259,
+            "abs_shap": 1.813259,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "url_length",
+            "feature_value": 39.0,
+            "shap_contribution": 0.666409,
+            "abs_shap": 0.666409,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "max_brand_similarity",
+            "feature_value": 0.444444,
+            "shap_contribution": 0.110897,
+            "abs_shap": 0.110897,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_dots",
+            "feature_value": 2.0,
+            "shap_contribution": 0.049731,
+            "abs_shap": 0.049731,
+            "direction": "increases_phishing_risk"
+          }
+        ],
+        "negative_contributions": [
+          {
+            "feature": "hostname_entropy",
+            "feature_value": 3.219528,
+            "shap_contribution": -0.978808,
+            "abs_shap": 0.978808,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "has_https",
+            "feature_value": 1.0,
+            "shap_contribution": -0.939674,
+            "abs_shap": 0.939674,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "domain_entropy",
+            "feature_value": 3.334679,
+            "shap_contribution": -0.186331,
+            "abs_shap": 0.186331,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "num_digits",
+            "feature_value": 0.0,
+            "shap_contribution": -0.075455,
+            "abs_shap": 0.075455,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "has_suspicious_tld",
+            "feature_value": 0.0,
+            "shap_contribution": -0.054634,
+            "abs_shap": 0.054634,
+            "direction": "decreases_phishing_risk"
+          }
+        ],
+        "total_positive_shap": 10.510454,
+        "total_negative_shap": -2.324064
+      },
+      "model_metadata": {
+        "model_name": "PhishGuard-AI XGBoost Lexical Classifier",
+        "model_key": "xgboost",
+        "model_version": "1.0.0-xgb-platt",
+        "algorithm": "Gradient Boosted Decision Trees (XGBClassifier, tree_method='hist') + Platt Sigmoid Calibration",
+        "feature_schema_version": "3.0.0",
+        "active_feature_count": 38,
+        "calibration_method": "platt_sigmoid",
+        "threshold_mode": "balanced",
+        "model_checksum": "41e7ed5887589866ae2a5e3cdea9a66b3411eee4014748b799d32a251d35cfbd"
+      },
+      "offline_mode": true
+    },
+    {
+      "submitted_url": "https://github.com/login",
+      "normalized_url": "https://github.com/login",
+      "domain": "github.com",
+      "url_suspicious_flags": [],
+      "prediction": {
+        "model_decision": "phishing",
+        "raw_model_score": 9.616897,
+        "uncalibrated_model_score_0_1": 0.999933,
+        "calibrated_probability": 0.999973,
+        "decision_threshold": 0.39,
+        "application_risk_score": 100.0,
+        "risk_tier": "CRITICAL"
+      },
+      "explanation": {
+        "base_value": -0.296241,
+        "shap_sum": 9.913138,
+        "predicted_margin_from_shap": 9.616897,
+        "top_5_influential_features": [
+          {
+            "feature": "num_slashes",
+            "feature_value": 3.0,
+            "shap_contribution": 4.591711,
+            "abs_shap": 4.591711,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_dots",
+            "feature_value": 1.0,
+            "shap_contribution": 2.505116,
+            "abs_shap": 2.505116,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_subdomains",
+            "feature_value": 0.0,
+            "shap_contribution": 2.107647,
+            "abs_shap": 2.107647,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "path_length",
+            "feature_value": 6.0,
+            "shap_contribution": 1.340689,
+            "abs_shap": 1.340689,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "login_keyword_count",
+            "feature_value": 1.0,
+            "shap_contribution": 1.072706,
+            "abs_shap": 1.072706,
+            "direction": "increases_phishing_risk"
+          }
+        ],
+        "positive_contributions": [
+          {
+            "feature": "num_slashes",
+            "feature_value": 3.0,
+            "shap_contribution": 4.591711,
+            "abs_shap": 4.591711,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_dots",
+            "feature_value": 1.0,
+            "shap_contribution": 2.505116,
+            "abs_shap": 2.505116,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_subdomains",
+            "feature_value": 0.0,
+            "shap_contribution": 2.107647,
+            "abs_shap": 2.107647,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "path_length",
+            "feature_value": 6.0,
+            "shap_contribution": 1.340689,
+            "abs_shap": 1.340689,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "login_keyword_count",
+            "feature_value": 1.0,
+            "shap_contribution": 1.072706,
+            "abs_shap": 1.072706,
+            "direction": "increases_phishing_risk"
+          }
+        ],
+        "negative_contributions": [
+          {
+            "feature": "has_https",
+            "feature_value": 1.0,
+            "shap_contribution": -0.717377,
+            "abs_shap": 0.717377,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "hostname_entropy",
+            "feature_value": 3.321928,
+            "shap_contribution": -0.704461,
+            "abs_shap": 0.704461,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "max_brand_similarity",
+            "feature_value": 0.0,
+            "shap_contribution": -0.323702,
+            "abs_shap": 0.323702,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "letter_ratio",
+            "feature_value": 0.791667,
+            "shap_contribution": -0.03773,
+            "abs_shap": 0.03773,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "num_digits",
+            "feature_value": 0.0,
+            "shap_contribution": -0.034687,
+            "abs_shap": 0.034687,
+            "direction": "decreases_phishing_risk"
+          }
+        ],
+        "total_positive_shap": 11.8253,
+        "total_negative_shap": -1.912163
+      },
+      "model_metadata": {
+        "model_name": "PhishGuard-AI XGBoost Lexical Classifier",
+        "model_key": "xgboost",
+        "model_version": "1.0.0-xgb-platt",
+        "algorithm": "Gradient Boosted Decision Trees (XGBClassifier, tree_method='hist') + Platt Sigmoid Calibration",
+        "feature_schema_version": "3.0.0",
+        "active_feature_count": 38,
+        "calibration_method": "platt_sigmoid",
+        "threshold_mode": "balanced",
+        "model_checksum": "41e7ed5887589866ae2a5e3cdea9a66b3411eee4014748b799d32a251d35cfbd"
+      },
+      "offline_mode": true
+    },
+    {
+      "submitted_url": "http://paypal-verify-account.tk/secure/login.php?next=http://evil.example",
+      "normalized_url": "http://paypal-verify-account.tk/secure/login.php?next=http://evil.example",
+      "domain": "paypal-verify-account.tk",
+      "url_suspicious_flags": [],
+      "prediction": {
+        "model_decision": "phishing",
+        "raw_model_score": 11.254163,
+        "uncalibrated_model_score_0_1": 0.999987,
+        "calibrated_probability": 0.999995,
+        "decision_threshold": 0.39,
+        "application_risk_score": 100.0,
+        "risk_tier": "CRITICAL"
+      },
+      "explanation": {
+        "base_value": -0.296241,
+        "shap_sum": 11.550404,
+        "predicted_margin_from_shap": 11.254163,
+        "top_5_influential_features": [
+          {
+            "feature": "has_https",
+            "feature_value": 0.0,
+            "shap_contribution": 3.820638,
+            "abs_shap": 3.820638,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_slashes",
+            "feature_value": 6.0,
+            "shap_contribution": 2.747962,
+            "abs_shap": 2.747962,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_subdomains",
+            "feature_value": 0.0,
+            "shap_contribution": 1.08272,
+            "abs_shap": 1.08272,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "domain_entropy",
+            "feature_value": 3.970176,
+            "shap_contribution": -1.053506,
+            "abs_shap": 1.053506,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "has_suspicious_tld",
+            "feature_value": 1.0,
+            "shap_contribution": 0.955266,
+            "abs_shap": 0.955266,
+            "direction": "increases_phishing_risk"
+          }
+        ],
+        "positive_contributions": [
+          {
+            "feature": "has_https",
+            "feature_value": 0.0,
+            "shap_contribution": 3.820638,
+            "abs_shap": 3.820638,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_slashes",
+            "feature_value": 6.0,
+            "shap_contribution": 2.747962,
+            "abs_shap": 2.747962,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_subdomains",
+            "feature_value": 0.0,
+            "shap_contribution": 1.08272,
+            "abs_shap": 1.08272,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "has_suspicious_tld",
+            "feature_value": 1.0,
+            "shap_contribution": 0.955266,
+            "abs_shap": 0.955266,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "login_keyword_count",
+            "feature_value": 1.0,
+            "shap_contribution": 0.817731,
+            "abs_shap": 0.817731,
+            "direction": "increases_phishing_risk"
+          }
+        ],
+        "negative_contributions": [
+          {
+            "feature": "domain_entropy",
+            "feature_value": 3.970176,
+            "shap_contribution": -1.053506,
+            "abs_shap": 1.053506,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "letter_ratio",
+            "feature_value": 0.794521,
+            "shap_contribution": -0.150111,
+            "abs_shap": 0.150111,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "num_digits",
+            "feature_value": 0.0,
+            "shap_contribution": -0.042732,
+            "abs_shap": 0.042732,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "digit_ratio",
+            "feature_value": 0.0,
+            "shap_contribution": -0.017355,
+            "abs_shap": 0.017355,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "num_dots",
+            "feature_value": 3.0,
+            "shap_contribution": -0.010013,
+            "abs_shap": 0.010013,
+            "direction": "decreases_phishing_risk"
+          }
+        ],
+        "total_positive_shap": 12.824121,
+        "total_negative_shap": -1.273717
+      },
+      "model_metadata": {
+        "model_name": "PhishGuard-AI XGBoost Lexical Classifier",
+        "model_key": "xgboost",
+        "model_version": "1.0.0-xgb-platt",
+        "algorithm": "Gradient Boosted Decision Trees (XGBClassifier, tree_method='hist') + Platt Sigmoid Calibration",
+        "feature_schema_version": "3.0.0",
+        "active_feature_count": 38,
+        "calibration_method": "platt_sigmoid",
+        "threshold_mode": "balanced",
+        "model_checksum": "41e7ed5887589866ae2a5e3cdea9a66b3411eee4014748b799d32a251d35cfbd"
+      },
+      "offline_mode": true
+    },
+    {
+      "submitted_url": "http://192.168.10.45/online-banking/auth/confirm",
+      "normalized_url": "http://192.168.10.45/online-banking/auth/confirm",
+      "domain": "192.168.10.45",
+      "url_suspicious_flags": [
+        "ip_address_host"
+      ],
+      "prediction": {
+        "model_decision": "phishing",
+        "raw_model_score": 12.014999,
+        "uncalibrated_model_score_0_1": 0.999994,
+        "calibrated_probability": 0.999998,
+        "decision_threshold": 0.39,
+        "application_risk_score": 100.0,
+        "risk_tier": "CRITICAL"
+      },
+      "explanation": {
+        "base_value": -0.296241,
+        "shap_sum": 12.311241,
+        "predicted_margin_from_shap": 12.015,
+        "top_5_influential_features": [
+          {
+            "feature": "has_https",
+            "feature_value": 0.0,
+            "shap_contribution": 4.241366,
+            "abs_shap": 4.241366,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_slashes",
+            "feature_value": 5.0,
+            "shap_contribution": 3.050172,
+            "abs_shap": 3.050172,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_subdomains",
+            "feature_value": 0.0,
+            "shap_contribution": 1.193651,
+            "abs_shap": 1.193651,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "path_length",
+            "feature_value": 28.0,
+            "shap_contribution": 0.862172,
+            "abs_shap": 0.862172,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "login_keyword_count",
+            "feature_value": 1.0,
+            "shap_contribution": 0.795275,
+            "abs_shap": 0.795275,
+            "direction": "increases_phishing_risk"
+          }
+        ],
+        "positive_contributions": [
+          {
+            "feature": "has_https",
+            "feature_value": 0.0,
+            "shap_contribution": 4.241366,
+            "abs_shap": 4.241366,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_slashes",
+            "feature_value": 5.0,
+            "shap_contribution": 3.050172,
+            "abs_shap": 3.050172,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_subdomains",
+            "feature_value": 0.0,
+            "shap_contribution": 1.193651,
+            "abs_shap": 1.193651,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "path_length",
+            "feature_value": 28.0,
+            "shap_contribution": 0.862172,
+            "abs_shap": 0.862172,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "login_keyword_count",
+            "feature_value": 1.0,
+            "shap_contribution": 0.795275,
+            "abs_shap": 0.795275,
+            "direction": "increases_phishing_risk"
+          }
+        ],
+        "negative_contributions": [
+          {
+            "feature": "hostname_entropy",
+            "feature_value": 2.968919,
+            "shap_contribution": -0.476692,
+            "abs_shap": 0.476692,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "max_brand_similarity",
+            "feature_value": 0.0,
+            "shap_contribution": -0.377095,
+            "abs_shap": 0.377095,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "num_dots",
+            "feature_value": 3.0,
+            "shap_contribution": -0.033024,
+            "abs_shap": 0.033024,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "special_char_ratio",
+            "feature_value": 0.020833,
+            "shap_contribution": -0.027166,
+            "abs_shap": 0.027166,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "has_suspicious_tld",
+            "feature_value": 0.0,
+            "shap_contribution": -0.021312,
+            "abs_shap": 0.021312,
+            "direction": "decreases_phishing_risk"
+          }
+        ],
+        "total_positive_shap": 13.252555,
+        "total_negative_shap": -0.941315
+      },
+      "model_metadata": {
+        "model_name": "PhishGuard-AI XGBoost Lexical Classifier",
+        "model_key": "xgboost",
+        "model_version": "1.0.0-xgb-platt",
+        "algorithm": "Gradient Boosted Decision Trees (XGBClassifier, tree_method='hist') + Platt Sigmoid Calibration",
+        "feature_schema_version": "3.0.0",
+        "active_feature_count": 38,
+        "calibration_method": "platt_sigmoid",
+        "threshold_mode": "balanced",
+        "model_checksum": "41e7ed5887589866ae2a5e3cdea9a66b3411eee4014748b799d32a251d35cfbd"
+      },
+      "offline_mode": true
+    },
+    {
+      "submitted_url": "http://xn--pple-43d.com/icloud/signin",
+      "normalized_url": "http://xn--pple-43d.com/icloud/signin",
+      "domain": "xn--pple-43d.com",
+      "url_suspicious_flags": [
+        "punycode_domain"
+      ],
+      "prediction": {
+        "model_decision": "phishing",
+        "raw_model_score": 11.368367,
+        "uncalibrated_model_score_0_1": 0.999988,
+        "calibrated_probability": 0.999996,
+        "decision_threshold": 0.39,
+        "application_risk_score": 100.0,
+        "risk_tier": "CRITICAL"
+      },
+      "explanation": {
+        "base_value": -0.296241,
+        "shap_sum": 11.664611,
+        "predicted_margin_from_shap": 11.36837,
+        "top_5_influential_features": [
+          {
+            "feature": "has_https",
+            "feature_value": 0.0,
+            "shap_contribution": 3.873778,
+            "abs_shap": 3.873778,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_slashes",
+            "feature_value": 4.0,
+            "shap_contribution": 2.780704,
+            "abs_shap": 2.780704,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_dots",
+            "feature_value": 1.0,
+            "shap_contribution": 1.292482,
+            "abs_shap": 1.292482,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_subdomains",
+            "feature_value": 0.0,
+            "shap_contribution": 1.132499,
+            "abs_shap": 1.132499,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "login_keyword_count",
+            "feature_value": 1.0,
+            "shap_contribution": 0.854115,
+            "abs_shap": 0.854115,
+            "direction": "increases_phishing_risk"
+          }
+        ],
+        "positive_contributions": [
+          {
+            "feature": "has_https",
+            "feature_value": 0.0,
+            "shap_contribution": 3.873778,
+            "abs_shap": 3.873778,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_slashes",
+            "feature_value": 4.0,
+            "shap_contribution": 2.780704,
+            "abs_shap": 2.780704,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_dots",
+            "feature_value": 1.0,
+            "shap_contribution": 1.292482,
+            "abs_shap": 1.292482,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "num_subdomains",
+            "feature_value": 0.0,
+            "shap_contribution": 1.132499,
+            "abs_shap": 1.132499,
+            "direction": "increases_phishing_risk"
+          },
+          {
+            "feature": "login_keyword_count",
+            "feature_value": 1.0,
+            "shap_contribution": 0.854115,
+            "abs_shap": 0.854115,
+            "direction": "increases_phishing_risk"
+          }
+        ],
+        "negative_contributions": [
+          {
+            "feature": "domain_entropy",
+            "feature_value": 3.57782,
+            "shap_contribution": -0.304247,
+            "abs_shap": 0.304247,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "domain_digit_ratio",
+            "feature_value": 0.125,
+            "shap_contribution": -0.040919,
+            "abs_shap": 0.040919,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "letter_ratio",
+            "feature_value": 0.702703,
+            "shap_contribution": -0.026584,
+            "abs_shap": 0.026584,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "has_suspicious_tld",
+            "feature_value": 0.0,
+            "shap_contribution": -0.024879,
+            "abs_shap": 0.024879,
+            "direction": "decreases_phishing_risk"
+          },
+          {
+            "feature": "has_unusual_structure",
+            "feature_value": 1.0,
+            "shap_contribution": -0.01229,
+            "abs_shap": 0.01229,
+            "direction": "decreases_phishing_risk"
+          }
+        ],
+        "total_positive_shap": 12.089297,
+        "total_negative_shap": -0.424687
+      },
+      "model_metadata": {
+        "model_name": "PhishGuard-AI XGBoost Lexical Classifier",
+        "model_key": "xgboost",
+        "model_version": "1.0.0-xgb-platt",
+        "algorithm": "Gradient Boosted Decision Trees (XGBClassifier, tree_method='hist') + Platt Sigmoid Calibration",
+        "feature_schema_version": "3.0.0",
+        "active_feature_count": 38,
+        "calibration_method": "platt_sigmoid",
+        "threshold_mode": "balanced",
+        "model_checksum": "41e7ed5887589866ae2a5e3cdea9a66b3411eee4014748b799d32a251d35cfbd"
+      },
+      "offline_mode": true
+    }
+  ]
+}

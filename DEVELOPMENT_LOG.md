@@ -507,3 +507,37 @@ Completed and verified. Installed `shap==0.54.1`, implemented [ml/calibration.py
 
 ### Next Implementation Requirements (Day 15)
 - Await Day 15 authorization (e.g., final test-set evaluation, adversarial URL perturbation testing, or model card / management hardening).
+
+---
+
+## Day 15 – Final Research Model Registry & Local Inference Pipeline (2026-12-26)
+
+### Status
+Completed and verified. Built the versioned local model registry ([ml/model_registry.py](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/ml/model_registry.py), [ml/model_metadata.json](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/ml/model_metadata.json)) and end-to-end offline prediction pipeline ([ml/predict.py](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/ml/predict.py)), evaluated the locked candidate once on the held-out domain-grouped test split (`33,510` rows) + realistic URL examples, completed [MODEL_CARD.md](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/MODEL_CARD.md), and added comprehensive unit/parity tests (`tests/test_local_prediction.py`).
+
+### Inspection & Preservation Summary
+- Inspected `MODEL_CARD.md`, `app/ml/model_loader.py`, `app/services/url_validator.py`, `models/metadata/xgboost_metadata.json`, and `ml/train.py`.
+- Preserved Flask `app/` boundary behavior until Flask integration day, keeping all 75+ prior app/feature tests isolated and passing.
+
+### Files Created
+- `ml/model_registry.py`: Implements `ModelRegistry`, `LocalModelUnavailableError`, SHA-256 verification, schema validation, and training recovery instructions.
+- `ml/model_metadata.json`: Versioned model registry JSON (`1.0.0-xgb-platt`) containing provenance, ordered 40-feature schema, hyperparameters, CV/Validation metrics, locked Test metrics, SHA-256 checksums, and creation timestamp.
+- `ml/predict.py`: Implements `LocalPhishingPredictor` (`load`, `predict_url`, `evaluate_feature_matrix`) and `run_final_heldout_evaluation`, enforcing offline URL validation, exact `raw_url` feature parity, calibration, threshold selection, 0–100 risk scoring, and local SHAP attributions.
+- `research/results/final_test_evaluation.json`: Final locked held-out test metrics and realistic URL end-to-end inference traces.
+- `tests/test_local_prediction.py`: Unit & integration tests verifying missing-model errors, checksum tampering detection, feature ordering checks, realistic URL predictions, SHAP additivity, held-out test metrics, and 25-row raw feature parity against `test.csv`/`test_features.csv`.
+
+### Files Modified
+- `MODEL_CARD.md`: Replaced initial template with verified identity, intended use, provenance, CV/Validation/Held-Out Test metrics, calibration rationale, and honest sub-page false-positive limitations.
+- `ml/__init__.py`: Exported `LocalPhishingPredictor`, `ModelRegistry`, `LocalModelUnavailableError`, `register_default_model`, `run_final_heldout_evaluation`.
+- `RESEARCH_LOG.md`, `README.md`, & `DEVELOPMENT_LOG.md`: Logged Day 15 held-out test results and parity findings.
+
+### Tests & Verification Performed
+- Executed `.\.venv\Scripts\python.exe ml/predict.py --eval-holdout`: Held-out test evaluation on `33,510` rows achieved `MCC = 0.9952`, `Recall = 0.9957`, `Specificity = 0.9991`, `FNR = 0.428%`, `FPR = 0.093%` (`tau = 0.39`).
+- Executed `.\.venv\Scripts\python.exe -m pytest -v` after final edits.
+
+### Remaining Issues
+- Benign URLs with paths (`/wiki/Phishing`, `/login`) still suffer false positives under UCI PhiUSIIL-only training due to its root-URL benign bias; adding diverse benign inner-page URLs in future training rounds is recommended before public web deployment.
+- Integration into Flask routes/UI (`app/ml/model_loader.py`, `app/services/prediction_service.py`, `app/services/explanation_service.py`) remains pending explicit Flask integration day authorization.
+
+### Next Implementation Requirements (Day 16)
+- Await Day 16 authorization (e.g., Flask backend prediction integration, REST API `/api/scan`, or database scan history wiring).
