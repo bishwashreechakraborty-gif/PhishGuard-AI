@@ -438,3 +438,36 @@ Completed and verified. Trained and tuned all 7 local machine learning algorithm
 
 ### Next Implementation Requirements (Day 13)
 - Await Day 13 authorization (e.g., deeper model evaluation / calibration / threshold selection or explainability experiments).
+
+---
+
+## Day 13 – Advanced Machine Learning Experiments (2026-12-26)
+
+### Status
+Completed and verified. Built and executed the Day 13 comparative experiment suite ([ml/advanced_experiments.py](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/ml/advanced_experiments.py)), generated 9 CSV tables + 8 Matplotlib figures under `research/results/advanced_experiments/`, authored [EXPERIMENT_RESULTS.md](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/EXPERIMENT_RESULTS.md), added unit/integration tests (`tests/test_advanced_experiments.py`), and kept all `test` splits strictly untouched.
+
+### Inspection & Preservation Summary
+- Inspected workspace structure, `RESEARCH_LOG.md`, `EXPERIMENT_PROTOCOL.md`, `FEATURE_DICTIONARY.md`, `DATASET_SOURCES.md`, `ml/train.py`, `ml/evaluate.py`, `app/ml/preprocessing.py`, and ran all 77 existing tests (`77 passed`) before modifications.
+- Preserved all Day 12 `.joblib` artifacts, `models/metadata/` JSONs, and untouched `test` splits.
+
+### Files Created
+- `ml/advanced_experiments.py`: Implements hyperparameter sensitivity sweeps, 4-group semantic partition (`FEATURE_GROUPS`), single-group & leave-one-group-out ablation, tree gain + validation permutation importance, train-ranked Top-$k$ reduction curves, 5-fold CV vs. validation consistency, domain-grouped vs. stratified random evaluation, unseen-domain sub-cohort breakdown, temporal readiness check, cross-dataset evaluation pipeline, and 8 Matplotlib plots.
+- `research/results/advanced_experiments/`: `cv_candidates_all_models.csv`, `hyperparameter_sensitivity.csv`, `feature_group_comparison.csv`, `feature_ablation.csv`, `feature_importance.csv`, `feature_reduction.csv`, `cv_vs_val_consistency.csv`, `unseen_domain_cohorts.csv`, `domain_grouped_vs_random.csv`, `advanced_experiment_summary.json`, and figures `01_hyperparameter_sensitivity.png` through `08_domain_grouped_vs_random.png`.
+- `EXPERIMENT_RESULTS.md`: Full Day 13 report documenting empirical findings, comparison tables, visualizations, and negative findings/limitations.
+- `tests/test_advanced_experiments.py`: Unit & integration tests covering 40-feature group partitioning, temporal split verification, cross-dataset filtering & missing-path handling, and untouched test-split isolation.
+
+### Files Modified
+- `ml/__init__.py`: Exported Day 13 experiment helpers (`FEATURE_GROUPS`, `run_all_day13_experiments`, `run_temporal_evaluation_check`, `evaluate_cross_dataset`, `validate_feature_group_partition`).
+- `RESEARCH_LOG.md`, `README.md`, & `DEVELOPMENT_LOG.md`: Logged Day 13 experimental findings and updated project status.
+
+### Tests & Verification Performed
+- Executed `.\.venv\Scripts\python.exe ml/advanced_experiments.py` cleanly across all `uci_phiusiil` train (`167,549`) and validation (`33,510`) records plus `stratified_random` (`164,198` train / `35,185` val).
+- Executed `.\.venv\Scripts\python.exe -m pytest -v` after final edits.
+
+### Remaining Issues
+- Temporal evaluation remains blocked on `uci_phiusiil` (`not_applicable_no_timestamp_column`).
+- Cross-dataset evaluation on Kaggle Malicious URLs awaits user download of `data/raw/kaggle_malicious_urls/malicious_phish.csv`.
+- Final `test_features.csv` evaluation remains deferred until probability calibration, threshold selection, and adversarial testing are completed.
+
+### Next Implementation Requirements (Day 14)
+- Await Day 14 authorization (e.g., probability calibration, threshold optimization, or SHAP explainability).
