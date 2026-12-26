@@ -471,3 +471,39 @@ Completed and verified. Built and executed the Day 13 comparative experiment sui
 
 ### Next Implementation Requirements (Day 14)
 - Await Day 14 authorization (e.g., probability calibration, threshold optimization, or SHAP explainability).
+
+---
+
+## Day 14 – Explainable Machine Learning & Probability Calibration (2026-12-26)
+
+### Status
+Completed and verified. Installed `shap==0.54.1`, implemented [ml/calibration.py](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/ml/calibration.py) and [ml/explain.py](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/ml/explain.py), executed full validation calibration, threshold optimization, global/local SHAP explanations, and cross-fold/cross-model stability into `research/results/explainability/`, and documented all results in [MODEL_EXPLAINABILITY_REPORT.md](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/MODEL_EXPLAINABILITY_REPORT.md).
+
+### Inspection & Preservation Summary
+- Inspected `requirements.txt`, `app/services/explanation_service.py`, `app/services/prediction_service.py`, `ml/train.py`, and `.gitignore`.
+- Preserved Flask `ExplanationService` and `PredictionService` boundary contracts until Flask ML integration day, and saved calibrated `.joblib` bundles separately in `models/calibrated/` (git-ignored) without overwriting Day 12 raw model artifacts or touching `test_features.csv`.
+
+### Files Created
+- `ml/calibration.py`: Implements `extract_raw_model_score`, out-of-fold validation calibration comparison (`Platt sigmoid` & `Isotonic`), ECE/MCE/Brier/Log-Loss diagnostics, threshold sweeps (`optimize_thresholds`), documented 0–100 `compute_application_risk_score`, `format_prediction_outputs` separating all 4 score concepts, and plots `05–07`.
+- `ml/explain.py`: Implements normalized `TreeExplainer` / `LinearExplainer` attributions, `explain_single_url`, top-5 + positive/negative local attributions, 5-fold domain-grouped CV SHAP stability (`rho=0.9939`), 5-model SHAP stability, and plots `01–04`.
+- `research/results/explainability/`: `calibration_comparison.csv`, `calibration_summary.json`, `threshold_sweep_xgboost.csv`, `global_shap_xgboost.csv`, `local_explanations_cases.json`, `shap_stability_cross_fold.csv`, `shap_stability_cross_model.csv`, `explainability_summary.json`, and 7 PNG figures (`01_shap_global_summary_xgboost.png` through `07_score_vs_prob_vs_risk_mapping.png`).
+- `models/calibrated/*.joblib` (git-ignored): Calibrated model bundles fitted on validation data for all 7 models.
+- `MODEL_EXPLAINABILITY_REPORT.md`: Complete Day 14 scientific & engineering report.
+- `tests/test_explain_and_calibration.py`: Unit & integration tests covering 4-tier score separation, out-of-fold calibration improvement, threshold optimization, single-URL SHAP explanation parity, SHAP additivity, and test-split preservation.
+
+### Files Modified
+- `requirements.txt`: Added `shap>=0.45.0,<1.0.0` (`shap==0.54.1` installed).
+- `.gitignore`: Added `models/calibrated/*.joblib`.
+- `ml/__init__.py`: Exported Day 14 calibration and SHAP functions.
+- `RESEARCH_LOG.md`, `README.md`, & `DEVELOPMENT_LOG.md`: Logged Day 14 findings and verification.
+
+### Tests & Verification Performed
+- Executed `.\.venv\Scripts\python.exe ml/explain.py` cleanly on validation data (`33,510` rows) while leaving `test_features.csv` untouched.
+- Executed `.\.venv\Scripts\python.exe -m pytest -v` after final edits.
+
+### Remaining Issues
+- `test_features.csv` stays untouched until final locked-model evaluation.
+- Flask `PredictionService` and `ExplanationService` intentionally retain their unconfigured boundaries until Flask integration day.
+
+### Next Implementation Requirements (Day 15)
+- Await Day 15 authorization (e.g., final test-set evaluation, adversarial URL perturbation testing, or model card / management hardening).

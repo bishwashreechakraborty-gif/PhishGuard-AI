@@ -16,7 +16,7 @@ Phishing URLs deceive users into disclosing credentials, financial data, or sens
 ## Technology Stack
 
 - **Backend:** Python 3.12, Flask, Flask-SQLAlchemy, SQLite, python-dotenv
-- **Machine Learning:** Scikit-learn, Pandas, NumPy, XGBoost, Joblib (SHAP planned incrementally)
+- **Machine Learning:** Scikit-learn, Pandas, NumPy, XGBoost, SHAP, Joblib
 - **Frontend:** HTML5, CSS3, JavaScript, Bootstrap 5.3.3 (bundled locally for offline support), Obsidian Gold Light/Dark UI
 - **Testing:** pytest
 - **Research & Deployment (planned incrementally):** Jupyter Notebook, Matplotlib, Seaborn, Git, Docker
@@ -128,6 +128,6 @@ Then visit `http://127.0.0.1:5000/` for the Obsidian Gold landing page, or `http
 
 ## Current Development Status
 
-**Phase:** Day 13 – Advanced Machine Learning Experiments complete.
-- Executed sensitivity sweeps, 4-group feature comparison & leave-one-group-out ablation, train-gain vs. validation permutation importance, Top-$k$ dimensionality reduction, CV-to-validation consistency, domain-grouped vs. stratified random comparison (`1,364` leaked domains vs. `0`), and automated temporal/cross-dataset readiness checks via [ml/advanced_experiments.py](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/ml/advanced_experiments.py).
-- Confirmed `XGBoost` achieves the highest unseen-domain MCC (`0.9943`) and lowest false-negative rate (`0.610%`), while exposing PhiUSIIL's structural root-URL bias (`structural_length_protocol` MCC `0.9890` alone vs. `lexical_threats_similarity` `0.3315`) and unseen-domain false-alarm shifts; full tables, plots, and negative findings are documented in [EXPERIMENT_RESULTS.md](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/EXPERIMENT_RESULTS.md).
+**Phase:** Day 14 – Explainable Machine Learning (SHAP) & Probability Calibration complete.
+- Added post-hoc probability calibration (`Platt sigmoid` & `Isotonic`), out-of-fold validation diagnostics (Brier, Log Loss, ECE), threshold optimization (`tau = 0.39` optimal MCC, `tau = 0.22` high-recall security), and documented 0–100 risk scoring strictly separated from raw margins in [ml/calibration.py](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/ml/calibration.py).
+- Built local and global SHAP explainability + 5-fold / 5-model rank stability analysis (`rho = 0.9939` across folds) in [ml/explain.py](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/ml/explain.py); full calibration curves, SHAP plots, TP/TN/FP/FN local explanations, and negative findings are documented in [MODEL_EXPLAINABILITY_REPORT.md](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/MODEL_EXPLAINABILITY_REPORT.md).

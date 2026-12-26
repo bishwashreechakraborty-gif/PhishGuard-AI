@@ -1,0 +1,524 @@
+[
+  {
+    "case_type": "True Positive (Phishing Caught)",
+    "val_index": 4010,
+    "true_label": "phishing",
+    "domain": "zcnjsdemcw.digitalcanaan.club",
+    "url": "http://zcnjsdemcw.digitalcanaan.club/vnafvra97w/?q=3717065149&id=100",
+    "prediction": {
+      "model_decision": "phishing",
+      "raw_model_score": 13.372487,
+      "uncalibrated_model_score_0_1": 0.999998,
+      "calibrated_probability": 0.999999,
+      "decision_threshold": 0.39,
+      "application_risk_score": 100.0,
+      "risk_tier": "CRITICAL"
+    },
+    "explanation": {
+      "base_value": -0.296241,
+      "shap_sum": 13.668733,
+      "predicted_margin_from_shap": 13.372492,
+      "top_5_influential_features": [
+        {
+          "feature": "has_https",
+          "feature_value": 0.0,
+          "shap_contribution": 4.12435,
+          "abs_shap": 4.12435,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "num_slashes",
+          "feature_value": 4.0,
+          "shap_contribution": 2.897559,
+          "abs_shap": 2.897559,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "has_suspicious_tld",
+          "feature_value": 1.0,
+          "shap_contribution": 1.064807,
+          "abs_shap": 1.064807,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "hostname_entropy",
+          "feature_value": 3.866433,
+          "shap_contribution": 1.00957,
+          "abs_shap": 1.00957,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "path_length",
+          "feature_value": 12.0,
+          "shap_contribution": 0.791771,
+          "abs_shap": 0.791771,
+          "direction": "increases_phishing_risk"
+        }
+      ],
+      "positive_contributions": [
+        {
+          "feature": "has_https",
+          "feature_value": 0.0,
+          "shap_contribution": 4.12435,
+          "abs_shap": 4.12435,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "num_slashes",
+          "feature_value": 4.0,
+          "shap_contribution": 2.897559,
+          "abs_shap": 2.897559,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "has_suspicious_tld",
+          "feature_value": 1.0,
+          "shap_contribution": 1.064807,
+          "abs_shap": 1.064807,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "hostname_entropy",
+          "feature_value": 3.866433,
+          "shap_contribution": 1.00957,
+          "abs_shap": 1.00957,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "path_length",
+          "feature_value": 12.0,
+          "shap_contribution": 0.791771,
+          "abs_shap": 0.791771,
+          "direction": "increases_phishing_risk"
+        }
+      ],
+      "negative_contributions": [
+        {
+          "feature": "num_hyphens",
+          "feature_value": 0.0,
+          "shap_contribution": -0.044147,
+          "abs_shap": 0.044147,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "has_brand_impersonation",
+          "feature_value": 0.0,
+          "shap_contribution": -0.00621,
+          "abs_shap": 0.00621,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "login_keyword_count",
+          "feature_value": 0.0,
+          "shap_contribution": -0.003929,
+          "abs_shap": 0.003929,
+          "direction": "decreases_phishing_risk"
+        }
+      ],
+      "total_positive_shap": 13.723019,
+      "total_negative_shap": -0.054286
+    }
+  },
+  {
+    "case_type": "True Negative (Legitimate Verified)",
+    "val_index": 336,
+    "true_label": "legitimate",
+    "domain": "www.stb.gov",
+    "url": "https://www.stb.gov",
+    "prediction": {
+      "model_decision": "legitimate",
+      "raw_model_score": -8.582995,
+      "uncalibrated_model_score_0_1": 0.000187,
+      "calibrated_probability": 0.00017,
+      "decision_threshold": 0.39,
+      "application_risk_score": 0.02,
+      "risk_tier": "LOW"
+    },
+    "explanation": {
+      "base_value": -0.296241,
+      "shap_sum": -8.286753,
+      "predicted_margin_from_shap": -8.582994,
+      "top_5_influential_features": [
+        {
+          "feature": "hostname_entropy",
+          "feature_value": 2.845351,
+          "shap_contribution": -2.383723,
+          "abs_shap": 2.383723,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "has_https",
+          "feature_value": 1.0,
+          "shap_contribution": -2.223832,
+          "abs_shap": 2.223832,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "num_slashes",
+          "feature_value": 2.0,
+          "shap_contribution": -1.941582,
+          "abs_shap": 1.941582,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "max_brand_similarity",
+          "feature_value": 0.0,
+          "shap_contribution": -0.761022,
+          "abs_shap": 0.761022,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "domain_entropy",
+          "feature_value": 2.807355,
+          "shap_contribution": 0.70606,
+          "abs_shap": 0.70606,
+          "direction": "increases_phishing_risk"
+        }
+      ],
+      "positive_contributions": [
+        {
+          "feature": "domain_entropy",
+          "feature_value": 2.807355,
+          "shap_contribution": 0.70606,
+          "abs_shap": 0.70606,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "num_dots",
+          "feature_value": 2.0,
+          "shap_contribution": 0.146102,
+          "abs_shap": 0.146102,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "letter_ratio",
+          "feature_value": 0.736842,
+          "shap_contribution": 0.10701,
+          "abs_shap": 0.10701,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "num_subdomains",
+          "feature_value": 1.0,
+          "shap_contribution": 0.093448,
+          "abs_shap": 0.093448,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "special_char_ratio",
+          "feature_value": 0.052632,
+          "shap_contribution": 0.011145,
+          "abs_shap": 0.011145,
+          "direction": "increases_phishing_risk"
+        }
+      ],
+      "negative_contributions": [
+        {
+          "feature": "hostname_entropy",
+          "feature_value": 2.845351,
+          "shap_contribution": -2.383723,
+          "abs_shap": 2.383723,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "has_https",
+          "feature_value": 1.0,
+          "shap_contribution": -2.223832,
+          "abs_shap": 2.223832,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "num_slashes",
+          "feature_value": 2.0,
+          "shap_contribution": -1.941582,
+          "abs_shap": 1.941582,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "max_brand_similarity",
+          "feature_value": 0.0,
+          "shap_contribution": -0.761022,
+          "abs_shap": 0.761022,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "url_entropy",
+          "feature_value": 3.431624,
+          "shap_contribution": -0.510796,
+          "abs_shap": 0.510796,
+          "direction": "decreases_phishing_risk"
+        }
+      ],
+      "total_positive_shap": 1.064021,
+      "total_negative_shap": -9.350774
+    }
+  },
+  {
+    "case_type": "False Positive (Legitimate Flagged)",
+    "val_index": 28364,
+    "true_label": "legitimate",
+    "domain": "www.bicicletaselectricas.club",
+    "url": "https://www.bicicletaselectricas.club",
+    "prediction": {
+      "model_decision": "phishing",
+      "raw_model_score": 2.520873,
+      "uncalibrated_model_score_0_1": 0.925592,
+      "calibrated_probability": 0.953734,
+      "decision_threshold": 0.39,
+      "application_risk_score": 96.21,
+      "risk_tier": "CRITICAL"
+    },
+    "explanation": {
+      "base_value": -0.296241,
+      "shap_sum": 2.817115,
+      "predicted_margin_from_shap": 2.520874,
+      "top_5_influential_features": [
+        {
+          "feature": "has_suspicious_tld",
+          "feature_value": 1.0,
+          "shap_contribution": 4.302366,
+          "abs_shap": 4.302366,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "has_https",
+          "feature_value": 1.0,
+          "shap_contribution": -1.593042,
+          "abs_shap": 1.593042,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "num_slashes",
+          "feature_value": 2.0,
+          "shap_contribution": -1.380651,
+          "abs_shap": 1.380651,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "url_length",
+          "feature_value": 37.0,
+          "shap_contribution": 1.104081,
+          "abs_shap": 1.104081,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "domain_entropy",
+          "feature_value": 3.288884,
+          "shap_contribution": 0.381696,
+          "abs_shap": 0.381696,
+          "direction": "increases_phishing_risk"
+        }
+      ],
+      "positive_contributions": [
+        {
+          "feature": "has_suspicious_tld",
+          "feature_value": 1.0,
+          "shap_contribution": 4.302366,
+          "abs_shap": 4.302366,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "url_length",
+          "feature_value": 37.0,
+          "shap_contribution": 1.104081,
+          "abs_shap": 1.104081,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "domain_entropy",
+          "feature_value": 3.288884,
+          "shap_contribution": 0.381696,
+          "abs_shap": 0.381696,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "domain_to_url_ratio",
+          "feature_value": 0.783784,
+          "shap_contribution": 0.208965,
+          "abs_shap": 0.208965,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "domain_length",
+          "feature_value": 29.0,
+          "shap_contribution": 0.207866,
+          "abs_shap": 0.207866,
+          "direction": "increases_phishing_risk"
+        }
+      ],
+      "negative_contributions": [
+        {
+          "feature": "has_https",
+          "feature_value": 1.0,
+          "shap_contribution": -1.593042,
+          "abs_shap": 1.593042,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "num_slashes",
+          "feature_value": 2.0,
+          "shap_contribution": -1.380651,
+          "abs_shap": 1.380651,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "path_length",
+          "feature_value": 0.0,
+          "shap_contribution": -0.268482,
+          "abs_shap": 0.268482,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "hostname_entropy",
+          "feature_value": 3.456974,
+          "shap_contribution": -0.222393,
+          "abs_shap": 0.222393,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "num_hyphens",
+          "feature_value": 0.0,
+          "shap_contribution": -0.172739,
+          "abs_shap": 0.172739,
+          "direction": "decreases_phishing_risk"
+        }
+      ],
+      "total_positive_shap": 6.711887,
+      "total_negative_shap": -3.89477
+    }
+  },
+  {
+    "case_type": "False Negative (Phishing Missed)",
+    "val_index": 21488,
+    "true_label": "phishing",
+    "domain": "www.gtn.cl",
+    "url": "https://www.gtn.cl",
+    "prediction": {
+      "model_decision": "legitimate",
+      "raw_model_score": -7.50092,
+      "uncalibrated_model_score_0_1": 0.000552,
+      "calibrated_probability": 0.000533,
+      "decision_threshold": 0.39,
+      "application_risk_score": 0.07,
+      "risk_tier": "LOW"
+    },
+    "explanation": {
+      "base_value": -0.296241,
+      "shap_sum": -7.204676,
+      "predicted_margin_from_shap": -7.500917,
+      "top_5_influential_features": [
+        {
+          "feature": "has_https",
+          "feature_value": 1.0,
+          "shap_contribution": -2.231909,
+          "abs_shap": 2.231909,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "hostname_entropy",
+          "feature_value": 2.646439,
+          "shap_contribution": -2.065542,
+          "abs_shap": 2.065542,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "num_slashes",
+          "feature_value": 2.0,
+          "shap_contribution": -1.941417,
+          "abs_shap": 1.941417,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "url_entropy",
+          "feature_value": 3.419382,
+          "shap_contribution": -0.696307,
+          "abs_shap": 0.696307,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "domain_entropy",
+          "feature_value": 2.584963,
+          "shap_contribution": 0.620638,
+          "abs_shap": 0.620638,
+          "direction": "increases_phishing_risk"
+        }
+      ],
+      "positive_contributions": [
+        {
+          "feature": "domain_entropy",
+          "feature_value": 2.584963,
+          "shap_contribution": 0.620638,
+          "abs_shap": 0.620638,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "num_dots",
+          "feature_value": 2.0,
+          "shap_contribution": 0.180264,
+          "abs_shap": 0.180264,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "num_subdomains",
+          "feature_value": 1.0,
+          "shap_contribution": 0.177343,
+          "abs_shap": 0.177343,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "letter_ratio",
+          "feature_value": 0.722222,
+          "shap_contribution": 0.141434,
+          "abs_shap": 0.141434,
+          "direction": "increases_phishing_risk"
+        },
+        {
+          "feature": "special_char_ratio",
+          "feature_value": 0.055556,
+          "shap_contribution": 0.115253,
+          "abs_shap": 0.115253,
+          "direction": "increases_phishing_risk"
+        }
+      ],
+      "negative_contributions": [
+        {
+          "feature": "has_https",
+          "feature_value": 1.0,
+          "shap_contribution": -2.231909,
+          "abs_shap": 2.231909,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "hostname_entropy",
+          "feature_value": 2.646439,
+          "shap_contribution": -2.065542,
+          "abs_shap": 2.065542,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "num_slashes",
+          "feature_value": 2.0,
+          "shap_contribution": -1.941417,
+          "abs_shap": 1.941417,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "url_entropy",
+          "feature_value": 3.419382,
+          "shap_contribution": -0.696307,
+          "abs_shap": 0.696307,
+          "direction": "decreases_phishing_risk"
+        },
+        {
+          "feature": "path_length",
+          "feature_value": 0.0,
+          "shap_contribution": -0.384247,
+          "abs_shap": 0.384247,
+          "direction": "decreases_phishing_risk"
+        }
+      ],
+      "total_positive_shap": 1.241388,
+      "total_negative_shap": -8.446066
+    }
+  }
+]

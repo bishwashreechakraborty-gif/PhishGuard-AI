@@ -41,6 +41,7 @@ models/trained/*.joblib
 models/trained/*.pkl
 models/trained/*.bin
 models/trained/*.onnx
+models/calibrated/*.joblib
 models/archives/*
 !models/archives/.gitkeep
 
