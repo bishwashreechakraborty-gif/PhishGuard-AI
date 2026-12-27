@@ -666,6 +666,123 @@ html[data-theme="dark"] .pg-status-danger {
     border-top: 1px solid var(--pg-border);
 }
 
+/* Day 17: Detailed Scan Result Page & Accessible Chart.js Containers */
+.pg-back-link {
+    color: var(--pg-gold-strong);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.pg-back-link:hover {
+    text-decoration: underline;
+    color: var(--pg-gold);
+}
+
+.pg-url-break {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.pg-chart-card {
+    background-color: var(--pg-surface-elevated);
+    border: 1px solid var(--pg-border);
+    border-radius: 12px;
+    padding: 1.15rem 1rem;
+}
+
+.pg-gauge-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 240px;
+    height: 145px;
+}
+
+.pg-gauge-center {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    text-align: center;
+    pointer-events: none;
+}
+
+.pg-chart-canvas-lg {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+
+.pg-chart-canvas-md {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+
+.pg-chip {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 0.16rem 0.55rem;
+    border-radius: 999px;
+    background-color: var(--pg-gold-soft);
+    color: var(--pg-gold-strong);
+    border: 1px solid var(--pg-border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.pg-actions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.pg-action-card {
+    background-color: var(--pg-surface-elevated);
+    border: 1px solid var(--pg-border);
+    border-radius: 10px;
+    padding: 0.8rem 0.95rem;
+}
+
+.pg-filter-input {
+    background-color: var(--pg-surface-elevated);
+    border: 1px solid var(--pg-border);
+    color: var(--pg-text);
+    border-radius: 10px;
+}
+
+.pg-filter-input:focus {
+    border-color: var(--pg-gold);
+    box-shadow: 0 0 0 0.2rem var(--pg-gold-soft);
+    background-color: var(--pg-surface);
+    color: var(--pg-text);
+}
+
+.pg-feature-table {
+    color: var(--pg-text);
+    border-color: var(--pg-border);
+}
+
+.pg-feature-table > :not(caption) > * > * {
+    background-color: transparent;
+    color: var(--pg-text);
+    border-bottom-color: var(--pg-border);
+    padding: 0.55rem 0.65rem;
+}
+
+.pg-feature-table thead th {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--pg-text-muted);
+    background-color: var(--pg-surface-elevated);
+}
+
+.pg-feature-table tbody tr:hover {
+    background-color: var(--pg-gold-soft);
+}
+
 /* Reduced-motion accessibility support */
 @media (prefers-reduced-motion: reduce) {
     html {

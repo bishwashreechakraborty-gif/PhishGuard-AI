@@ -9,6 +9,7 @@ from app.services.rule_engine import (
     RuleEvaluationResult,
     RuleSignal,
 )
+from app.services.scan_analysis_service import build_feature_analysis, build_recommended_actions
 from app.services.url_validator import URLValidationResult, URLValidationService
 
 __all__ = [
@@ -22,4 +23,6 @@ __all__ = [
     "RuleSignal",
     "RULE_CATALOG",
     "SEVERITY_WEIGHTS",
+    "build_feature_analysis",
+    "build_recommended_actions",
 ]

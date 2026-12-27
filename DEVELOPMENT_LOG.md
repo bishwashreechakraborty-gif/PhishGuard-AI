@@ -575,3 +575,42 @@ Completed and verified. Connected the Obsidian Gold web frontend ([app/templates
 
 ### Next Implementation Requirements (Day 17)
 - Await Day 17 authorization (e.g., scan history UI, dashboard charts, bulk URL scanning, or API documentation/security hardening).
+
+---
+
+## Day 17 – Detailed Scan Result UI & Chart.js Visualization (2026-12-27)
+
+### Status
+Completed and verified. Built the dedicated, Obsidian Gold detailed scan result page ([app/templates/scan_result.html](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/app/templates/scan_result.html), [app/static/js/scan_result.js](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/app/static/js/scan_result.js), [app/static/css/style.css](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/app/static/css/style.css)) powered offline by vendored Chart.js (`chart.umd.min.js`), SQLite-backed backend routes (`GET /scan/<scan_id>`, `GET /api/scans/<scan_id>`), grouped 40-feature audit breakdown, and evidence-linked recommended security actions.
+
+### Inspection & Preservation Summary
+- Inspected `DEVELOPMENT_LOG.md`, `RESEARCH_LOG.md`, `app/templates/base.html`, `app/templates/index.html`, `app/routes/main_routes.py`, `app/routes/api_routes.py`, `app/models/scan_history.py`, `app/services/prediction_service.py`, `app/services/explanation_service.py`, and `ml/advanced_experiments.py` (`FEATURE_GROUPS`).
+- Ran baseline tests (`tests/test_app.py`, `tests/test_frontend_integration.py`, `tests/test_database.py`: `20 passed in 32.65s`) before making changes.
+- Preserved Day 15/16 `top_5_influential_features` compatibility while adding full per-feature SHAP contributions (`feature_contributions`), Top-10 SHAP ranking (`top_10_influential_features`), 4-group lexical analysis (`build_feature_analysis`), and deterministic security recommendations (`build_recommended_actions`), plus backwards-compatible reconstruction for legacy `URLScanHistory` rows.
+
+### Files Created
+- `app/static/vendor/chartjs/chart.umd.min.js`: Offline Chart.js v4.4.7 UMD bundle (`205,889` bytes) eliminating external CDN runtime dependencies.
+- `app/services/scan_analysis_service.py`: Organizes extracted lexical features into the 4 research-aligned feature families with SHAP delta annotations and generates deterministic evidence-backed recommended actions.
+- `app/templates/scan_result.html`: Responsive, WCAG AA-contrast scan result report page displaying risk score gauge, classification & calibrated/raw score breakdown, detection signals, interactive 40-feature table, local SHAP explanation charts, recommended actions, and model provenance.
+- `app/static/js/scan_result.js`: Renders Chart.js risk gauge, Top-10 SHAP horizontal bar chart, and Feature-Family net SHAP chart with live Light/Dark theme re-theming, `prefers-reduced-motion` compliance, live feature search/group/status filtering, JSON export, and threshold re-scan action.
+- `tests/test_scan_result_page.py`: Automated tests covering enriched `POST /api/scan`, `GET /scan/<id>` phishing/legitimate reports, `GET /api/scans/<id>`, offline Chart.js asset checks, 404 handling, and legacy SQLite row compatibility.
+
+### Files Modified
+- `app/services/explanation_service.py`: Added `feature_contributions` (all active selected features) and `top_10_influential_features` alongside existing `top_5_influential_features`.
+- `app/services/prediction_service.py` & `app/services/__init__.py`: Returned `extracted_features`, `feature_analysis`, and `recommended_actions` from `PredictionService.predict_url`.
+- `app/routes/api_routes.py` & `app/routes/main_routes.py`: Enriched `POST /api/scan` persistence & `detail_url`, implemented `build_scan_detail_payload` + `GET /api/scans/<scan_id>`, and added `GET /scan/<scan_id>`.
+- `app/templates/base.html`: Added optional `{% block scripts %}` block for page-specific JS bundles.
+- `app/templates/index.html` & `app/static/js/main.js`: Added `"View Detailed Report ->"` button (`#scan-detail-link`) on completed homepage scans and dispatched `phishguard:theme-changed` on theme toggle.
+- `app/static/css/style.css`: Added responsive Chart.js containers, gauge centering, action/chip cards, and accessible Light/Dark `.pg-feature-table` styling.
+- `README.md` & `DEVELOPMENT_LOG.md`: Documented Day 17 scan result UI, endpoints, and verification results.
+
+### Tests & Verification Performed
+- Ran live Day 17 HTTP probe against `create_app("development")` + isolated temp SQLite: verified HTTP `200` on `POST /api/scan`, `GET /scan/2`, `GET /api/scans/2` (`40` features, `5` recommended actions), and offline `chart.umd.min.js` (`205,889` bytes) + `scan_result.js`.
+- Ran full automated suite `.\.venv\Scripts\python.exe -m pytest -v` after final edits.
+
+### Remaining Issues
+- Scan history list/search UI (`history.html`), multi-scan analytics dashboard (`dashboard.html`), and bulk URL/CSV scanning remain for upcoming development days.
+- Dataset lexical bias noted in `MODEL_CARD.md` still applies to deep benign sub-paths until broader benign training data is added.
+
+### Next Implementation Requirements (Day 18)
+- Await Day 18 authorization (e.g., scan history page, analytics dashboard, bulk scanning, or security hardening).

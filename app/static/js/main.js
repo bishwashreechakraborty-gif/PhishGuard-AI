@@ -29,6 +29,9 @@
             toggleBtn.setAttribute("aria-pressed", String(isDark));
             toggleLabel.textContent = isDark ? "Light Mode" : "Dark Mode";
         }
+        document.dispatchEvent(
+            new CustomEvent("phishguard:theme-changed", { detail: { theme: normalized } })
+        );
     }
 
     function persistTheme(theme) {
@@ -52,6 +55,10 @@
             } else {
                 elements.analysisGrid.classList.add("d-none");
             }
+        }
+        if (elements.detailLink && !opts.showAnalysis) {
+            elements.detailLink.classList.add("d-none");
+            elements.detailLink.removeAttribute("href");
         }
     }
 
@@ -348,6 +355,16 @@
                 " | " +
                 historyNote;
         }
+
+        if (elements.detailLink) {
+            if (data.detail_url) {
+                elements.detailLink.href = String(data.detail_url);
+                elements.detailLink.classList.remove("d-none");
+            } else {
+                elements.detailLink.classList.add("d-none");
+                elements.detailLink.removeAttribute("href");
+            }
+        }
     }
 
     // Apply initial theme before DOM content paints when script loads in <head>.
@@ -413,6 +430,7 @@
             rulesList: document.getElementById("scan-rules-list"),
             rulesDisclaimer: document.getElementById("scan-rules-disclaimer"),
             provenanceFooter: document.getElementById("scan-provenance-footer"),
+            detailLink: document.getElementById("scan-detail-link"),
         };
 
         if (sampleBtn && urlInput) {

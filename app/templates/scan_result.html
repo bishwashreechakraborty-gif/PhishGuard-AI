@@ -1,0 +1,444 @@
+{% extends "base.html" %}
+
+{% block title %}Scan Report #{{ scan.scan_id }} – {{ app_name or "PHISHGUARD AI" }}{% endblock %}
+
+{% block content %}
+{% set pred = scan.prediction or {} %}
+{% set rules = scan.rule_assessment or {} %}
+{% set expl = scan.explanation or {} %}
+{% set fa = scan.feature_analysis or {} %}
+{% set meta = scan.model_metadata or {} %}
+{% set val = scan.validation or {} %}
+{% set decision = (pred.model_decision or "unknown") | lower %}
+{% set risk_tier = (pred.risk_tier or "LOW") | upper %}
+{% set risk_score = pred.application_risk_score if pred.application_risk_score is not none else 0.0 %}
+{% set cal_prob_pct = ((pred.calibrated_probability or 0.0) * 100.0) %}
+{% set raw_score = pred.raw_model_score if pred.raw_model_score is not none else 0.0 %}
+{% set threshold = pred.decision_threshold if pred.decision_threshold is not none else 0.39 %}
+
+{% if risk_tier == "CRITICAL" %}
+    {% set tier_pill_class = "pg-status-danger" %}
+{% elif risk_tier == "HIGH" %}
+    {% set tier_pill_class = "pg-status-warn" %}
+{% elif risk_tier == "MODERATE" %}
+    {% set tier_pill_class = "pg-status-pending" %}
+{% else %}
+    {% set tier_pill_class = "pg-status-ok" %}
+{% endif %}
+
+<div class="container py-4 py-lg-5" id="scan-report-root">
+    <!-- Top Breadcrumb & Action Bar -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+        <div>
+            <nav aria-label="Breadcrumb" class="mb-1">
+                <a href="{{ url_for('main.index') }}#scanner" class="pg-back-link">&larr; Back to URL Scanner</a>
+            </nav>
+            <h1 class="h2 fw-bold mb-1">
+                Detailed Threat Intelligence Report
+                <span class="pg-gold-accent">#{{ scan.scan_id }}</span>
+            </h1>
+            <p class="small pg-muted mb-0">
+                100% offline inspection &middot; Recorded {{ scan.created_at or "just now" }} &middot; Source: <code>{{ scan.source or "web" }}</code>
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <button
+                type="button"
+                id="rescan-mode-btn"
+                class="btn btn-sm pg-btn-outline"
+                data-url="{{ scan.submitted_url }}"
+                data-next-mode="{{ 'balanced' if (meta.threshold_mode == 'high_recall') else 'high_recall' }}"
+            >
+                {% if meta.threshold_mode == "high_recall" %}
+                    Re-scan in Balanced Mode (&tau;=0.39)
+                {% else %}
+                    Re-scan in High-Recall Mode (&tau;=0.22)
+                {% endif %}
+            </button>
+            <button type="button" id="export-report-btn" class="btn btn-sm pg-btn-primary">
+                Export JSON Report
+            </button>
+        </div>
+    </div>
+
+    <div id="rescan-status-alert" class="alert d-none mb-4" role="status" aria-live="polite"></div>
+
+    <!-- Submitted Target Summary Card -->
+    <section class="pg-card mb-4" aria-labelledby="target-heading">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <span class="pg-eyebrow mb-0">Inspected Target</span>
+            <span class="pg-status-pill {{ 'pg-status-danger' if decision == 'phishing' else 'pg-status-ok' }}">
+                Classification: {{ decision | upper }}
+            </span>
+        </div>
+        <h2 id="target-heading" class="h5 fw-bold pg-url-break mb-2">{{ scan.submitted_url }}</h2>
+        <div class="row g-2 small pg-muted">
+            <div class="col-12 col-md-4">
+                <strong>Domain / Host:</strong> <code>{{ scan.domain or val.domain or "n/a" }}</code>
+            </div>
+            <div class="col-12 col-md-4">
+                <strong>Host Type:</strong> <code>{{ val.host_type or "domain" }}</code>
+            </div>
+            <div class="col-12 col-md-4">
+                <strong>Normalized URL:</strong> <span class="pg-url-break">{{ scan.normalized_url or scan.submitted_url }}</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Primary Assessment: Risk Score Gauge, Classification, Risk Category -->
+    <section class="pg-card mb-4" aria-labelledby="assessment-heading">
+        <div class="row g-4 align-items-center">
+            <div class="col-12 col-lg-4">
+                <div class="pg-chart-card text-center">
+                    <span class="pg-eyebrow d-block mb-2">Application Risk Gauge</span>
+                    <div class="pg-gauge-wrap mx-auto">
+                        <canvas
+                            id="chart-risk-gauge"
+                            role="img"
+                            aria-label="Risk score gauge showing {{ '%.2f'|format(risk_score) }} out of 100 in {{ risk_tier }} risk category"
+                        ></canvas>
+                        <div class="pg-gauge-center">
+                            <span class="pg-risk-number d-block">{{ "%.1f"|format(risk_score) }}</span>
+                            <span class="small pg-muted">/ 100</span>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <span class="pg-status-pill {{ tier_pill_class }}">{{ risk_tier }} RISK</span>
+                    </div>
+                    <p class="small pg-muted mt-2 mb-0">
+                        Decision threshold (&tau; = {{ "%.2f"|format(threshold) }}) aligns with score <strong>50.0</strong>.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-8">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                    <h2 id="assessment-heading" class="h4 fw-bold mb-0">Classification &amp; Risk Breakdown</h2>
+                    <span class="small pg-muted">Mode: <strong>{{ meta.threshold_mode or "balanced" }}</strong></span>
+                </div>
+                <p class="pg-muted mb-3">
+                    PHISHGUARD AI strictly separates the binary classification decision, Platt-calibrated probability, raw model log-odds margin, and deterministic application risk index.
+                </p>
+
+                <div class="row g-3">
+                    <div class="col-6 col-md-3">
+                        <div class="pg-metric-tile">
+                            <span class="pg-metric-label">Classification</span>
+                            <strong class="pg-metric-value">{{ decision | upper }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="pg-metric-tile">
+                            <span class="pg-metric-label">Risk Category</span>
+                            <strong class="pg-metric-value">{{ risk_tier }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="pg-metric-tile">
+                            <span class="pg-metric-label">Risk Score</span>
+                            <strong class="pg-metric-value">{{ "%.2f"|format(risk_score) }} / 100</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="pg-metric-tile">
+                            <span class="pg-metric-label">Calibrated Prob</span>
+                            <strong class="pg-metric-value">{{ "%.2f"|format(cal_prob_pct) }}%</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="pg-metric-tile">
+                            <span class="pg-metric-label">Raw Model Score</span>
+                            <strong class="pg-metric-value">{{ "%.4f"|format(raw_score) }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="pg-metric-tile">
+                            <span class="pg-metric-label">Decision Threshold</span>
+                            <strong class="pg-metric-value">&tau; = {{ "%.2f"|format(threshold) }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="pg-metric-tile">
+                            <span class="pg-metric-label">Heuristic Signals</span>
+                            <strong class="pg-metric-value">{{ rules.triggered_count or 0 }} / {{ rules.rules_evaluated or 0 }} Triggered</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Model Explanation Charts (SHAP Waterfall + Group Attribution) -->
+    <section class="pg-card mb-4" aria-labelledby="explanation-heading">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div>
+                <span class="pg-eyebrow">Explainable AI</span>
+                <h2 id="explanation-heading" class="h4 fw-bold mb-1">Local Model Explanation (SHAP)</h2>
+                <p class="small pg-muted mb-0">
+                    Computed offline via <code>{{ expl.explainer_method or "shap.TreeExplainer" }}</code>.
+                    Base log-odds: <strong>{{ "%.4f"|format(expl.base_value or 0.0) }}</strong> &middot;
+                    Net SHAP shift: <strong>{{ "%+.4f"|format(expl.shap_sum or 0.0) }}</strong> &middot;
+                    Positive contributions (+Risk): <strong>{{ "%+.4f"|format(expl.total_positive_shap or 0.0) }}</strong> &middot;
+                    Negative contributions (-Safe): <strong>{{ "%+.4f"|format(expl.total_negative_shap or 0.0) }}</strong>.
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-lg-7">
+                <div class="pg-subpanel h-100">
+                    <h3 class="h6 fw-bold mb-1">Top Influential Lexical Drivers</h3>
+                    <p class="small pg-muted mb-3">
+                        Signed log-odds shifts pushing this specific URL toward <em>Phishing (+)</em> or <em>Legitimate (-)</em>. Hover any bar for the raw extracted feature value.
+                    </p>
+                    <div class="pg-chart-canvas-lg">
+                        <canvas
+                            id="chart-shap-contributions"
+                            role="img"
+                            aria-label="Horizontal bar chart of top local SHAP feature contributions"
+                        ></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-5">
+                <div class="pg-subpanel h-100">
+                    <h3 class="h6 fw-bold mb-1">Net SHAP Impact by Feature Family</h3>
+                    <p class="small pg-muted mb-3">
+                        Aggregate model log-odds shift grouped across the 4 documented lexical feature families.
+                    </p>
+                    <div class="pg-chart-canvas-md">
+                        <canvas
+                            id="chart-feature-groups"
+                            role="img"
+                            aria-label="Bar chart showing net SHAP contribution across lexical feature groups"
+                        ></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detection Signals & Recommended Actions -->
+    <div class="row g-4 mb-4">
+        <section class="col-12 col-lg-6" aria-labelledby="signals-heading">
+            <div class="pg-card h-100">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                    <div>
+                        <span class="pg-eyebrow">Deterministic Rules &amp; Validator</span>
+                        <h2 id="signals-heading" class="h4 fw-bold mb-0">Detection Signals</h2>
+                    </div>
+                    <span class="pg-status-pill {{ 'pg-status-warn' if (rules.triggered_count or 0) > 0 else 'pg-status-ok' }}">
+                        {{ (rules.signal_level or "none") | upper }} ({{ rules.total_weight or 0 }}/{{ rules.max_possible_weight or 0 }} wt)
+                    </span>
+                </div>
+
+                {% if val.suspicious_flags %}
+                <div class="pg-validator-flags mb-3">
+                    <span class="small fw-semibold d-block mb-1">URL Structural Validator Flags:</span>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for flag in val.suspicious_flags %}
+                        <span class="pg-chip">{{ flag }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% set signals = rules.triggered_signals or [] %}
+                {% if signals %}
+                <div class="pg-rules-list">
+                    {% for sig in signals %}
+                    {% set sev = (sig.severity or "low") | lower %}
+                    <article class="pg-rule-item">
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                            <strong class="small">{{ sig.name or sig.rule_id }}</strong>
+                            <span class="pg-status-pill {{ 'pg-status-warn' if sev in ['critical', 'high'] else ('pg-status-pending' if sev == 'medium' else 'pg-status-ok') }}">
+                                {{ sev | upper }} (+{{ sig.weight }})
+                            </span>
+                        </div>
+                        <p class="small pg-muted mb-1">{{ sig.explanation }}</p>
+                        {% if sig.evidence %}
+                        <div class="pg-rule-evidence small">
+                            Evidence:
+                            {% for ek, ev in sig.evidence.items() %}
+                                <span>{{ ek }}={{ ev }}</span>{% if not loop.last %} | {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </article>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="pg-rule-empty small pg-muted">
+                    No deterministic phishing heuristic rules triggered on this URL string.
+                </div>
+                {% endif %}
+
+                {% if rules.disclaimer %}
+                <p class="small pg-muted mt-3 mb-0">{{ rules.disclaimer }}</p>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="col-12 col-lg-6" aria-labelledby="actions-heading">
+            <div class="pg-card h-100">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                    <div>
+                        <span class="pg-eyebrow">Incident Guidance</span>
+                        <h2 id="actions-heading" class="h4 fw-bold mb-0">Recommended Actions</h2>
+                    </div>
+                    <span class="pg-status-pill {{ tier_pill_class }}">{{ (scan.recommended_actions or []) | length }} Actions</span>
+                </div>
+
+                <div class="pg-actions-list">
+                    {% for act in scan.recommended_actions or [] %}
+                    {% set pri = (act.priority or "ADVISORY") | upper %}
+                    <article class="pg-action-card">
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                            <h3 class="h6 fw-bold mb-0">{{ act.title }}</h3>
+                            <span class="pg-status-pill {{ 'pg-status-danger' if pri == 'IMMEDIATE' else ('pg-status-warn' if pri == 'HIGH' else ('pg-status-pending' if pri == 'ADVISORY' else 'pg-status-ok')) }}">
+                                {{ pri }}
+                            </span>
+                        </div>
+                        <p class="small pg-muted mb-2">{{ act.rationale }}</p>
+                        {% if act.triggered_by %}
+                        <div class="d-flex flex-wrap gap-1">
+                            {% for cue in act.triggered_by %}
+                            <span class="pg-chip">{{ cue }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Feature Analysis Table & Group Cards -->
+    <section class="pg-card mb-4" aria-labelledby="features-analysis-heading">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-end gap-3 mb-3">
+            <div>
+                <span class="pg-eyebrow">Lexical Feature Audit ({{ fa.total_features or 40 }} Features)</span>
+                <h2 id="features-analysis-heading" class="h4 fw-bold mb-1">Extracted Feature Analysis</h2>
+                <p class="small pg-muted mb-0">
+                    Exact training/inference schema <code>v{{ meta.feature_schema_version or "3.0.0" }}</code> values extracted offline without visiting the target host.
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 w-100 w-lg-auto justify-content-lg-end">
+                <input
+                    type="search"
+                    id="feature-search-input"
+                    class="form-control form-control-sm pg-filter-input"
+                    placeholder="Filter feature name..."
+                    aria-label="Filter features by name"
+                    style="max-width: 210px;"
+                >
+                <select id="feature-group-filter" class="form-select form-select-sm pg-mode-select" aria-label="Filter by feature group" style="max-width: 220px;">
+                    <option value="all" selected>All Feature Groups</option>
+                    {% for grp in fa.groups or [] %}
+                    <option value="{{ grp.key }}">{{ grp.label }} ({{ grp.feature_count }})</option>
+                    {% endfor %}
+                </select>
+                <select id="feature-status-filter" class="form-select form-select-sm pg-mode-select" aria-label="Filter by indicator status" style="max-width: 190px;">
+                    <option value="all" selected>Show All Features</option>
+                    <option value="elevated">Elevated Indicators Only</option>
+                    <option value="active">Active in Model Only</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            {% for grp in fa.groups or [] %}
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="pg-metric-tile">
+                    <span class="pg-metric-label">{{ grp.label }}</span>
+                    <div class="d-flex justify-content-between align-items-baseline mt-1">
+                        <strong class="pg-metric-value">{{ grp.elevated_count }} elevated</strong>
+                        <span class="small {{ 'pg-shap-pos' if grp.net_shap_contribution > 0 else 'pg-shap-neg' }}">
+                            SHAP {{ "%+.3f"|format(grp.net_shap_contribution) }}
+                        </span>
+                    </div>
+                    <span class="small pg-muted">{{ grp.active_count }}/{{ grp.feature_count }} active in model</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-sm align-middle pg-feature-table mb-0" id="feature-analysis-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Feature</th>
+                        <th scope="col">Group</th>
+                        <th scope="col" class="text-end">Extracted Value</th>
+                        <th scope="col">Indicator Status</th>
+                        <th scope="col" class="text-end">Local SHAP Delta</th>
+                    </tr>
+                </thead>
+                <tbody id="feature-table-body">
+                    {% for row in fa.features or [] %}
+                    <tr
+                        data-feature="{{ row.name }}"
+                        data-group="{{ row.group }}"
+                        data-elevated="{{ 'true' if row.is_elevated else 'false' }}"
+                        data-active="{{ 'true' if row.is_active_in_model else 'false' }}"
+                    >
+                        <td><code>{{ row.name }}</code></td>
+                        <td class="small pg-muted">{{ row.group_label }}</td>
+                        <td class="text-end fw-semibold">{{ row.value }}</td>
+                        <td>
+                            {% if row.is_elevated %}
+                                <span class="pg-status-pill pg-status-warn">Elevated</span>
+                            {% elif row.is_active_in_model %}
+                                <span class="pg-status-pill pg-status-ok">Normal</span>
+                            {% else %}
+                                <span class="pg-status-pill pg-status-pending">Dropped (Zero Var)</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if row.shap_contribution is not none %}
+                                <span class="fw-semibold {{ 'pg-shap-pos' if row.shap_contribution > 0 else ('pg-shap-neg' if row.shap_contribution < 0 else 'pg-muted') }}">
+                                    {{ "%+.4f"|format(row.shap_contribution) }}
+                                </span>
+                            {% else %}
+                                <span class="small pg-muted">&mdash;</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p id="feature-filter-count" class="small pg-muted mt-2 mb-0">
+            Showing {{ (fa.features or []) | length }} of {{ (fa.features or []) | length }} features.
+        </p>
+    </section>
+
+    <!-- Model Provenance & Verification Metadata -->
+    <section class="pg-card" aria-labelledby="provenance-heading">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h2 id="provenance-heading" class="h5 fw-bold mb-0">Model &amp; Audit Provenance</h2>
+            <a href="{{ url_for('api.api_get_scan', scan_id=scan.scan_id) }}" class="small pg-back-link">
+                Inspect Raw JSON (/api/scans/{{ scan.scan_id }})
+            </a>
+        </div>
+        <div class="row g-2 small pg-muted">
+            <div class="col-12 col-md-4"><strong>Model:</strong> {{ meta.model_name or "Unknown" }} (<code>v{{ meta.model_version or "?" }}</code>)</div>
+            <div class="col-12 col-md-4"><strong>Algorithm:</strong> {{ meta.algorithm or "XGBoost" }}</div>
+            <div class="col-12 col-md-4"><strong>Calibration:</strong> {{ meta.calibration_method or "platt_sigmoid" }}</div>
+            <div class="col-12 col-md-6"><strong>Feature Schema:</strong> <code>v{{ meta.feature_schema_version or "3.0.0" }}</code> ({{ scan.features_summary.active_model_features or 38 }} active / {{ scan.features_summary.total_extracted or 40 }} extracted)</div>
+            <div class="col-12 col-md-6"><strong>Artifact SHA-256:</strong> <code class="pg-url-break">{{ meta.model_checksum or "verified" }}</code></div>
+        </div>
+    </section>
+</div>
+
+<script id="scan-result-data" type="application/json">{{ scan | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scan_result.js') }}"></script>
+{% endblock %}

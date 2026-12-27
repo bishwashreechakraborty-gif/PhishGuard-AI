@@ -42,13 +42,37 @@ class ExplanationService:
         from ml.explain import compute_shap_values_for_bundle, format_local_explanation
 
         shap_matrix, base_value = compute_shap_values_for_bundle(model_key, estimator, X_proc)
+        shap_row = shap_matrix[0]
         explanation = format_local_explanation(
-            shap_row=shap_matrix[0],
+            shap_row=shap_row,
             base_value=base_value,
             feature_names=selected_features,
             raw_feature_dict=features,
             top_k=top_k,
         )
+        all_rows = sorted(
+            [
+                {
+                    "feature": feat,
+                    "feature_value": float(features.get(feat, 0.0)),
+                    "shap_contribution": round(float(s_val), 6),
+                    "abs_shap": round(abs(float(s_val)), 6),
+                    "direction": (
+                        "increases_phishing_risk"
+                        if float(s_val) > 0
+                        else ("decreases_phishing_risk" if float(s_val) < 0 else "neutral")
+                    ),
+                }
+                for feat, s_val in zip(selected_features, shap_row)
+            ],
+            key=lambda item: item["abs_shap"],
+            reverse=True,
+        )
+        explanation["feature_contributions"] = {
+            feat: round(float(s_val), 6)
+            for feat, s_val in zip(selected_features, shap_row)
+        }
+        explanation["top_10_influential_features"] = all_rows[:10]
         explanation["url"] = url
         explanation["explainer_method"] = (
             "shap.LinearExplainer" if model_key == "logistic_regression" else "shap.TreeExplainer"

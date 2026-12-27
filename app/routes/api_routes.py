@@ -2,13 +2,14 @@
 
 import json
 
-from flask import Blueprint, current_app, jsonify, request
+from flask import Blueprint, current_app, jsonify, request, url_for
 
 from app.ml.feature_extractor import LexicalFeatureExtractor
 from app.ml.model_loader import LocalModelLoader, ModelNotTrainedError
 from app.models import URLScanHistory, check_db_connection, db, get_table_names
 from app.services.prediction_service import PredictionService
 from app.services.rule_engine import RuleBasedPhishingEngine
+from app.services.scan_analysis_service import build_feature_analysis, build_recommended_actions
 from app.services.url_validator import URLValidationService
 
 api_bp = Blueprint("api", __name__)
@@ -186,6 +187,14 @@ def api_scan():
                         "explanation": result.get("explanation"),
                         "rule_assessment": result.get("rule_assessment"),
                         "threshold_mode": threshold_mode,
+                        "decision_threshold": pred.get("decision_threshold"),
+                        "uncalibrated_model_score_0_1": pred.get("uncalibrated_model_score_0_1"),
+                        "validation": result.get("validation"),
+                        "extracted_features": result.get("extracted_features"),
+                        "feature_analysis": result.get("feature_analysis"),
+                        "recommended_actions": result.get("recommended_actions"),
+                        "features_summary": result.get("features_summary"),
+                        "model_metadata": meta,
                     }
                 ),
                 source=source_raw,
@@ -199,6 +208,9 @@ def api_scan():
 
         result["scan_id"] = scan_id
         result["saved_to_history"] = saved_to_history
+        result["detail_url"] = (
+            url_for("main.scan_result", scan_id=scan_id) if scan_id is not None else None
+        )
         return jsonify(result), 200
     except ModelNotTrainedError as exc:
         return (
@@ -214,3 +226,125 @@ def api_scan():
             ),
             503,
         )
+
+
+def build_scan_detail_payload(row: URLScanHistory) -> dict:
+    """Reconstruct a complete, consistent scan result payload from a persisted SQLite record."""
+    stored: dict = {}
+    if row.explanation_json:
+        try:
+            parsed = json.loads(row.explanation_json)
+            if isinstance(parsed, dict):
+                stored = parsed
+        except (TypeError, ValueError):
+            stored = {}
+
+    threshold_mode = str(stored.get("threshold_mode") or "balanced")
+    default_tau = 0.22 if threshold_mode == "high_recall" else 0.39
+    decision_threshold = float(stored.get("decision_threshold") or default_tau)
+
+    prediction = {
+        "model_decision": row.model_decision,
+        "raw_model_score": row.raw_model_score,
+        "uncalibrated_model_score_0_1": stored.get("uncalibrated_model_score_0_1"),
+        "calibrated_probability": row.calibrated_probability,
+        "decision_threshold": decision_threshold,
+        "application_risk_score": row.risk_score,
+        "risk_tier": row.risk_level,
+    }
+
+    validation_dict = stored.get("validation")
+    if not isinstance(validation_dict, dict):
+        validation_dict = url_validator.validate(row.submitted_url).to_dict()
+
+    extracted_features = stored.get("extracted_features")
+    if not isinstance(extracted_features, dict):
+        try:
+            extracted_features = dict(feature_extractor.extract(row.submitted_url))
+        except ValueError:
+            extracted_features = {}
+
+    rule_assessment = stored.get("rule_assessment")
+    if not isinstance(rule_assessment, dict) and extracted_features:
+        rule_assessment = rule_engine.evaluate(
+            url=row.submitted_url, features=extracted_features
+        ).to_dict()
+
+    explanation = stored.get("explanation")
+
+    feature_analysis = stored.get("feature_analysis")
+    if not isinstance(feature_analysis, dict) and extracted_features:
+        selected = (
+            list((explanation or {}).get("feature_contributions", {}).keys())
+            if isinstance(explanation, dict)
+            else []
+        )
+        feature_analysis = build_feature_analysis(
+            features=extracted_features,
+            selected_features=selected,
+            explanation=explanation if isinstance(explanation, dict) else None,
+        )
+
+    recommended_actions = stored.get("recommended_actions")
+    if not isinstance(recommended_actions, list) and extracted_features:
+        recommended_actions = build_recommended_actions(
+            prediction=prediction,
+            validation=validation_dict,
+            rule_assessment=rule_assessment or {},
+            features=extracted_features,
+        )
+
+    model_metadata = stored.get("model_metadata") or {
+        "model_name": row.model_name,
+        "model_version": row.model_version,
+        "feature_schema_version": row.feature_schema_version,
+        "threshold_mode": threshold_mode,
+    }
+
+    features_summary = stored.get("features_summary") or {
+        "schema_version": row.feature_schema_version or feature_extractor.schema_version,
+        "total_extracted": len(extracted_features),
+        "active_model_features": (
+            feature_analysis.get("active_model_features")
+            if isinstance(feature_analysis, dict)
+            else 0
+        ),
+    }
+
+    return {
+        "status": "ok" if row.scan_status == "completed" else row.scan_status,
+        "scan_id": row.id,
+        "submitted_url": row.submitted_url,
+        "normalized_url": row.normalized_url,
+        "domain": row.domain,
+        "source": row.source,
+        "created_at": row.created_at.isoformat() if row.created_at else None,
+        "validation": validation_dict,
+        "prediction": prediction,
+        "rule_assessment": rule_assessment,
+        "explanation": explanation,
+        "extracted_features": extracted_features,
+        "feature_analysis": feature_analysis,
+        "recommended_actions": recommended_actions or [],
+        "features_summary": features_summary,
+        "model_metadata": model_metadata,
+        "offline_mode": True,
+    }
+
+
+@api_bp.get("/scans/<int:scan_id>")
+def api_get_scan(scan_id: int):
+    """Return full structured details for a persisted URL scan record."""
+    row = db.session.get(URLScanHistory, scan_id)
+    if row is None:
+        return (
+            jsonify(
+                {
+                    "status": "not_found",
+                    "scan_id": scan_id,
+                    "message": f"Scan record #{scan_id} was not found.",
+                }
+            ),
+            404,
+        )
+    return jsonify(build_scan_detail_payload(row)), 200

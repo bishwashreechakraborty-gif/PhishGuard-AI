@@ -9,6 +9,7 @@ from app.ml.model_loader import LocalModelLoader, ModelNotTrainedError
 from app.ml.preprocessing import FeaturePreprocessor
 from app.services.explanation_service import ExplanationService
 from app.services.rule_engine import RuleBasedPhishingEngine
+from app.services.scan_analysis_service import build_feature_analysis, build_recommended_actions
 from app.services.url_validator import URLValidationResult, URLValidationService
 
 
@@ -115,16 +116,32 @@ class PredictionService:
                 top_k=top_k,
             )
 
+        validation_dict = val_result.to_dict()
+        feature_analysis = build_feature_analysis(
+            features=features,
+            selected_features=bundle["selected_features"],
+            explanation=explanation,
+        )
+        recommended_actions = build_recommended_actions(
+            prediction=prediction,
+            validation=validation_dict,
+            rule_assessment=rule_assessment,
+            features=features,
+        )
+
         return {
             "status": "ok",
             "url_validated": True,
             "submitted_url": cleaned_url,
             "normalized_url": val_result.normalized_url,
             "domain": val_result.domain,
-            "validation": val_result.to_dict(),
+            "validation": validation_dict,
             "prediction": prediction,
             "rule_assessment": rule_assessment,
             "explanation": explanation,
+            "extracted_features": dict(features),
+            "feature_analysis": feature_analysis,
+            "recommended_actions": recommended_actions,
             "features_summary": {
                 "schema_version": self.feature_extractor.schema_version,
                 "total_extracted": len(features),
