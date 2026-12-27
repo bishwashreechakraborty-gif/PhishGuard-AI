@@ -128,7 +128,7 @@ Then visit `http://127.0.0.1:5000/` for the Obsidian Gold landing page, or `http
 
 ## Current Development Status
 
-**Phase:** Day 18 – User Authentication, RBAC & CSRF Protection complete.
+**Phase:** User Authentication, RBAC & CSRF Protection complete.
 - Added `Flask-Login` session management (`pg_session`, `session_protection="strong"`, `HttpOnly`/`SameSite=Lax` cookies) and global `Flask-WTF` `CSRFProtect` (`X-CSRFToken` meta/header integration + HTML form tokens) across registration (`/auth/register`), sign-in (`/auth/login`), and POST-only sign-out (`/auth/logout`).
 - Built protected personal analyst workspace (`GET /dashboard` & `GET /api/scans`), admin governance console (`GET /admin` & `GET /api/admin/overview` protected by `@roles_required("admin")`), and strict per-user private scan isolation (`401`/`403` IDOR enforcement on `/scan/<id>` & `/api/scans/<id>`).
 - Preserves offline Obsidian Gold scanning, Chart.js detailed scan reports, and honest model provenance documented in [MODEL_CARD.md](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/MODEL_CARD.md).
