@@ -1,10 +1,17 @@
 """Web UI routes for PHISHGUARD AI."""
 
-from flask import Blueprint, abort, current_app, jsonify, render_template
+from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, url_for
+from flask_login import current_user, login_required
 
+from app.auth.decorators import roles_required
+from app.auth.forms import ActionForm
 from app.ml.model_loader import LocalModelLoader
-from app.models import URLScanHistory, check_db_connection, db
-from app.routes.api_routes import build_health_payload, build_scan_detail_payload
+from app.models import URLScanHistory, User, check_db_connection, db
+from app.routes.api_routes import (
+    build_health_payload,
+    build_scan_detail_payload,
+    enforce_scan_access,
+)
 
 main_bp = Blueprint("main", __name__)
 
@@ -45,6 +52,10 @@ def scan_result(scan_id: int):
     if row is None:
         abort(404)
 
+    if row.user_id is not None and not current_user.is_authenticated:
+        return current_app.login_manager.unauthorized()
+    enforce_scan_access(row)
+
     scan_data = build_scan_detail_payload(row)
     return render_template(
         "scan_result.html",
@@ -52,3 +63,131 @@ def scan_result(scan_id: int):
         app_version=current_app.config["APP_VERSION"],
         scan=scan_data,
     )
+
+
+@main_bp.get("/dashboard")
+@login_required
+def dashboard():
+    """Protected personal analyst dashboard scoped strictly to current_user's scans."""
+    user_scans = (
+        URLScanHistory.query.filter_by(user_id=current_user.id)
+        .order_by(URLScanHistory.created_at.desc(), URLScanHistory.id.desc())
+        .limit(50)
+        .all()
+    )
+    total_scans = URLScanHistory.query.filter_by(user_id=current_user.id).count()
+    phishing_count = URLScanHistory.query.filter_by(
+        user_id=current_user.id, model_decision="phishing"
+    ).count()
+    legitimate_count = URLScanHistory.query.filter_by(
+        user_id=current_user.id, model_decision="legitimate"
+    ).count()
+    high_risk_count = (
+        URLScanHistory.query.filter_by(user_id=current_user.id)
+        .filter(URLScanHistory.risk_level.in_(["HIGH", "CRITICAL"]))
+        .count()
+    )
+    avg_risk = (
+        round(
+            sum(float(s.risk_score or 0.0) for s in user_scans) / len(user_scans),
+            2,
+        )
+        if user_scans
+        else 0.0
+    )
+
+    loader = LocalModelLoader(
+        model_dir=current_app.config["MODEL_DIR"],
+        metadata_dir=current_app.config["MODEL_METADATA_DIR"],
+        registry_path=current_app.config.get("MODEL_REGISTRY_PATH"),
+    )
+
+    return render_template(
+        "dashboard.html",
+        scans=user_scans,
+        stats={
+            "total_scans": total_scans,
+            "phishing_count": phishing_count,
+            "legitimate_count": legitimate_count,
+            "high_risk_count": high_risk_count,
+            "avg_risk_score": avg_risk,
+        },
+        model_status=loader.get_status(),
+    )
+
+
+@main_bp.get("/admin")
+@login_required
+@roles_required("admin")
+def admin_panel():
+    """Role-restricted security governance console for administrators only."""
+    users = User.query.order_by(User.created_at.desc(), User.id.desc()).all()
+    total_scans = URLScanHistory.query.count()
+    phishing_scans = URLScanHistory.query.filter_by(model_decision="phishing").count()
+    recent_scans = (
+        URLScanHistory.query.order_by(
+            URLScanHistory.created_at.desc(), URLScanHistory.id.desc()
+        )
+        .limit(20)
+        .all()
+    )
+    action_form = ActionForm()
+
+    return render_template(
+        "admin.html",
+        users=users,
+        summary={
+            "total_users": len(users),
+            "active_users": sum(1 for u in users if u.is_active),
+            "admin_users": sum(1 for u in users if u.role == "admin"),
+            "total_scans": total_scans,
+            "phishing_scans": phishing_scans,
+        },
+        recent_scans=recent_scans,
+        action_form=action_form,
+    )
+
+
+@main_bp.post("/admin/users/<int:user_id>/toggle-active")
+@login_required
+@roles_required("admin")
+def admin_toggle_user_active(user_id: int):
+    """Toggle a user account's active status (prevents admin self-lockout)."""
+    form = ActionForm()
+    if not form.validate_on_submit():
+        abort(400)
+
+    target = db.session.get(User, user_id)
+    if target is None:
+        abort(404)
+    if target.id == current_user.id:
+        flash("Administrators cannot deactivate their own active session.", "warning")
+        return redirect(url_for("main.admin_panel"))
+
+    target.is_active = not target.is_active
+    db.session.commit()
+    state_label = "activated" if target.is_active else "deactivated"
+    flash(f"User '{target.username}' has been {state_label}.", "success")
+    return redirect(url_for("main.admin_panel"))
+
+
+@main_bp.post("/admin/users/<int:user_id>/toggle-role")
+@login_required
+@roles_required("admin")
+def admin_toggle_user_role(user_id: int):
+    """Switch a user between 'analyst' and 'admin' roles (prevents self-demotion)."""
+    form = ActionForm()
+    if not form.validate_on_submit():
+        abort(400)
+
+    target = db.session.get(User, user_id)
+    if target is None:
+        abort(404)
+    if target.id == current_user.id:
+        flash("Administrators cannot demote their own active role.", "warning")
+        return redirect(url_for("main.admin_panel"))
+
+    target.role = "admin" if target.role != "admin" else "analyst"
+    db.session.commit()
+    flash(f"Updated '{target.username}' role to '{target.role}'.", "success")
+    return redirect(url_for("main.admin_panel"))

@@ -464,9 +464,14 @@
                 if (loadingNote) loadingNote.classList.remove("d-none");
 
                 try {
+                    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                    const headers = { "Content-Type": "application/json" };
+                    if (csrfMeta && csrfMeta.getAttribute("content")) {
+                        headers["X-CSRFToken"] = csrfMeta.getAttribute("content");
+                    }
                     const response = await fetch("/api/scan", {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
+                        headers: headers,
                         body: JSON.stringify({
                             url: rawUrl,
                             threshold_mode: thresholdMode,

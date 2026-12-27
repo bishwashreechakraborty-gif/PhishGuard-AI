@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Analyst Dashboard – {{ app_name or "PHISHGUARD AI" }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+        <div>
+            <span class="pg-eyebrow">Protected Private Workspace</span>
+            <h1 class="h2 fw-bold mb-1">
+                Welcome, <span class="pg-gold-accent">{{ current_user.username }}</span>
+            </h1>
+            <p class="small pg-muted mb-0">
+                Role: <code>{{ current_user.role }}</code> &middot; Viewing only scans owned by your account (strict per-user isolation enforced).
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('main.index') }}#scanner" class="btn btn-sm pg-btn-primary">Scan New URL</a>
+            {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('main.admin_panel') }}" class="btn btn-sm pg-btn-outline">Open Admin Console</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Personal Telemetry KPIs -->
+    <section class="row g-3 mb-4" aria-label="Personal Scan Summary">
+        <div class="col-6 col-lg-3">
+            <div class="pg-card h-100">
+                <span class="pg-metric-label">My Total Scans</span>
+                <strong class="pg-risk-number d-block mt-1">{{ stats.total_scans }}</strong>
+                <span class="small pg-muted">Private SQLite records</span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="pg-card h-100">
+                <span class="pg-metric-label">Phishing Detected</span>
+                <strong class="pg-risk-number d-block mt-1">{{ stats.phishing_count }}</strong>
+                <span class="small pg-muted">{{ stats.legitimate_count }} classified legitimate</span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="pg-card h-100">
+                <span class="pg-metric-label">High / Critical Alerts</span>
+                <strong class="pg-risk-number d-block mt-1">{{ stats.high_risk_count }}</strong>
+                <span class="small pg-muted">Risk score &ge; 50</span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="pg-card h-100">
+                <span class="pg-metric-label">Mean Risk Score</span>
+                <strong class="pg-risk-number d-block mt-1">{{ "%.1f"|format(stats.avg_risk_score) }}</strong>
+                <span class="small pg-muted">Across recent scans</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Private Scan History Table -->
+    <section class="pg-card" aria-labelledby="my-scans-heading">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h2 id="my-scans-heading" class="h4 fw-bold mb-0">My Private Scan History</h2>
+                <p class="small pg-muted mb-0">Other users cannot view or query these private scan records.</p>
+            </div>
+            <span class="pg-status-pill {{ 'pg-status-ok' if (model_status and model_status.available) else 'pg-status-pending' }}">
+                {{ ('Model: ' + model_status.active_model) if (model_status and model_status.available) else 'Model Not Loaded' }}
+            </span>
+        </div>
+
+        {% if scans %}
+        <div class="table-responsive">
+            <table class="table table-sm align-middle pg-feature-table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Submitted URL</th>
+                        <th scope="col">Domain</th>
+                        <th scope="col">Decision</th>
+                        <th scope="col">Risk Category</th>
+                        <th scope="col" class="text-end">Risk Score</th>
+                        <th scope="col">Recorded</th>
+                        <th scope="col" class="text-end">Report</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in scans %}
+                    {% set tier = (item.risk_level or 'LOW') | upper %}
+                    <tr>
+                        <td><code>#{{ item.id }}</code></td>
+                        <td class="pg-url-break" style="max-width: 280px;">{{ item.submitted_url }}</td>
+                        <td class="small pg-muted">{{ item.domain or "n/a" }}</td>
+                        <td>
+                            <span class="pg-status-pill {{ 'pg-status-danger' if item.model_decision == 'phishing' else 'pg-status-ok' }}">
+                                {{ (item.model_decision or "unknown") | upper }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="pg-status-pill {{ 'pg-status-danger' if tier == 'CRITICAL' else ('pg-status-warn' if tier == 'HIGH' else ('pg-status-pending' if tier == 'MODERATE' else 'pg-status-ok')) }}">
+                                {{ tier }}
+                            </span>
+                        </td>
+                        <td class="text-end fw-semibold">{{ "%.2f"|format(item.risk_score or 0.0) }}</td>
+                        <td class="small pg-muted">{{ item.created_at.strftime("%Y-%m-%d %H:%M") if item.created_at else "n/a" }}</td>
+                        <td class="text-end">
+                            <a href="{{ url_for('main.scan_result', scan_id=item.id) }}" class="btn btn-sm pg-btn-outline">
+                                View Report
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="pg-rule-empty small pg-muted">
+            No private scans recorded for <strong>{{ current_user.username }}</strong> yet. Submit a URL on the <a href="{{ url_for('main.index') }}#scanner" class="pg-back-link">URL Scanner</a> while signed in to save private reports here.
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

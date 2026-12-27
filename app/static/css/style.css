@@ -783,6 +783,43 @@ html[data-theme="dark"] .pg-status-danger {
     background-color: var(--pg-gold-soft);
 }
 
+/* Day 18: Authentication, User Pill, Flash Alerts & Governance Cards */
+.pg-user-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background-color: var(--pg-gold-soft);
+    color: var(--pg-gold-strong);
+    border: 1px solid var(--pg-border);
+    white-space: nowrap;
+}
+
+.pg-auth-card {
+    box-shadow: var(--pg-shadow);
+}
+
+.pg-auth-input {
+    background-color: var(--pg-surface-elevated);
+    border: 1px solid var(--pg-border);
+    color: var(--pg-text);
+    border-radius: 10px;
+}
+
+.pg-auth-input:focus {
+    border-color: var(--pg-gold);
+    box-shadow: 0 0 0 0.2rem var(--pg-gold-soft);
+    background-color: var(--pg-surface);
+    color: var(--pg-text);
+}
+
+.pg-flash-alert {
+    border-radius: 10px;
+    border-width: 1px;
+}
+
 /* Reduced-motion accessibility support */
 @media (prefers-reduced-motion: reduce) {
     html {

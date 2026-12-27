@@ -2,11 +2,13 @@
 
 import json
 
-from flask import Blueprint, current_app, jsonify, request, url_for
+from flask import Blueprint, abort, current_app, jsonify, request, url_for
+from flask_login import current_user, login_required
 
+from app.auth.decorators import roles_required
 from app.ml.feature_extractor import LexicalFeatureExtractor
 from app.ml.model_loader import LocalModelLoader, ModelNotTrainedError
-from app.models import URLScanHistory, check_db_connection, db, get_table_names
+from app.models import URLScanHistory, User, check_db_connection, db, get_table_names
 from app.services.prediction_service import PredictionService
 from app.services.rule_engine import RuleBasedPhishingEngine
 from app.services.scan_analysis_service import build_feature_analysis, build_recommended_actions
@@ -170,6 +172,7 @@ def api_scan():
             meta = result["model_metadata"]
             source_raw = str(body.get("source") or "web").strip()[:32] or "web"
             history_row = URLScanHistory(
+                user_id=current_user.id if current_user.is_authenticated else None,
                 submitted_url=result["submitted_url"],
                 normalized_url=result["normalized_url"],
                 domain=(validation.domain or "")[:255] or None,
@@ -314,6 +317,7 @@ def build_scan_detail_payload(row: URLScanHistory) -> dict:
     return {
         "status": "ok" if row.scan_status == "completed" else row.scan_status,
         "scan_id": row.id,
+        "user_id": row.user_id,
         "submitted_url": row.submitted_url,
         "normalized_url": row.normalized_url,
         "domain": row.domain,
@@ -332,6 +336,22 @@ def build_scan_detail_payload(row: URLScanHistory) -> dict:
     }
 
 
+def enforce_scan_access(row: URLScanHistory) -> None:
+    """Block unauthorized or cross-user access to private user scan records."""
+    if row.user_id is None:
+        return
+
+    if not current_user.is_authenticated:
+        if request.path.startswith("/api") or (
+            request.accept_mimetypes.best == "application/json"
+        ):
+            abort(401)
+        abort(401)
+
+    if current_user.id != row.user_id and not current_user.has_role("admin"):
+        abort(403)
+
+
 @api_bp.get("/scans/<int:scan_id>")
 def api_get_scan(scan_id: int):
     """Return full structured details for a persisted URL scan record."""
@@ -347,4 +367,49 @@ def api_get_scan(scan_id: int):
             ),
             404,
         )
+    enforce_scan_access(row)
     return jsonify(build_scan_detail_payload(row)), 200
+
+
+@api_bp.get("/scans")
+@login_required
+def api_list_my_scans():
+    """Return authenticated user's own private URL scan history records."""
+    rows = (
+        URLScanHistory.query.filter_by(user_id=current_user.id)
+        .order_by(URLScanHistory.created_at.desc(), URLScanHistory.id.desc())
+        .limit(100)
+        .all()
+    )
+    return jsonify({"status": "ok", "count": len(rows), "scans": [r.to_dict() for r in rows]}), 200
+
+
+@api_bp.get("/auth/me")
+@login_required
+def api_current_user():
+    """Return non-sensitive profile metadata for the active authenticated user."""
+    return jsonify({"status": "ok", "user": current_user.to_dict()}), 200
+
+
+@api_bp.get("/admin/overview")
+@roles_required("admin")
+def api_admin_overview():
+    """Return system-wide user and scan summary strictly for administrators."""
+    users = User.query.order_by(User.created_at.desc(), User.id.desc()).all()
+    total_scans = URLScanHistory.query.count()
+    phishing_scans = URLScanHistory.query.filter_by(model_decision="phishing").count()
+    return (
+        jsonify(
+            {
+                "status": "ok",
+                "summary": {
+                    "total_users": len(users),
+                    "active_users": sum(1 for u in users if u.is_active),
+                    "total_scans": total_scans,
+                    "phishing_scans": phishing_scans,
+                },
+                "users": [u.to_dict() for u in users],
+            }
+        ),
+        200,
+    )

@@ -128,7 +128,7 @@ Then visit `http://127.0.0.1:5000/` for the Obsidian Gold landing page, or `http
 
 ## Current Development Status
 
-**Phase:** Day 17 – Detailed Scan Result UI & Chart.js Visualization complete.
-- Built the dedicated Obsidian Gold scan report page ([app/templates/scan_result.html](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/app/templates/scan_result.html), [app/static/js/scan_result.js](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/app/static/js/scan_result.js)) served at `GET /scan/<scan_id>` and backed by SQLite history (`GET /api/scans/<scan_id>`).
-- Displays calibrated risk score (`0–100`), binary classification, risk category, deterministic detection signals, interactive 4-group 40-feature audit table with search/filtering, local SHAP TreeExplainer waterfall & group impact charts (powered offline by vendored `chart.umd.min.js`), evidence-linked recommended security actions, and model SHA-256 provenance.
-- Supports dynamic Light/Dark Chart.js re-theming, `prefers-reduced-motion`, one-click sensitivity threshold re-scans (`balanced` `0.39` vs `high_recall` `0.22`), and local JSON report export; held-out evaluation and dataset limitations remain documented in [MODEL_CARD.md](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/MODEL_CARD.md).
+**Phase:** Day 18 – User Authentication, RBAC & CSRF Protection complete.
+- Added `Flask-Login` session management (`pg_session`, `session_protection="strong"`, `HttpOnly`/`SameSite=Lax` cookies) and global `Flask-WTF` `CSRFProtect` (`X-CSRFToken` meta/header integration + HTML form tokens) across registration (`/auth/register`), sign-in (`/auth/login`), and POST-only sign-out (`/auth/logout`).
+- Built protected personal analyst workspace (`GET /dashboard` & `GET /api/scans`), admin governance console (`GET /admin` & `GET /api/admin/overview` protected by `@roles_required("admin")`), and strict per-user private scan isolation (`401`/`403` IDOR enforcement on `/scan/<id>` & `/api/scans/<id>`).
+- Preserves offline Obsidian Gold scanning, Chart.js detailed scan reports, and honest model provenance documented in [MODEL_CARD.md](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/MODEL_CARD.md).

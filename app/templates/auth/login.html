@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In – {{ app_name or "PHISHGUARD AI" }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-5">
+            <section class="pg-card pg-auth-card" aria-labelledby="login-heading">
+                <span class="pg-eyebrow">Protected Analyst Session</span>
+                <h1 id="login-heading" class="h3 fw-bold mb-2">Sign In to PHISHGUARD AI</h1>
+                <p class="small pg-muted mb-4">
+                    Access your private scan history, calibrated threat reports, and role-scoped console.
+                </p>
+
+                <form method="post" action="{{ url_for('auth.login', next=next_url) if next_url else url_for('auth.login') }}" novalidate>
+                    {{ form.hidden_tag() }}
+                    {% if next_url %}
+                    <input type="hidden" name="next" value="{{ next_url }}">
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.identifier.id }}" class="form-label fw-semibold">{{ form.identifier.label.text }}</label>
+                        {{ form.identifier(class="form-control pg-auth-input", autocomplete="username", placeholder="analyst1 or analyst1@example.org") }}
+                        {% for err in form.identifier.errors %}
+                        <div class="text-danger small mt-1">{{ err }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.password.id }}" class="form-label fw-semibold">{{ form.password.label.text }}</label>
+                        {{ form.password(class="form-control pg-auth-input", autocomplete="current-password", placeholder="Enter your password") }}
+                        {% for err in form.password.errors %}
+                        <div class="text-danger small mt-1">{{ err }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-check mb-4">
+                        {{ form.remember(class="form-check-input") }}
+                        <label for="{{ form.remember.id }}" class="form-check-label small pg-muted">{{ form.remember.label.text }}</label>
+                    </div>
+
+                    <div class="d-grid mb-3">
+                        {{ form.submit(class="btn btn-lg pg-btn-primary") }}
+                    </div>
+                </form>
+
+                <hr class="pg-divider my-3">
+                <p class="small pg-muted mb-0 text-center">
+                    Need an analyst account?
+                    <a href="{{ url_for('auth.register') }}" class="pg-back-link">Create an account</a>
+                </p>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

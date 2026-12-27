@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="PHISHGUARD AI – Explainable phishing website detection and threat intelligence platform powered by locally trained machine learning models.">
     <title>{% block title %}PHISHGUARD AI – Explainable Phishing Detection{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
@@ -66,13 +67,52 @@
                         <li class="nav-item">
                             <a class="nav-link" href="{{ url_for('api.api_health') }}">API Health</a>
                         </li>
+                        {% if current_user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold" href="{{ url_for('main.dashboard') }}">Dashboard</a>
+                        </li>
+                        {% if current_user.role == 'admin' %}
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold" href="{{ url_for('main.admin_panel') }}">Admin</a>
+                        </li>
+                        {% endif %}
+                        {% endif %}
                     </ul>
+                    <div class="d-flex flex-wrap align-items-center gap-2 ms-lg-3 mt-2 mt-lg-0">
+                        {% if current_user.is_authenticated %}
+                        <span class="pg-user-pill" title="Signed in account">
+                            {{ current_user.username }} &middot; {{ current_user.role|upper }}
+                        </span>
+                        <form method="post" action="{{ url_for('auth.logout') }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" id="nav-logout-btn" class="btn btn-sm pg-btn-outline">
+                                Sign Out
+                            </button>
+                        </form>
+                        {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-sm pg-btn-outline">Sign In</a>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-sm pg-btn-primary">Register</a>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
 
     <main class="pg-main flex-grow-1">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="container pt-3" aria-live="polite">
+            {% for category, msg in messages %}
+            {% set bs_cat = 'danger' if category == 'error' else category %}
+            <div class="alert alert-{{ bs_cat }} alert-dismissible fade show mb-2 pg-flash-alert" role="alert">
+                <span>{{ msg }}</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
         {% block content %}{% endblock %}
     </main>
 

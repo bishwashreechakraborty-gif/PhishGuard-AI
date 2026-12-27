@@ -1,0 +1,7 @@
+"""Shared Flask extensions initialized by the PHISHGUARD AI app factory."""
+
+from flask_login import LoginManager
+from flask_wtf.csrf import CSRFProtect
+
+login_manager = LoginManager()
+csrf = CSRFProtect()

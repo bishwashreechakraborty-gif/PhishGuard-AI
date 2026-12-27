@@ -1,6 +1,7 @@
 """Centralized configuration for PHISHGUARD AI."""
 
 import os
+from datetime import timedelta
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -29,9 +30,17 @@ class BaseConfig:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
-    # Session & cookie security baseline
+    # Session, remember-me cookie & CSRF security baseline
+    SESSION_COOKIE_NAME = "pg_session"
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
+    PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
+    REMEMBER_COOKIE_HTTPONLY = True
+    REMEMBER_COOKIE_SAMESITE = "Lax"
+    REMEMBER_COOKIE_DURATION = timedelta(days=7)
+    WTF_CSRF_ENABLED = True
+    WTF_CSRF_TIME_LIMIT = 3600
+    WTF_CSRF_HEADERS = ["X-CSRFToken", "X-CSRF-Token"]
 
     # Local ML artifact directories (no external prediction APIs permitted)
     MODEL_DIR = Path(os.environ.get("MODEL_DIR", BASE_DIR / "models" / "trained"))
@@ -60,6 +69,7 @@ class TestingConfig(BaseConfig):
     ENV_NAME = "testing"
     DEBUG = False
     TESTING = True
+    WTF_CSRF_ENABLED = False
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     MODEL_DIR = INSTANCE_DIR / "testing_models_empty"
     MODEL_METADATA_DIR = INSTANCE_DIR / "testing_metadata_empty"
@@ -77,6 +87,7 @@ class ProductionConfig(BaseConfig):
     SESSION_COOKIE_SECURE = (
         os.environ.get("SESSION_COOKIE_SECURE", "true").lower() == "true"
     )
+    REMEMBER_COOKIE_SECURE = SESSION_COOKIE_SECURE
 
 
 CONFIG_MAP = {

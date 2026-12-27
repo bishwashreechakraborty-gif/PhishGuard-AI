@@ -614,3 +614,45 @@ Completed and verified. Built the dedicated, Obsidian Gold detailed scan result 
 
 ### Next Implementation Requirements (Day 18)
 - Await Day 18 authorization (e.g., scan history page, analytics dashboard, bulk scanning, or security hardening).
+
+---
+
+## Day 18 – User Authentication, RBAC & CSRF Protection (2026-12-27)
+
+### Status
+Completed and verified. Implemented full user authentication, session security, CSRF protection, role-based access control (`analyst` vs `admin`), protected personal dashboard (`GET /dashboard`), admin governance console (`GET /admin`), and strict per-user private scan record isolation (`401`/`403` IDOR protection) using `Flask-Login`, `Flask-WTF`, `WTForms`, and `email-validator`.
+
+### Inspection & Preservation Summary
+- Inspected `requirements.txt`, `config.py`, `app/__init__.py`, `app/models/user.py`, `app/models/scan_history.py`, `app/routes/__init__.py`, `app/routes/main_routes.py`, `app/routes/api_routes.py`, `app/templates/base.html`, `tests/test_app.py`, and `tests/test_database.py`.
+- Installed `Flask-Login==0.6.3`, `Flask-WTF==1.3.0`, and `email-validator==2.4.0` into `.venv` and pinned minimum/upper compatible bounds in `requirements.txt`.
+- Enabled `WTF_CSRF_ENABLED = True` across `BaseConfig`, `DevelopmentConfig`, and `ProductionConfig` (including `<meta name="csrf-token">` + `X-CSRFToken` AJAX headers in `main.js` and `scan_result.js`), while preserving `TestingConfig.WTF_CSRF_ENABLED = False` for prior non-auth unit suites and explicitly testing real CSRF rejection/validation under `WTF_CSRF_ENABLED = True` in `tests/test_auth.py`.
+
+### Files Created
+- `app/extensions.py`: Shared `login_manager` (`LoginManager`) and `csrf` (`CSRFProtect`) instances.
+- `app/auth/__init__.py`, `app/auth/decorators.py`, & `app/auth/forms.py`: Implemented `RegistrationForm` (regex username, email syntax, uppercase/lowercase/digit password policy, case-insensitive duplicate checks), `LoginForm`, `ActionForm`, `@roles_required`, and same-origin `is_safe_redirect_url` open-redirect guard.
+- `app/routes/auth_routes.py`: Implemented `auth_bp` (`/auth/register`, `/auth/login`, POST-only `/auth/logout`) forcing server-side `role="analyst"` registration and safe redirect handling.
+- `app/templates/auth/login.html` & `app/templates/auth/register.html`: Obsidian Gold authentication pages with CSRF tokens and field-level validation feedback.
+- `app/templates/dashboard.html`: Protected `@login_required` analyst workspace showing strictly `current_user`'s own KPIs and private `URLScanHistory` records.
+- `app/templates/admin.html`: RBAC-protected `@roles_required("admin")` governance console for viewing users/scans and safely toggling user activation or role without self-lockout.
+- `tests/test_auth.py`: Comprehensive security suite testing validation, password hashing, mass-assignment role prevention, disabled-user blocking, open-redirect blocking, POST-only logout, IDOR isolation (`401`/`403`), RBAC (`403`), active-session revocation, and live CSRF enforcement (`400` without token).
+
+### Files Modified
+- `requirements.txt`: Added `Flask-Login`, `Flask-WTF`, and `email-validator`.
+- `config.py`: Configured `pg_session`, `SESSION_COOKIE_HTTPONLY`, `SESSION_COOKIE_SAMESITE="Lax"`, `PERMANENT_SESSION_LIFETIME` (8h), `REMEMBER_COOKIE_*` (7d, HttpOnly/Lax), and `WTF_CSRF_*` headers/limits.
+- `app/models/user.py`: Added `UserMixin`, `VALID_ROLES`, and `has_role()` while preserving salted scrypt/PBKDF2 hashing in `set_password()` / `check_password()`.
+- `app/__init__.py`: Initialized `CSRFProtect`, `LoginManager` (`session_protection="strong"`), active-account `user_loader`, JSON/redirect `unauthorized_handler`, and `401`/`403`/`CSRFError` error handlers.
+- `app/routes/__init__.py`: Registered `auth_bp`.
+- `app/routes/api_routes.py` & `app/routes/main_routes.py`: Attached `current_user.id` to authenticated `/api/scan` rows, enforced `enforce_scan_access()` on `/scan/<id>` and `/api/scans/<id>`, added `GET /api/scans`, `GET /api/auth/me`, `GET /api/admin/overview`, `/dashboard`, `/admin`, and admin POST actions.
+- `app/templates/base.html`, `app/static/js/main.js`, `app/static/js/scan_result.js`, & `app/static/css/style.css`: Added CSRF `<meta>` header, navbar user/role/logout controls, flash alerts banner, `X-CSRFToken` AJAX headers, and Obsidian Gold auth/governance styles.
+- `DEVELOPMENT_LOG.md` & `README.md`: Updated documentation with Day 18 security architecture and verified results.
+
+### Tests & Verification Performed
+- Ran `.\.venv\Scripts\python.exe -m pytest tests/test_auth.py tests/test_app.py tests/test_frontend_integration.py tests/test_scan_result_page.py tests/test_database.py -v` (`30 passed in 26.61s`).
+- Ran full `.\.venv\Scripts\python.exe -m pytest -v` across all test suites after final edits.
+
+### Remaining Issues
+- Multi-URL bulk scanning, CSV export, and dedicated rate-limiting middleware remain scheduled for upcoming security/application days.
+- Public/anonymous scans initiated before login remain `user_id IS NULL` so unauthenticated landing-page demo/testing still functions cleanly without private data leakage.
+
+### Next Implementation Requirements (Day 19)
+- Await Day 19 authorization (e.g., full scan history filtering/search UI, bulk URL scanning, API rate limiting, or threat analytics dashboard).

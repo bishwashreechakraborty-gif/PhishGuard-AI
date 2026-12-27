@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Console – {{ app_name or "PHISHGUARD AI" }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+        <div>
+            <span class="pg-eyebrow">Role-Based Access Control (Admin Only)</span>
+            <h1 class="h2 fw-bold mb-1">Security &amp; Account Governance Console</h1>
+            <p class="small pg-muted mb-0">
+                Restricted to accounts holding <code>role == "admin"</code>. Standard <code>analyst</code> users receive HTTP 403 Forbidden.
+            </p>
+        </div>
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-sm pg-btn-outline">&larr; My Dashboard</a>
+    </div>
+
+    <!-- System Governance Metrics -->
+    <section class="row g-3 mb-4" aria-label="Platform Administration Summary">
+        <div class="col-6 col-lg-3">
+            <div class="pg-card h-100">
+                <span class="pg-metric-label">Registered Users</span>
+                <strong class="pg-risk-number d-block mt-1">{{ summary.total_users }}</strong>
+                <span class="small pg-muted">{{ summary.active_users }} active</span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="pg-card h-100">
+                <span class="pg-metric-label">Admin Accounts</span>
+                <strong class="pg-risk-number d-block mt-1">{{ summary.admin_users }}</strong>
+                <span class="small pg-muted">Elevated RBAC privilege</span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="pg-card h-100">
+                <span class="pg-metric-label">Total Scans</span>
+                <strong class="pg-risk-number d-block mt-1">{{ summary.total_scans }}</strong>
+                <span class="small pg-muted">System-wide SQLite audit</span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="pg-card h-100">
+                <span class="pg-metric-label">Flagged Phishing</span>
+                <strong class="pg-risk-number d-block mt-1">{{ summary.phishing_scans }}</strong>
+                <span class="small pg-muted">Across all sessions</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- User Directory Management -->
+    <section class="pg-card mb-4" aria-labelledby="users-heading">
+        <h2 id="users-heading" class="h4 fw-bold mb-3">Registered Accounts</h2>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle pg-feature-table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Username</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Role</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td><code>#{{ u.id }}</code></td>
+                        <td class="fw-semibold">{{ u.username }}</td>
+                        <td class="small pg-muted">{{ u.email }}</td>
+                        <td>
+                            <span class="pg-status-pill {{ 'pg-status-pending' if u.role == 'admin' else 'pg-status-ok' }}">
+                                {{ u.role | upper }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="pg-status-pill {{ 'pg-status-ok' if u.is_active else 'pg-status-danger' }}">
+                                {{ "ACTIVE" if u.is_active else "DISABLED" }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            {% if u.id == current_user.id %}
+                            <span class="small pg-muted">Current Session (Locked)</span>
+                            {% else %}
+                            <div class="d-inline-flex gap-1">
+                                <form method="post" action="{{ url_for('main.admin_toggle_user_role', user_id=u.id) }}" class="d-inline">
+                                    {{ action_form.hidden_tag() }}
+                                    <button type="submit" class="btn btn-sm pg-btn-outline">
+                                        {{ "Set Analyst" if u.role == 'admin' else "Promote Admin" }}
+                                    </button>
+                                </form>
+                                <form method="post" action="{{ url_for('main.admin_toggle_user_active', user_id=u.id) }}" class="d-inline">
+                                    {{ action_form.hidden_tag() }}
+                                    <button type="submit" class="btn btn-sm pg-btn-outline">
+                                        {{ "Disable" if u.is_active else "Enable" }}
+                                    </button>
+                                </form>
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

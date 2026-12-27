@@ -352,9 +352,14 @@
                 }
 
                 try {
+                    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                    const headers = { "Content-Type": "application/json" };
+                    if (csrfMeta && csrfMeta.getAttribute("content")) {
+                        headers["X-CSRFToken"] = csrfMeta.getAttribute("content");
+                    }
                     const resp = await fetch("/api/scan", {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
+                        headers: headers,
                         body: JSON.stringify({
                             url: targetUrl,
                             threshold_mode: nextMode,

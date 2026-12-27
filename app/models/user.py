@@ -1,11 +1,14 @@
 """User SQLAlchemy model for PHISHGUARD AI."""
 
+from flask_login import UserMixin
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.models.base import db, utc_now
 
+VALID_ROLES = ("analyst", "admin")
 
-class User(db.Model):
+
+class User(UserMixin, db.Model):
     """Represents a registered PHISHGUARD AI user/analyst account."""
 
     __tablename__ = "users"
@@ -39,6 +42,10 @@ class User(db.Model):
         if not self.password_hash or not raw_password:
             return False
         return check_password_hash(self.password_hash, raw_password)
+
+    def has_role(self, *roles: str) -> bool:
+        """Return True if this active user holds one of the requested roles."""
+        return bool(self.is_active and self.role in roles)
 
     def to_dict(self) -> dict:
         """Serialize non-sensitive user fields."""
