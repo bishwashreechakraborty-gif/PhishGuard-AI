@@ -1,5 +1,10 @@
 """Application service layer boundaries for PHISHGUARD AI."""
 
+from app.services.dashboard_analytics_service import (
+    compute_user_scan_analytics,
+    load_model_performance_summary,
+    parse_analytics_window_days,
+)
 from app.services.explanation_service import ExplanationNotReadyError, ExplanationService
 from app.services.prediction_service import PredictionService
 from app.services.rule_engine import (
@@ -33,4 +38,7 @@ __all__ = [
     "extract_important_signals_from_payload",
     "parse_history_filters",
     "query_user_scan_history",
+    "compute_user_scan_analytics",
+    "load_model_performance_summary",
+    "parse_analytics_window_days",
 ]

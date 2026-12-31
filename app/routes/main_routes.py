@@ -13,6 +13,11 @@ from app.routes.api_routes import (
     enforce_scan_access,
     enforce_scan_delete_access,
 )
+from app.services.dashboard_analytics_service import (
+    compute_user_scan_analytics,
+    load_model_performance_summary,
+    parse_analytics_window_days,
+)
 from app.services.scan_history_service import (
     ALLOWED_PER_PAGE,
     parse_history_filters,
@@ -74,51 +79,37 @@ def scan_result(scan_id: int):
 @main_bp.get("/dashboard")
 @login_required
 def dashboard():
-    """Protected personal analyst dashboard scoped strictly to current_user's scans."""
-    user_scans = (
-        URLScanHistory.query.filter_by(user_id=current_user.id)
-        .order_by(URLScanHistory.created_at.desc(), URLScanHistory.id.desc())
-        .limit(50)
-        .all()
+    """Protected cybersecurity analytics dashboard scoped strictly to current_user's scans."""
+    window_days = parse_analytics_window_days(request.args.get("days"), default=14)
+    analytics = compute_user_scan_analytics(
+        current_user.id, days=window_days, recent_limit=10
     )
-    total_scans = URLScanHistory.query.filter_by(user_id=current_user.id).count()
-    phishing_count = URLScanHistory.query.filter_by(
-        user_id=current_user.id, model_decision="phishing"
-    ).count()
-    legitimate_count = URLScanHistory.query.filter_by(
-        user_id=current_user.id, model_decision="legitimate"
-    ).count()
-    high_risk_count = (
-        URLScanHistory.query.filter_by(user_id=current_user.id)
-        .filter(URLScanHistory.risk_level.in_(["HIGH", "CRITICAL"]))
-        .count()
-    )
-    avg_risk = (
-        round(
-            sum(float(s.risk_score or 0.0) for s in user_scans) / len(user_scans),
-            2,
-        )
-        if user_scans
-        else 0.0
-    )
+    registry_path = current_app.config.get("MODEL_REGISTRY_PATH")
+    model_perf = load_model_performance_summary(registry_path)
 
     loader = LocalModelLoader(
         model_dir=current_app.config["MODEL_DIR"],
         metadata_dir=current_app.config["MODEL_METADATA_DIR"],
-        registry_path=current_app.config.get("MODEL_REGISTRY_PATH"),
+        registry_path=registry_path,
     )
+
+    chart_payload = {
+        "window_days": analytics["window_days"],
+        "summary": analytics["summary"],
+        "risk_distribution": analytics["risk_distribution"],
+        "daily_activity": analytics["daily_activity"],
+        "model_performance": model_perf,
+    }
 
     return render_template(
         "dashboard.html",
-        scans=user_scans,
-        stats={
-            "total_scans": total_scans,
-            "phishing_count": phishing_count,
-            "legitimate_count": legitimate_count,
-            "high_risk_count": high_risk_count,
-            "avg_risk_score": avg_risk,
-        },
+        scans=[item["record"] for item in analytics["recent_scans"]],
+        recent_items=analytics["recent_scans"],
+        stats=analytics["summary"],
+        analytics=analytics,
+        model_perf=model_perf,
         model_status=loader.get_status(),
+        chart_payload=chart_payload,
     )
 
 

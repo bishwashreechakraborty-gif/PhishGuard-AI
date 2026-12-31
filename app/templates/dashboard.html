@@ -1,17 +1,18 @@
 {% extends "base.html" %}
 
-{% block title %}Analyst Dashboard – {{ app_name or "PHISHGUARD AI" }}{% endblock %}
+{% block title %}Cybersecurity Analytics Dashboard – {{ app_name or "PHISHGUARD AI" }}{% endblock %}
 
 {% block content %}
-<div class="container py-4 py-lg-5">
+<div class="container py-4 py-lg-5" id="analytics-dashboard-root">
+    <!-- Dashboard Header -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
         <div>
-            <span class="pg-eyebrow">Protected Private Workspace</span>
+            <span class="pg-eyebrow">Protected Threat Telemetry &amp; Model Performance</span>
             <h1 class="h2 fw-bold mb-1">
-                Welcome, <span class="pg-gold-accent">{{ current_user.username }}</span>
+                Cybersecurity Analytics Dashboard &ndash; <span class="pg-gold-accent">{{ current_user.username }}</span>
             </h1>
             <p class="small pg-muted mb-0">
-                Role: <code>{{ current_user.role }}</code> &middot; Viewing only scans owned by your account (strict per-user isolation enforced).
+                Role: <code>{{ current_user.role }}</code> &middot; Aggregated live from your private SQLite records &amp; verified offline model artifacts.
             </p>
         </div>
 
@@ -24,53 +25,255 @@
         </div>
     </div>
 
-    <!-- Personal Telemetry KPIs -->
-    <section class="row g-3 mb-4" aria-label="Personal Scan Summary">
-        <div class="col-6 col-lg-3">
-            <div class="pg-card h-100">
-                <span class="pg-metric-label">My Total Scans</span>
-                <strong class="pg-risk-number d-block mt-1">{{ stats.total_scans }}</strong>
-                <span class="small pg-muted">Private SQLite records</span>
-            </div>
+    <!-- Core KPI Cards (Total, Phishing, Legitimate, High-Risk, Average Risk Score) -->
+    <section class="row row-cols-1 row-cols-sm-2 row-cols-lg-5 g-3 mb-4" aria-label="Primary Threat Analytics">
+        <div class="col">
+            <article class="pg-card h-100">
+                <span class="pg-metric-label">Total Scans</span>
+                <strong id="kpi-total-scans" class="pg-risk-number d-block mt-1">{{ stats.total_scans }}</strong>
+                <span class="small pg-muted">All saved personal scans</span>
+            </article>
         </div>
-        <div class="col-6 col-lg-3">
-            <div class="pg-card h-100">
-                <span class="pg-metric-label">Phishing Detected</span>
-                <strong class="pg-risk-number d-block mt-1">{{ stats.phishing_count }}</strong>
-                <span class="small pg-muted">{{ stats.legitimate_count }} classified legitimate</span>
-            </div>
+
+        <div class="col">
+            <article class="pg-card h-100">
+                <span class="pg-metric-label">Phishing Predictions</span>
+                <strong id="kpi-phishing-count" class="pg-risk-number d-block mt-1">{{ stats.phishing_count }}</strong>
+                <span id="kpi-phishing-rate" class="small pg-muted">{{ "%.1f"|format(stats.phishing_rate_pct) }}% of total</span>
+            </article>
         </div>
-        <div class="col-6 col-lg-3">
-            <div class="pg-card h-100">
-                <span class="pg-metric-label">High / Critical Alerts</span>
-                <strong class="pg-risk-number d-block mt-1">{{ stats.high_risk_count }}</strong>
-                <span class="small pg-muted">Risk score &ge; 50</span>
-            </div>
+
+        <div class="col">
+            <article class="pg-card h-100">
+                <span class="pg-metric-label">Legitimate Predictions</span>
+                <strong id="kpi-legitimate-count" class="pg-risk-number d-block mt-1">{{ stats.legitimate_count }}</strong>
+                <span id="kpi-legitimate-rate" class="small pg-muted">{{ "%.1f"|format(stats.legitimate_rate_pct) }}% of total</span>
+            </article>
         </div>
-        <div class="col-6 col-lg-3">
-            <div class="pg-card h-100">
-                <span class="pg-metric-label">Mean Risk Score</span>
-                <strong class="pg-risk-number d-block mt-1">{{ "%.1f"|format(stats.avg_risk_score) }}</strong>
-                <span class="small pg-muted">Across recent scans</span>
-            </div>
+
+        <div class="col">
+            <article class="pg-card h-100">
+                <span class="pg-metric-label">High-Risk URLs</span>
+                <strong id="kpi-high-risk-count" class="pg-risk-number d-block mt-1">{{ stats.high_risk_count }}</strong>
+                <span id="kpi-high-risk-detail" class="small pg-muted">{{ stats.critical_count }} Critical &middot; {{ stats.high_only_count }} High</span>
+            </article>
+        </div>
+
+        <div class="col">
+            <article class="pg-card h-100">
+                <span class="pg-metric-label">Average Risk Score</span>
+                <strong id="kpi-avg-risk" class="pg-risk-number d-block mt-1">{{ "%.2f"|format(stats.avg_risk_score) }}</strong>
+                <span id="kpi-risk-range" class="small pg-muted">Range: {{ "%.1f"|format(stats.min_risk_score) }}&ndash;{{ "%.1f"|format(stats.max_risk_score) }} / 100</span>
+            </article>
         </div>
     </section>
 
-    <!-- Private Scan History Table -->
-    <section class="pg-card" aria-labelledby="my-scans-heading">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-                <h2 id="my-scans-heading" class="h4 fw-bold mb-0">My Private Scan History</h2>
-                <p class="small pg-muted mb-0">Other users cannot view or query these private scan records.</p>
+    <!-- Charts Row: Risk Distribution + Daily Scan Activity -->
+    <div class="row g-4 mb-4">
+        <section class="col-12 col-lg-5" aria-labelledby="risk-dist-heading">
+            <div class="pg-card h-100">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <span class="pg-eyebrow">Severity Breakdown</span>
+                        <h2 id="risk-dist-heading" class="h4 fw-bold mb-0">Risk Distribution</h2>
+                    </div>
+                    <span class="small pg-muted">{{ stats.total_scans }} total</span>
+                </div>
+                <p class="small pg-muted mb-3">
+                    Exact distribution of your scanned URLs across calibrated risk tiers (<code>LOW</code>, <code>MODERATE</code>, <code>HIGH</code>, <code>CRITICAL</code>).
+                </p>
+
+                <div class="pg-chart-canvas-md mb-3">
+                    <canvas
+                        id="chart-dashboard-risk-dist"
+                        role="img"
+                        aria-label="Doughnut chart showing scan distribution across LOW, MODERATE, HIGH, and CRITICAL risk categories"
+                    ></canvas>
+                </div>
+
+                <div class="row g-2" id="risk-dist-legend">
+                    {% for item in analytics.risk_distribution %}
+                    {% set tier = item.tier %}
+                    <div class="col-6">
+                        <div class="pg-metric-tile d-flex justify-content-between align-items-center">
+                            <span class="pg-status-pill {{ 'pg-status-danger' if tier == 'CRITICAL' else ('pg-status-warn' if tier == 'HIGH' else ('pg-status-pending' if tier == 'MODERATE' else 'pg-status-ok')) }}">
+                                {{ tier }}
+                            </span>
+                            <span class="small fw-semibold">{{ item.count }} ({{ "%.1f"|format(item.percentage) }}%)</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
             </div>
-            <span class="pg-status-pill {{ 'pg-status-ok' if (model_status and model_status.available) else 'pg-status-pending' }}">
-                {{ ('Model: ' + model_status.active_model) if (model_status and model_status.available) else 'Model Not Loaded' }}
+        </section>
+
+        <section class="col-12 col-lg-7" aria-labelledby="daily-activity-heading">
+            <div class="pg-card h-100">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <span class="pg-eyebrow">Temporal Telemetry (UTC)</span>
+                        <h2 id="daily-activity-heading" class="h4 fw-bold mb-0">Daily Scan Activity</h2>
+                    </div>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Activity timeframe">
+                        {% for d_opt in [7, 14, 30] %}
+                        <button
+                            type="button"
+                            class="btn pg-window-btn {{ 'pg-btn-primary' if analytics.window_days == d_opt else 'pg-btn-outline' }}"
+                            data-days="{{ d_opt }}"
+                            aria-pressed="{{ 'true' if analytics.window_days == d_opt else 'false' }}"
+                        >
+                            {{ d_opt }}D
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+                <p id="daily-activity-subtitle" class="small pg-muted mb-3">
+                    Daily phishing vs. legitimate scan volume over the past {{ analytics.window_days }} UTC calendar days.
+                </p>
+
+                <div class="pg-chart-canvas-lg">
+                    <canvas
+                        id="chart-dashboard-daily-activity"
+                        role="img"
+                        aria-label="Stacked bar chart showing daily phishing and legitimate URL scan counts"
+                    ></canvas>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Model Performance Summary (Genuine Registry & Held-Out Test Metrics) -->
+    <section class="pg-card mb-4" aria-labelledby="model-perf-heading">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+                <span class="pg-eyebrow">Locally Trained &amp; Calibrated Engine</span>
+                <h2 id="model-perf-heading" class="h4 fw-bold mb-1">Model Performance Summary</h2>
+                {% if model_perf and model_perf.available %}
+                <p class="small pg-muted mb-0">
+                    Active artifact: <strong>{{ model_perf.model_name }}</strong> (<code>v{{ model_perf.model_version }}</code>) &middot;
+                    Dataset: <code>{{ model_perf.dataset_version }}</code> &middot;
+                    Locked held-out test set: <strong>{{ "{:,}".format(model_perf.held_out_rows or 0) }}</strong> unseen-domain URLs.
+                </p>
+                {% else %}
+                <p class="small pg-muted mb-0">
+                    {{ model_perf.message if model_perf else "No verified model registry is currently available." }}
+                </p>
+                {% endif %}
+            </div>
+            <span class="pg-status-pill {{ 'pg-status-ok' if (model_perf and model_perf.available) else 'pg-status-pending' }}">
+                {{ ('Verified: ' + model_perf.model_version) if (model_perf and model_perf.available) else 'Training Required' }}
             </span>
         </div>
 
-        {% if scans %}
+        {% if model_perf and model_perf.available %}
+        {% set bal = model_perf.held_out_balanced or {} %}
+        {% set hr = model_perf.held_out_high_recall or {} %}
+        {% set cal = model_perf.calibration_diagnostics or {} %}
+        {% set cm = bal.confusion_matrix or {} %}
+
+        <div class="row g-4 align-items-stretch">
+            <div class="col-12 col-lg-7">
+                <div class="pg-subpanel h-100">
+                    <h3 class="h6 fw-bold mb-1">Held-Out Test Metrics (Balanced vs. High-Recall Thresholds)</h3>
+                    <p class="small pg-muted mb-3">
+                        Measured strictly on the unseen-domain holdout split (<code>0</code> domain overlap with training/validation).
+                    </p>
+                    <div class="pg-chart-canvas-md">
+                        <canvas
+                            id="chart-dashboard-model-metrics"
+                            role="img"
+                            aria-label="Bar chart comparing balanced and high-recall held-out test metrics"
+                        ></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-5">
+                <div class="row g-2 h-100">
+                    <div class="col-6">
+                        <div class="pg-metric-tile">
+                            <span class="pg-metric-label">Held-Out MCC (&tau;={{ model_perf.balanced_threshold }})</span>
+                            <strong class="pg-metric-value">{{ "%.4f"|format(bal.mcc or 0.0) }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="pg-metric-tile">
+                            <span class="pg-metric-label">Recall / Sensitivity</span>
+                            <strong class="pg-metric-value">{{ "%.2f"|format((bal.recall or 0.0) * 100.0) }}%</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="pg-metric-tile">
+                            <span class="pg-metric-label">Specificity</span>
+                            <strong class="pg-metric-value">{{ "%.2f"|format((bal.specificity or 0.0) * 100.0) }}%</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="pg-metric-tile">
+                            <span class="pg-metric-label">PR-AUC / ROC-AUC</span>
+                            <strong class="pg-metric-value">{{ "%.4f"|format(bal.pr_auc or 0.0) }} / {{ "%.4f"|format(bal.roc_auc or 0.0) }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="pg-metric-tile">
+                            <span class="pg-metric-label">Balanced FPR / FNR</span>
+                            <strong class="pg-metric-value">{{ "%.3f"|format((bal.fpr or 0.0) * 100.0) }}% / {{ "%.3f"|format((bal.fnr or 0.0) * 100.0) }}%</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="pg-metric-tile">
+                            <span class="pg-metric-label">High-Recall (&tau;={{ model_perf.high_recall_threshold }})</span>
+                            <strong class="pg-metric-value">{{ "%.2f"|format((hr.recall or 0.0) * 100.0) }}% Recall</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="pg-metric-tile">
+                            <span class="pg-metric-label">Platt Brier &amp; Val ECE</span>
+                            <strong class="pg-metric-value">{{ "%.5f"|format(bal.brier_score or 0.0) }} / {{ "%.5f"|format(cal.calibrated_ece or 0.0) }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="pg-metric-tile">
+                            <span class="pg-metric-label">Active Lexical Features</span>
+                            <strong class="pg-metric-value">{{ model_perf.selected_feature_count or 38 }} / {{ model_perf.raw_feature_count or 40 }} (v{{ model_perf.feature_schema_version }})</strong>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="pg-metric-tile">
+                            <span class="pg-metric-label">Held-Out Confusion Matrix (&tau;={{ model_perf.balanced_threshold }})</span>
+                            <div class="small fw-semibold mt-1">
+                                TP: {{ "{:,}".format(cm.tp or 0) }} &middot;
+                                TN: {{ "{:,}".format(cm.tn or 0) }} &middot;
+                                FP: {{ "{:,}".format(cm.fp or 0) }} &middot;
+                                FN: {{ "{:,}".format(cm.fn or 0) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="pg-rule-empty small pg-muted">
+            Model evaluation metrics remain disabled until a verified local model registry entry is present—no placeholder metrics will ever be displayed.
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Recent Scans Section -->
+    <section class="pg-card" aria-labelledby="recent-scans-heading">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <span class="pg-eyebrow">Latest Threat Checks</span>
+                <h2 id="recent-scans-heading" class="h4 fw-bold mb-0">Recent Scans</h2>
+            </div>
+            <a href="{{ url_for('main.scan_history') }}" class="btn btn-sm pg-btn-outline">
+                View All Scans &rarr;
+            </a>
+        </div>
+
+        {% if recent_items %}
         <div class="table-responsive">
-            <table class="table table-sm align-middle pg-feature-table mb-0">
+            <table class="table table-sm align-middle pg-feature-table mb-0" id="dashboard-recent-table">
                 <thead>
                     <tr>
                         <th scope="col">ID</th>
@@ -79,16 +282,19 @@
                         <th scope="col">Decision</th>
                         <th scope="col">Risk Category</th>
                         <th scope="col" class="text-end">Risk Score</th>
+                        <th scope="col">Key Signals</th>
                         <th scope="col">Recorded</th>
                         <th scope="col" class="text-end">Report</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for item in scans %}
+                    {% for entry in recent_items %}
+                    {% set item = entry.record %}
+                    {% set sigs = entry.important_signals %}
                     {% set tier = (item.risk_level or 'LOW') | upper %}
                     <tr>
                         <td><code>#{{ item.id }}</code></td>
-                        <td class="pg-url-break" style="max-width: 280px;">{{ item.submitted_url }}</td>
+                        <td class="pg-url-break" style="max-width: 240px;">{{ item.submitted_url }}</td>
                         <td class="small pg-muted">{{ item.domain or "n/a" }}</td>
                         <td>
                             <span class="pg-status-pill {{ 'pg-status-danger' if item.model_decision == 'phishing' else 'pg-status-ok' }}">
@@ -101,7 +307,18 @@
                             </span>
                         </td>
                         <td class="text-end fw-semibold">{{ "%.2f"|format(item.risk_score or 0.0) }}</td>
-                        <td class="small pg-muted">{{ item.created_at.strftime("%Y-%m-%d %H:%M") if item.created_at else "n/a" }}</td>
+                        <td style="max-width: 210px;">
+                            {% if sigs %}
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for sig in sigs %}
+                                <span class="pg-chip">{{ sig.label }}</span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <span class="small pg-muted">&mdash;</span>
+                            {% endif %}
+                        </td>
+                        <td class="small pg-muted" style="white-space: nowrap;">{{ item.created_at.strftime("%Y-%m-%d %H:%M") if item.created_at else "n/a" }}</td>
                         <td class="text-end">
                             <a href="{{ url_for('main.scan_result', scan_id=item.id) }}" class="btn btn-sm pg-btn-outline">
                                 View Report
@@ -114,9 +331,16 @@
         </div>
         {% else %}
         <div class="pg-rule-empty small pg-muted">
-            No private scans recorded for <strong>{{ current_user.username }}</strong> yet. Submit a URL on the <a href="{{ url_for('main.index') }}#scanner" class="pg-back-link">URL Scanner</a> while signed in to save private reports here.
+            No private scans recorded for <strong>{{ current_user.username }}</strong> yet. Submit a URL on the <a href="{{ url_for('main.index') }}#scanner" class="pg-back-link">URL Scanner</a> while signed in to populate charts and recent scans.
         </div>
         {% endif %}
     </section>
 </div>
+
+<script id="dashboard-analytics-data" type="application/json">{{ chart_payload | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 {% endblock %}

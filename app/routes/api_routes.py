@@ -12,6 +12,11 @@ from app.models import URLScanHistory, User, check_db_connection, db, get_table_
 from app.services.prediction_service import PredictionService
 from app.services.rule_engine import RuleBasedPhishingEngine
 from app.services.scan_analysis_service import build_feature_analysis, build_recommended_actions
+from app.services.dashboard_analytics_service import (
+    compute_user_scan_analytics,
+    load_model_performance_summary,
+    parse_analytics_window_days,
+)
 from app.services.scan_history_service import (
     extract_important_signals_from_payload,
     parse_history_filters,
@@ -451,6 +456,33 @@ def api_list_my_scans():
                     "max_risk": filters["max_risk"],
                 },
                 "scans": [item["data"] for item in history_page["items"]],
+            }
+        ),
+        200,
+    )
+
+
+@api_bp.get("/dashboard/analytics")
+@login_required
+def api_dashboard_analytics():
+    """Return exact SQL-backed personal analytics and verified model evaluation metrics."""
+    window_days = parse_analytics_window_days(request.args.get("days"), default=14)
+    analytics = compute_user_scan_analytics(
+        current_user.id, days=window_days, recent_limit=10
+    )
+    model_perf = load_model_performance_summary(
+        current_app.config.get("MODEL_REGISTRY_PATH")
+    )
+    return (
+        jsonify(
+            {
+                "status": "ok",
+                "window_days": analytics["window_days"],
+                "summary": analytics["summary"],
+                "risk_distribution": analytics["risk_distribution"],
+                "daily_activity": analytics["daily_activity"],
+                "recent_scans": [item["data"] for item in analytics["recent_scans"]],
+                "model_performance": model_perf,
             }
         ),
         200,

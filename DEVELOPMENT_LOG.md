@@ -691,3 +691,38 @@ Completed and verified. Implemented full authenticated scan history management (
 
 ### Next Implementation Requirements (Day 20)
 - Await Day 20 authorization (e.g., threat analytics dashboard charts, bulk URL scanning, API rate limiting, or model/system management).
+
+---
+
+## Day 20 – Cybersecurity Analytics Dashboard (2026-12-31)
+
+### Status
+Completed and verified. Upgraded the protected main dashboard (`GET /dashboard`) and added a JSON telemetry endpoint (`GET /api/dashboard/analytics`) powered by exact SQLite aggregations across all user-owned scan records (`URLScanHistory`), real registered model evaluation metrics (`ml/model_metadata.json`), and interactive offline Chart.js visualizations ([app/static/js/dashboard.js](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/app/static/js/dashboard.js)).
+
+### Inspection & Preservation Summary
+- Inspected `DEVELOPMENT_LOG.md`, `app/routes/main_routes.py`, `app/routes/api_routes.py`, `app/templates/dashboard.html`, and `ml/model_metadata.json`; ran baseline tests (`tests/test_scan_history.py`, `tests/test_auth.py`, `tests/test_database.py`: `16 passed in 22.08s`).
+- Fixed prior 50-record average-score truncation in `dashboard()` so `total_scans`, `phishing_count`, `legitimate_count`, `high_risk_count`, `avg_risk_score`, `min/max_risk_score`, and `risk_distribution` now aggregate directly in SQL across ALL records belonging to `current_user.id`.
+- Preserved strict per-user isolation (`URLScanHistory.user_id == current_user.id`) and honest missing-model behavior (never showing fabricated evaluation metrics when `MODEL_REGISTRY_PATH` is unavailable).
+
+### Files Created
+- `app/services/dashboard_analytics_service.py`: Exact SQL aggregation (`compute_user_scan_analytics` with continuous zero-filled `7D`/`14D`/`30D` UTC daily activity buckets, exact tier distribution, min/max/avg risk scores, and recent scans) plus `load_model_performance_summary()` reading real SHA-256 verified held-out/CV metrics from `ml/model_metadata.json`.
+- `app/static/js/dashboard.js`: Renders interactive Chart.js Risk Distribution doughnut (`#chart-dashboard-risk-dist`), Daily Scan Activity stacked bar chart (`#chart-dashboard-daily-activity`) with live `7D`/`14D`/`30D` timeframe toggling, and Held-Out Model Operating Metrics comparison chart (`#chart-dashboard-model-metrics`), honoring `phishguard:theme-changed` and `prefers-reduced-motion`.
+- `tests/test_dashboard_analytics.py`: Verifies authentication checks (`302`/`401`), exact analytics across `55` seeded scans (`> 50`) isolated from other users' records, continuous UTC day bucketing (`14D` vs `30D`), real `33,510`-row held-out evaluation metrics (`MCC = 0.995179`), and honest empty/missing-model handling.
+
+### Files Modified
+- `app/services/__init__.py`: Exported `compute_user_scan_analytics`, `load_model_performance_summary`, and `parse_analytics_window_days`.
+- `app/routes/main_routes.py`: Updated `GET /dashboard` to render full analytics KPIs, Chart.js payloads, recent scan signals, and verified model performance metrics.
+- `app/routes/api_routes.py`: Added `@login_required` `GET /api/dashboard/analytics` supporting `?days=7|14|30`.
+- `app/templates/dashboard.html`: Built the 5-card KPI grid (Total, Phishing, Legitimate, High-Risk, Avg Risk), Risk Distribution chart card, Daily Scan Activity card with `7D`/`14D`/`30D` buttons, Model Performance Summary card with confusion matrix & operating metrics, and Recent Scans feed.
+- `DEVELOPMENT_LOG.md` & `README.md`: Documented Day 20 analytics dashboard implementation and verification results.
+
+### Tests & Verification Performed
+- Executed `.\.venv\Scripts\python.exe -m pytest tests/test_dashboard_analytics.py tests/test_scan_history.py tests/test_auth.py tests/test_database.py -v` (`19 passed in 23.29s`).
+- Executed full `.\.venv\Scripts\python.exe -m pytest -v` across the entire repository after final edits.
+
+### Remaining Issues
+- Multi-URL bulk scanning, CSV export from dashboard, and dedicated rate-limiting middleware remain scheduled for upcoming development days.
+- Dashboard scope intentionally displays each authenticated user's own private SQLite scans (system-wide telemetry remains restricted to `role="admin"` via `/admin`).
+
+### Next Implementation Requirements (Day 21)
+- Await Day 21 authorization (e.g., bulk URL/CSV scanning, API rate limiting & HTTP security headers, or model management endpoints).

@@ -128,7 +128,14 @@ Then visit `http://127.0.0.1:5000/` for the Obsidian Gold landing page, or `http
 
 ## Current Development Status
 
+<<<<<<< HEAD
 **Phase:** User Scan History & Secure Record Management complete.
 - Built searchable, filterable, paginated user scan history (`GET /history` & `GET /api/scans`) storing `user_id`, submitted URL, UTC timestamp, risk score, classification, `model_version`, and compact `important_detection_signals`.
 - Enforces strict per-user SQLAlchemy scoping, parameterized `LIKE`-escaped search, whitelist sort/filter validation, detailed report viewing (`GET /scan/<id>`), and CSRF/ownership-protected individual scan deletion (`POST /history/<id>/delete` & `DELETE /api/scans/<id>`).
 - Preserves offline Obsidian Gold Chart.js scan reports, `Flask-Login` authentication/RBAC, and honest model provenance documented in [MODEL_CARD.md](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/MODEL_CARD.md).
+=======
+**Phase:** Day 20 – Cybersecurity Analytics Dashboard complete.
+- Built the protected analytics dashboard (`GET /dashboard` & `GET /api/dashboard/analytics`) powered by exact SQL aggregations across all user-owned scans (`URLScanHistory`): total scans, phishing & legitimate prediction rates, high-risk (`HIGH`/`CRITICAL`) alerts, average/min/max risk scores, continuous UTC daily activity (`7D`/`14D`/`30D`), risk-tier distribution, and recent scan signals.
+- Built searchable, filterable, paginated user scan history (`GET /history`, `GET /api/scans`, `DELETE /api/scans/<id>`), `Flask-Login` authentication/RBAC, global `Flask-WTF` CSRF protection, and strict per-user IDOR isolation.
+- Displays genuine local model evaluation metrics loaded from `ml/model_metadata.json` (`1.0.0-xgb-platt` held-out test performance across `33,510` unseen-domain rows, confusion matrix, Platt calibration ECE/Brier scores, and Balanced vs. High-Recall comparison via offline Chart.js); research scope remains documented in [MODEL_CARD.md](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/MODEL_CARD.md).
+>>>>>>> fbe2a6c (Build cybersecurity analytics dashboard with Chart.js & real metrics)
