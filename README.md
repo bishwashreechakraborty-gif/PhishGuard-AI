@@ -128,7 +128,6 @@ Then visit `http://127.0.0.1:5000/` for the Obsidian Gold landing page, or `http
 
 ## Current Development Status
 
-**Phase:** Cybersecurity Analytics Dashboard complete.
-- Built the protected analytics dashboard (`GET /dashboard` & `GET /api/dashboard/analytics`) powered by exact SQL aggregations across all user-owned scans (`URLScanHistory`): total scans, phishing & legitimate prediction rates, high-risk (`HIGH`/`CRITICAL`) alerts, average/min/max risk scores, continuous UTC daily activity (`7D`/`14D`/`30D`), risk-tier distribution, and recent scan signals.
-- Built searchable, filterable, paginated user scan history (`GET /history`, `GET /api/scans`, `DELETE /api/scans/<id>`), `Flask-Login` authentication/RBAC, global `Flask-WTF` CSRF protection, and strict per-user IDOR isolation.
-- Displays genuine local model evaluation metrics loaded from `ml/model_metadata.json` (`1.0.0-xgb-platt` held-out test performance across `33,510` unseen-domain rows, confusion matrix, Platt calibration ECE/Brier scores, and Balanced vs. High-Recall comparison via offline Chart.js); research scope remains documented in [MODEL_CARD.md](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/MODEL_CARD.md).
+**Phase:** Bulk CSV URL Scanner complete.
+- Added offline CSV bulk scanning (`GET/POST /bulk-scan` & `POST /api/bulk-scan`) with strict `.csv` validation, upload byte limits (`1 MB` / HTTP `413`), row caps (`500` rows), flexible URL column resolution, vectorized batch feature extraction (`40` lexical features), batch XGBoost + Platt calibration inference, individual risk tiers/signals, summary statistics, and OWASP CWE-1236 formula-injection-safe `.csv` export.
+- Integrated cleanly with the protected Analytics Dashboard (`GET /dashboard`), searchable Scan History (`GET /history`), Chart.js Scan Result Reports (`GET /scan/<id>`), and `Flask-Login` RBAC + `Flask-WTF` CSRF protection; research scope remains documented in [MODEL_CARD.md](file:///c:/Users/bishw/OneDrive/Documents/PhishGuard%20Ai/MODEL_CARD.md).

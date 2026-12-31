@@ -2,13 +2,14 @@
 
 import json
 
-from flask import Blueprint, abort, current_app, jsonify, request, url_for
+from flask import Blueprint, Response, abort, current_app, jsonify, request, url_for
 from flask_login import current_user, login_required
 
 from app.auth.decorators import roles_required
 from app.ml.feature_extractor import LexicalFeatureExtractor
 from app.ml.model_loader import LocalModelLoader, ModelNotTrainedError
 from app.models import URLScanHistory, User, check_db_connection, db, get_table_names
+from app.services.bulk_scan_service import BulkScanService, BulkScanValidationError
 from app.services.prediction_service import PredictionService
 from app.services.rule_engine import RuleBasedPhishingEngine
 from app.services.scan_analysis_service import build_feature_analysis, build_recommended_actions
@@ -487,6 +488,76 @@ def api_dashboard_analytics():
         ),
         200,
     )
+
+
+@api_bp.post("/bulk-scan")
+def api_bulk_scan():
+    """Validate an uploaded CSV offline and run batch ML prediction across valid URLs."""
+    uploaded_file = request.files.get("file")
+    threshold_mode = (
+        str(request.form.get("threshold_mode") or "balanced").strip().lower()
+    )
+    preferred_col = (request.form.get("url_column") or "").strip() or None
+    save_raw = str(request.form.get("save_to_history") or "").strip().lower()
+    save_to_history = (
+        save_raw in {"1", "true", "on", "yes"} and current_user.is_authenticated
+    )
+    wants_csv_download = (
+        request.args.get("download") == "1"
+        or str(request.form.get("format") or "").strip().lower() == "csv"
+    )
+
+    loader = LocalModelLoader(
+        model_dir=current_app.config["MODEL_DIR"],
+        metadata_dir=current_app.config["MODEL_METADATA_DIR"],
+        registry_path=current_app.config.get("MODEL_REGISTRY_PATH"),
+    )
+    bulk_service = BulkScanService(model_loader=loader)
+
+    try:
+        payload = bulk_service.scan_csv(
+            uploaded_file,
+            threshold_mode=threshold_mode,
+            max_bytes=int(current_app.config.get("BULK_MAX_FILE_BYTES", 1048576)),
+            max_rows=int(current_app.config.get("BULK_MAX_ROWS", 500)),
+            preferred_url_column=preferred_col,
+            save_to_history=save_to_history,
+            user_id=current_user.id if current_user.is_authenticated else None,
+        )
+    except BulkScanValidationError as exc:
+        return (
+            jsonify(
+                {
+                    "status": "invalid_upload",
+                    "error_code": exc.error_code,
+                    "message": exc.message,
+                }
+            ),
+            exc.http_status,
+        )
+    except ModelNotTrainedError as exc:
+        return (
+            jsonify(
+                {
+                    "status": "model_unavailable",
+                    "message": str(exc),
+                }
+            ),
+            503,
+        )
+
+    if wants_csv_download:
+        return Response(
+            payload["csv_export"],
+            status=200,
+            mimetype="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": 'attachment; filename="phishguard_bulk_results.csv"',
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
+
+    return jsonify(payload), 200
 
 
 @api_bp.get("/auth/me")

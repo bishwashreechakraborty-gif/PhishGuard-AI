@@ -143,6 +143,14 @@ def register_error_handlers(app: Flask) -> None:
             "The HTTP method used is not supported for this endpoint.",
         )
 
+    @app.errorhandler(413)
+    def handle_payload_too_large(error):
+        return _error_response(
+            413,
+            "Payload Too Large",
+            "Uploaded file exceeds the maximum allowed request size limit.",
+        )
+
     @app.errorhandler(500)
     def handle_internal_error(error):
         return _error_response(

@@ -1,11 +1,11 @@
 """Web UI routes for PHISHGUARD AI."""
 
-from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, current_app, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app.auth.decorators import is_safe_redirect_url, roles_required
 from app.auth.forms import ActionForm
-from app.ml.model_loader import LocalModelLoader
+from app.ml.model_loader import LocalModelLoader, ModelNotTrainedError
 from app.models import URLScanHistory, User, check_db_connection, db
 from app.routes.api_routes import (
     build_health_payload,
@@ -13,6 +13,7 @@ from app.routes.api_routes import (
     enforce_scan_access,
     enforce_scan_delete_access,
 )
+from app.services.bulk_scan_service import BulkScanService, BulkScanValidationError
 from app.services.dashboard_analytics_service import (
     compute_user_scan_analytics,
     load_model_performance_summary,
@@ -229,3 +230,79 @@ def admin_toggle_user_role(user_id: int):
     db.session.commit()
     flash(f"Updated '{target.username}' role to '{target.role}'.", "success")
     return redirect(url_for("main.admin_panel"))
+
+
+@main_bp.route("/bulk-scan", methods=["GET", "POST"])
+def bulk_scan():
+    """Render and handle the offline CSV bulk URL scanning workspace."""
+    loader = LocalModelLoader(
+        model_dir=current_app.config["MODEL_DIR"],
+        metadata_dir=current_app.config["MODEL_METADATA_DIR"],
+        registry_path=current_app.config.get("MODEL_REGISTRY_PATH"),
+    )
+    model_status = loader.get_status()
+    max_bytes = int(current_app.config.get("BULK_MAX_FILE_BYTES", 1048576))
+    max_rows = int(current_app.config.get("BULK_MAX_ROWS", 500))
+    form = ActionForm()
+
+    bulk_result = None
+    error_message = None
+    status_code = 200
+
+    if request.method == "POST":
+        if not form.validate_on_submit():
+            abort(400)
+
+        uploaded_file = request.files.get("file")
+        threshold_mode = (
+            str(request.form.get("threshold_mode") or "balanced").strip().lower()
+        )
+        preferred_col = (request.form.get("url_column") or "").strip() or None
+        save_raw = str(request.form.get("save_to_history") or "").strip().lower()
+        save_to_history = (
+            save_raw in {"1", "true", "on", "yes"} and current_user.is_authenticated
+        )
+        wants_csv_download = (
+            str(request.form.get("action") or "").strip().lower() == "download_csv"
+        )
+
+        bulk_service = BulkScanService(model_loader=loader)
+        try:
+            bulk_result = bulk_service.scan_csv(
+                uploaded_file,
+                threshold_mode=threshold_mode,
+                max_bytes=max_bytes,
+                max_rows=max_rows,
+                preferred_url_column=preferred_col,
+                save_to_history=save_to_history,
+                user_id=current_user.id if current_user.is_authenticated else None,
+            )
+            if wants_csv_download:
+                return Response(
+                    bulk_result["csv_export"],
+                    status=200,
+                    mimetype="text/csv; charset=utf-8",
+                    headers={
+                        "Content-Disposition": 'attachment; filename="phishguard_bulk_results.csv"',
+                        "X-Content-Type-Options": "nosniff",
+                    },
+                )
+        except BulkScanValidationError as exc:
+            error_message = exc.message
+            status_code = exc.http_status
+        except ModelNotTrainedError as exc:
+            error_message = str(exc)
+            status_code = 503
+
+    return (
+        render_template(
+            "bulk_scan.html",
+            form=form,
+            model_status=model_status,
+            max_kb=max(1, max_bytes // 1024),
+            max_rows=max_rows,
+            bulk_result=bulk_result,
+            error_message=error_message,
+        ),
+        status_code,
+    )

@@ -726,3 +726,37 @@ Completed and verified. Upgraded the protected main dashboard (`GET /dashboard`)
 
 ### Next Implementation Requirements (Day 21)
 - Await Day 21 authorization (e.g., bulk URL/CSV scanning, API rate limiting & HTTP security headers, or model management endpoints).
+
+---
+
+## Day 21 – Bulk CSV URL Scanner (2026-12-31)
+
+### Status
+Completed and verified. Implemented offline CSV bulk URL scanning (`GET/POST /bulk-scan` and `POST /api/bulk-scan`) with strict `.csv` validation, upload byte limits (`BULK_MAX_FILE_BYTES`, HTTP `413`), maximum row caps (`BULK_MAX_ROWS`), URL column validation, vectorized batch feature extraction & calibrated ML inference, individual risk scoring, summary statistics, optional authenticated history saving, and OWASP CWE-1236 formula-injection-safe `.csv` download.
+
+### Inspection & Preservation Summary
+- Inspected `DEVELOPMENT_LOG.md`, `config.py`, `app/__init__.py`, `app/ml/preprocessing.py` (verified native `Sequence[dict]` matrix batching in `FeaturePreprocessor.transform`), `app/services/prediction_service.py`, `app/templates/base.html`, and ran baseline checks (`18 passed in 15.92s`).
+- Preserved offline-only guarantees (zero live URL fetching, honest HTTP `503` when no registered local model is installed) and existing CSRF/auth protections (`WTF_CSRF_ENABLED=True` tested explicitly on `/bulk-scan` and `/api/bulk-scan`).
+
+### Files Created
+- `app/services/bulk_scan_service.py`: Implemented `BulkScanValidationError`, `parse_and_validate_csv_upload` (extension, empty check, max bytes `413`, NUL-byte rejection, UTF-8 check, header & URL column resolution, max row cap), `BulkScanService.scan_csv` (offline row validation, vectorized batch feature extraction + `extract_raw_model_score` + Platt calibration, individual risk tiers, batch summary statistics, optional SQLite `bulk_csv` batch save), and `sanitize_csv_cell` / `build_sanitized_csv_export` (neutralizing `=`, `+`, `-`, `@`, `\t`, `\r` prefixes cleanly).
+- `app/templates/bulk_scan.html` & `app/static/js/bulk_scan.js`: Obsidian Gold bulk CSV upload workspace with CSRF support, progressive JS `fetch` submission, loading banner, clear upload error feedback, summary KPI grid, row filter (`All`, `Phishing`, `Legitimate`, `Invalid URL`), XSS-safe `textContent` results table, and sanitized `.csv` Blob download.
+- `tests/test_bulk_scanner.py`: 5 test suites covering page/JS loading, 8 invalid upload error paths (`400`/`413`), mixed legitimate/phishing/malformed/formula-injection batch scoring + `?download=1` `.csv` neutralization check, custom URL column + SQLite batch save + `503` untrained model check, and live CSRF validation (`WTF_CSRF_ENABLED=True`).
+
+### Files Modified
+- `config.py`: Added `BULK_MAX_FILE_BYTES` (`1 MB`), `BULK_MAX_ROWS` (`500`), and `MAX_CONTENT_LENGTH` (`2 MB`).
+- `app/__init__.py`: Registered `@app.errorhandler(413)` for clean JSON/HTML oversized-payload responses.
+- `app/services/__init__.py`: Exported `BulkScanService`, `BulkScanValidationError`, `parse_and_validate_csv_upload`, `build_sanitized_csv_export`, and `sanitize_csv_cell`.
+- `app/routes/api_routes.py` & `app/routes/main_routes.py`: Added `POST /api/bulk-scan` (supporting JSON and `?download=1` `.csv` attachment with `X-Content-Type-Options: nosniff`) and `GET/POST /bulk-scan`.
+- `app/templates/base.html` & `app/templates/dashboard.html`: Added `Bulk Scan` navbar and dashboard links.
+- `DEVELOPMENT_LOG.md` & `README.md`: Updated documentation with Day 21 bulk scanner capabilities and test results.
+
+### Tests & Verification Performed
+- Executed `.\.venv\Scripts\python.exe -m pytest tests/test_bulk_scanner.py tests/test_app.py tests/test_dashboard_analytics.py -v` and full `.\.venv\Scripts\python.exe -m pytest -v` across all project test suites after final edits.
+
+### Remaining Issues
+- API rate limiting, HTTP security headers (CSP / `X-Frame-Options`), Docker deployment packaging, and final model management / security testing remain for upcoming days.
+- Large batches (>500 rows) intentionally require splitting to protect synchronous request latency without an external worker queue.
+
+### Next Implementation Requirements (Day 22)
+- Await Day 22 authorization (e.g., API rate limiting & security headers hardening, model management dashboard, or Docker deployment setup).

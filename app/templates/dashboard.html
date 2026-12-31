@@ -18,6 +18,7 @@
 
         <div class="d-flex flex-wrap gap-2">
             <a href="{{ url_for('main.index') }}#scanner" class="btn btn-sm pg-btn-primary">Scan New URL</a>
+            <a href="{{ url_for('main.bulk_scan') }}" class="btn btn-sm pg-btn-outline">Bulk CSV Scan</a>
             <a href="{{ url_for('main.scan_history') }}" class="btn btn-sm pg-btn-outline">Search &amp; Manage History</a>
             {% if current_user.role == 'admin' %}
             <a href="{{ url_for('main.admin_panel') }}" class="btn btn-sm pg-btn-outline">Open Admin Console</a>

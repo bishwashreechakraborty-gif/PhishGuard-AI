@@ -42,6 +42,11 @@ class BaseConfig:
     WTF_CSRF_TIME_LIMIT = 3600
     WTF_CSRF_HEADERS = ["X-CSRFToken", "X-CSRF-Token"]
 
+    # Bulk CSV upload safety limits (Day 21)
+    BULK_MAX_FILE_BYTES = int(os.environ.get("BULK_MAX_FILE_BYTES", 1 * 1024 * 1024))
+    BULK_MAX_ROWS = int(os.environ.get("BULK_MAX_ROWS", 500))
+    MAX_CONTENT_LENGTH = int(os.environ.get("MAX_CONTENT_LENGTH", 2 * 1024 * 1024))
+
     # Local ML artifact directories (no external prediction APIs permitted)
     MODEL_DIR = Path(os.environ.get("MODEL_DIR", BASE_DIR / "models" / "trained"))
     MODEL_METADATA_DIR = Path(

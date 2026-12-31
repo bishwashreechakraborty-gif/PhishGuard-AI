@@ -1,5 +1,12 @@
 """Application service layer boundaries for PHISHGUARD AI."""
 
+from app.services.bulk_scan_service import (
+    BulkScanService,
+    BulkScanValidationError,
+    build_sanitized_csv_export,
+    parse_and_validate_csv_upload,
+    sanitize_csv_cell,
+)
 from app.services.dashboard_analytics_service import (
     compute_user_scan_analytics,
     load_model_performance_summary,
@@ -41,4 +48,9 @@ __all__ = [
     "compute_user_scan_analytics",
     "load_model_performance_summary",
     "parse_analytics_window_days",
+    "BulkScanService",
+    "BulkScanValidationError",
+    "build_sanitized_csv_export",
+    "parse_and_validate_csv_upload",
+    "sanitize_csv_cell",
 ]

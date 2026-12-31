@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}Bulk CSV URL Scanner – {{ app_name or "PHISHGUARD AI" }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5" id="bulk-scanner-root">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+        <div>
+            <span class="pg-eyebrow">Offline Vectorized Batch Pipeline</span>
+            <h1 class="h2 fw-bold mb-1">Bulk CSV URL Scanner</h1>
+            <p class="small pg-muted mb-0">
+                Upload a CSV containing target URLs for 100% offline batch validation, feature extraction, calibrated ML scoring, and CSV-injection-safe export.
+            </p>
+        </div>
+
+        <span class="pg-status-pill {{ 'pg-status-ok' if (model_status and model_status.available) else 'pg-status-pending' }}">
+            {{ ('Model Ready: ' + model_status.active_model) if (model_status and model_status.available) else 'Model Training Required' }}
+        </span>
+    </div>
+
+    <!-- Upload Form Card -->
+    <section class="pg-card mb-4" aria-labelledby="bulk-upload-heading">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 id="bulk-upload-heading" class="h4 fw-bold mb-0">Upload CSV Dataset</h2>
+            <span class="small pg-muted">
+                Limits: <strong>{{ max_kb }} KB</strong> max &middot; <strong>{{ max_rows }} URL rows</strong> max &middot; Submitted URLs are never visited
+            </span>
+        </div>
+
+        <form id="bulk-scan-form" method="post" action="{{ url_for('main.bulk_scan') }}" enctype="multipart/form-data" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-lg-5">
+                    <label for="bulk-file-input" class="form-label fw-semibold">CSV File (<code>.csv</code>)</label>
+                    <input
+                        type="file"
+                        id="bulk-file-input"
+                        name="file"
+                        accept=".csv,text/csv"
+                        class="form-control pg-auth-input"
+                        required
+                    >
+                </div>
+
+                <div class="col-12 col-md-4 col-lg-3">
+                    <label for="bulk-threshold-select" class="form-label fw-semibold">Sensitivity Mode</label>
+                    <select id="bulk-threshold-select" name="threshold_mode" class="form-select pg-mode-select">
+                        <option value="balanced" selected>Balanced MCC (&tau; = 0.39)</option>
+                        <option value="high_recall">High-Recall Security (&tau; = 0.22)</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-4 col-lg-2">
+                    <label for="bulk-url-column" class="form-label fw-semibold">URL Column <span class="small pg-muted">(optional)</span></label>
+                    <input
+                        type="text"
+                        id="bulk-url-column"
+                        name="url_column"
+                        class="form-control pg-auth-input"
+                        placeholder="url"
+                        maxlength="64"
+                    >
+                </div>
+
+                <div class="col-12 col-md-4 col-lg-2 d-grid">
+                    <button type="submit" id="bulk-submit-btn" class="btn pg-btn-primary">
+                        <span id="bulk-spinner" class="pg-spinner d-none" aria-hidden="true"></span>
+                        <span id="bulk-btn-text">Run Batch Scan</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+                <span class="small pg-muted">
+                    Expected UTF-8 CSV header: <code>url</code> (or override column name above). Dangerous cells starting with <code>= + - @</code> are neutralized cleanly in exports.
+                </span>
+                {% if current_user.is_authenticated %}
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="1" id="bulk-save-history" name="save_to_history">
+                    <label class="form-check-label small pg-muted" for="bulk-save-history">
+                        Save valid results to My Scan History
+                    </label>
+                </div>
+                {% endif %}
+            </div>
+        </form>
+
+        <div id="bulk-loading-banner" class="pg-loading-banner d-none mt-3" aria-live="polite">
+            <div class="pg-loading-bar" aria-hidden="true"></div>
+            <span class="small pg-muted">Validating CSV rows, running vectorized 40-feature extraction, and executing batch ML predictions offline...</span>
+        </div>
+
+        <div
+            id="bulk-error-alert"
+            class="alert alert-danger mt-3 mb-0 {{ '' if error_message else 'd-none' }}"
+            role="alert"
+            aria-live="polite"
+        >
+            {{ error_message or "" }}
+        </div>
+    </section>
+
+    <!-- Batch Summary & Results Panel -->
+    {% set summary = bulk_result.summary if bulk_result else {} %}
+    {% set rows = bulk_result.results if bulk_result else [] %}
+    <section id="bulk-results-section" class="{{ '' if bulk_result else 'd-none' }}" aria-labelledby="bulk-summary-heading">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <span class="pg-eyebrow">Batch Summary</span>
+                <h2 id="bulk-summary-heading" class="h4 fw-bold mb-0">
+                    Scan Results (<span id="bulk-filename-label">{{ summary.filename or "" }}</span>)
+                </h2>
+            </div>
+            <button type="button" id="bulk-download-btn" class="btn btn-sm pg-btn-primary">
+                Download Sanitized CSV Results
+            </button>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="row row-cols-2 row-cols-lg-5 g-3 mb-4">
+            <div class="col">
+                <div class="pg-card h-100">
+                    <span class="pg-metric-label">Total URLs</span>
+                    <strong id="bulk-stat-total" class="pg-risk-number d-block mt-1">{{ summary.total_rows or 0 }}</strong>
+                    <span id="bulk-stat-validity" class="small pg-muted">
+                        {{ summary.valid_urls or 0 }} valid &middot; {{ summary.invalid_urls or 0 }} invalid
+                    </span>
+                </div>
+            </div>
+            <div class="col">
+                <div class="pg-card h-100">
+                    <span class="pg-metric-label">Phishing</span>
+                    <strong id="bulk-stat-phishing" class="pg-risk-number d-block mt-1">{{ summary.phishing_count or 0 }}</strong>
+                    <span id="bulk-stat-phish-rate" class="small pg-muted">{{ "%.1f"|format(summary.phishing_rate_pct or 0.0) }}% of valid</span>
+                </div>
+            </div>
+            <div class="col">
+                <div class="pg-card h-100">
+                    <span class="pg-metric-label">Legitimate</span>
+                    <strong id="bulk-stat-legit" class="pg-risk-number d-block mt-1">{{ summary.legitimate_count or 0 }}</strong>
+                    <span class="small pg-muted">Passed threshold &tau;={{ summary.decision_threshold or 0.39 }}</span>
+                </div>
+            </div>
+            <div class="col">
+                <div class="pg-card h-100">
+                    <span class="pg-metric-label">High / Critical</span>
+                    <strong id="bulk-stat-high" class="pg-risk-number d-block mt-1">{{ summary.high_risk_count or 0 }}</strong>
+                    <span class="small pg-muted">Risk score &ge; 50</span>
+                </div>
+            </div>
+            <div class="col">
+                <div class="pg-card h-100">
+                    <span class="pg-metric-label">Mean / Max Risk</span>
+                    <strong id="bulk-stat-avg" class="pg-risk-number d-block mt-1">{{ "%.1f"|format(summary.avg_risk_score or 0.0) }}</strong>
+                    <span id="bulk-stat-max" class="small pg-muted">Max: {{ "%.1f"|format(summary.max_risk_score or 0.0) }} / 100</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Per-Row Results Table -->
+        <div class="pg-card">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h3 class="h5 fw-bold mb-0">Individual URL Assessments</h3>
+                <select id="bulk-row-filter" class="form-select form-select-sm pg-mode-select" aria-label="Filter batch rows" style="max-width: 210px;">
+                    <option value="all" selected>Show All Rows</option>
+                    <option value="phishing">Phishing Only</option>
+                    <option value="legitimate">Legitimate Only</option>
+                    <option value="invalid_url">Malformed / Invalid Only</option>
+                </select>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm align-middle pg-feature-table mb-0" id="bulk-results-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Row</th>
+                            <th scope="col">Submitted URL</th>
+                            <th scope="col">Domain</th>
+                            <th scope="col">Classification</th>
+                            <th scope="col">Risk Tier</th>
+                            <th scope="col" class="text-end">Risk Score</th>
+                            <th scope="col" class="text-end">Cal. Prob</th>
+                            <th scope="col">Key Signals / Validation Note</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bulk-results-tbody">
+                        {% for item in rows %}
+                        <tr>
+                            <td><code>#{{ item.row_number }}</code></td>
+                            <td class="pg-url-break" style="max-width: 260px;">{{ item.submitted_url }}</td>
+                            <td class="small pg-muted">{{ item.domain or "n/a" }}</td>
+                            <td>
+                                {% if item.status == "completed" %}
+                                <span class="pg-status-pill {{ 'pg-status-danger' if item.model_decision == 'phishing' else 'pg-status-ok' }}">
+                                    {{ item.model_decision | upper }}
+                                </span>
+                                {% else %}
+                                <span class="pg-status-pill pg-status-warn">INVALID URL</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% set tier = item.risk_tier or 'INVALID' %}
+                                <span class="pg-status-pill {{ 'pg-status-danger' if tier == 'CRITICAL' else ('pg-status-warn' if tier in ['HIGH', 'INVALID'] else ('pg-status-pending' if tier == 'MODERATE' else 'pg-status-ok')) }}">
+                                    {{ tier }}
+                                </span>
+                            </td>
+                            <td class="text-end fw-semibold">
+                                {{ "%.2f"|format(item.risk_score) if item.risk_score is not none else "—" }}
+                            </td>
+                            <td class="text-end small pg-muted">
+                                {{ "%.2f%%"|format(item.calibrated_probability * 100) if item.calibrated_probability is not none else "—" }}
+                            </td>
+                            <td class="small pg-muted" style="max-width: 250px;">
+                                {% if item.status != "completed" %}
+                                    {{ item.error_message }}
+                                {% elif item.important_signals %}
+                                    {{ item.important_signals | join(", ") }}
+                                {% else %}
+                                    No elevated heuristic cues
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+
+{% if bulk_result %}
+<script id="bulk-initial-data" type="application/json">{{ bulk_result | tojson }}</script>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/bulk_scan.js') }}"></script>
+{% endblock %}
