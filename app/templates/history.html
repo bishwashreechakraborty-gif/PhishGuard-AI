@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}Scan History – {{ app_name or "PHISHGUARD AI" }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+        <div>
+            <span class="pg-eyebrow">Protected Audit Archive</span>
+            <h1 class="h2 fw-bold mb-1">My URL Scan History</h1>
+            <p class="small pg-muted mb-0">
+                Showing private records for <strong>{{ current_user.username }}</strong> &middot;
+                <strong>{{ history.total_matched }}</strong> matching
+                {% if history.total_matched != history.total_unfiltered %}
+                    (of {{ history.total_unfiltered }} total scans)
+                {% else %}
+                    scan{{ "" if history.total_matched == 1 else "s" }}
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-sm pg-btn-outline">&larr; Dashboard</a>
+            <a href="{{ url_for('main.index') }}#scanner" class="btn btn-sm pg-btn-primary">Scan New URL</a>
+        </div>
+    </div>
+
+    <!-- Search & Filter Toolbar -->
+    <section class="pg-card mb-4" aria-labelledby="history-filter-heading">
+        <h2 id="history-filter-heading" class="visually-hidden">Search and Filter Scan History</h2>
+        <form id="history-filter-form" method="get" action="{{ url_for('main.scan_history') }}" class="row g-3 align-items-end">
+            <div class="col-12 col-lg-4">
+                <label for="history-q" class="form-label small fw-semibold mb-1">Search URL, Domain, or Model</label>
+                <input
+                    type="search"
+                    id="history-q"
+                    name="q"
+                    value="{{ filters.q }}"
+                    class="form-control form-control-sm pg-filter-input"
+                    placeholder="e.g. wikipedia.org, paypal, 1.0.0-xgb"
+                    maxlength="200"
+                >
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <label for="history-decision" class="form-label small fw-semibold mb-1">Classification</label>
+                <select id="history-decision" name="decision" class="form-select form-select-sm pg-mode-select">
+                    <option value="all" {{ "selected" if filters.decision == "all" else "" }}>All Decisions</option>
+                    <option value="phishing" {{ "selected" if filters.decision == "phishing" else "" }}>Phishing</option>
+                    <option value="legitimate" {{ "selected" if filters.decision == "legitimate" else "" }}>Legitimate</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <label for="history-risk-level" class="form-label small fw-semibold mb-1">Risk Category</label>
+                <select id="history-risk-level" name="risk_level" class="form-select form-select-sm pg-mode-select">
+                    <option value="all" {{ "selected" if filters.risk_level == "all" else "" }}>All Categories</option>
+                    <option value="LOW" {{ "selected" if filters.risk_level == "LOW" else "" }}>LOW</option>
+                    <option value="MODERATE" {{ "selected" if filters.risk_level == "MODERATE" else "" }}>MODERATE</option>
+                    <option value="HIGH" {{ "selected" if filters.risk_level == "HIGH" else "" }}>HIGH</option>
+                    <option value="CRITICAL" {{ "selected" if filters.risk_level == "CRITICAL" else "" }}>CRITICAL</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <label for="history-sort" class="form-label small fw-semibold mb-1">Sort Order</label>
+                <select id="history-sort" name="sort" class="form-select form-select-sm pg-mode-select">
+                    <option value="newest" {{ "selected" if filters.sort == "newest" else "" }}>Newest First</option>
+                    <option value="oldest" {{ "selected" if filters.sort == "oldest" else "" }}>Oldest First</option>
+                    <option value="risk_desc" {{ "selected" if filters.sort == "risk_desc" else "" }}>Highest Risk</option>
+                    <option value="risk_asc" {{ "selected" if filters.sort == "risk_asc" else "" }}>Lowest Risk</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <label for="history-per-page" class="form-label small fw-semibold mb-1">Per Page</label>
+                <select id="history-per-page" name="per_page" class="form-select form-select-sm pg-mode-select">
+                    {% for pp in per_page_choices %}
+                    <option value="{{ pp }}" {{ "selected" if filters.per_page == pp else "" }}>{{ pp }} rows</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <label for="history-date-from" class="form-label small fw-semibold mb-1">From Date (UTC)</label>
+                <input
+                    type="date"
+                    id="history-date-from"
+                    name="date_from"
+                    value="{{ filters.date_from }}"
+                    class="form-control form-control-sm pg-filter-input"
+                >
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <label for="history-date-to" class="form-label small fw-semibold mb-1">To Date (UTC)</label>
+                <input
+                    type="date"
+                    id="history-date-to"
+                    name="date_to"
+                    value="{{ filters.date_to }}"
+                    class="form-control form-control-sm pg-filter-input"
+                >
+            </div>
+
+            <div class="col-12 col-lg-6 d-flex flex-wrap gap-2 justify-content-lg-end">
+                <button type="submit" id="history-apply-btn" class="btn btn-sm pg-btn-primary">
+                    Apply Filters
+                </button>
+                <a href="{{ url_for('main.scan_history') }}" class="btn btn-sm pg-btn-outline">
+                    Reset
+                </a>
+            </div>
+        </form>
+    </section>
+
+    <!-- Scan Records Table -->
+    <section class="pg-card" aria-labelledby="history-table-heading">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h2 id="history-table-heading" class="h4 fw-bold mb-0">Recorded URL Scans</h2>
+            <span class="small pg-muted">
+                Page {{ history.page }} of {{ history.total_pages }}
+            </span>
+        </div>
+
+        {% if history["items"] %}
+        {% set current_view_url = request.full_path.rstrip('?') %}
+        <div class="table-responsive">
+            <table class="table table-sm align-middle pg-feature-table mb-0" id="scan-history-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Timestamp</th>
+                        <th scope="col">Submitted URL &amp; Domain</th>
+                        <th scope="col">Classification</th>
+                        <th scope="col" class="text-end">Risk Score</th>
+                        <th scope="col">Model Version</th>
+                        <th scope="col">Important Detection Signals</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in history["items"] %}
+                    {% set row = entry.record %}
+                    {% set sigs = entry.important_signals %}
+                    {% set tier = (row.risk_level or "LOW") | upper %}
+                    <tr>
+                        <td class="small pg-muted" style="white-space: nowrap;">
+                            <div><code>#{{ row.id }}</code></div>
+                            <div>{{ row.created_at.strftime("%Y-%m-%d %H:%M") if row.created_at else "n/a" }}</div>
+                        </td>
+                        <td style="max-width: 280px;">
+                            <div class="fw-semibold pg-url-break">{{ row.submitted_url }}</div>
+                            <div class="small pg-muted">{{ row.domain or "n/a" }}</div>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column align-items-start gap-1">
+                                <span class="pg-status-pill {{ 'pg-status-danger' if row.model_decision == 'phishing' else 'pg-status-ok' }}">
+                                    {{ (row.model_decision or "unknown") | upper }}
+                                </span>
+                                <span class="pg-status-pill {{ 'pg-status-danger' if tier == 'CRITICAL' else ('pg-status-warn' if tier == 'HIGH' else ('pg-status-pending' if tier == 'MODERATE' else 'pg-status-ok')) }}">
+                                    {{ tier }}
+                                </span>
+                            </div>
+                        </td>
+                        <td class="text-end fw-bold" style="white-space: nowrap;">
+                            {{ "%.2f"|format(row.risk_score or 0.0) }}
+                            <span class="small pg-muted fw-normal">/ 100</span>
+                        </td>
+                        <td class="small">
+                            <code>{{ row.model_version or "unknown" }}</code>
+                        </td>
+                        <td style="max-width: 260px;">
+                            {% if sigs %}
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for sig in sigs %}
+                                <span class="pg-chip" title="{{ sig.source | upper }}">{{ sig.label }}</span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <span class="small pg-muted">No flagged signals stored</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end" style="white-space: nowrap;">
+                            <div class="d-inline-flex gap-1 align-items-center">
+                                <a href="{{ url_for('main.scan_result', scan_id=row.id) }}" class="btn btn-sm pg-btn-outline">
+                                    View Report
+                                </a>
+                                <form
+                                    method="post"
+                                    action="{{ url_for('main.delete_scan_history', scan_id=row.id) }}"
+                                    class="d-inline pg-delete-scan-form"
+                                    onsubmit="return confirm('Delete scan #{{ row.id }} permanently from your history?');"
+                                >
+                                    {{ action_form.hidden_tag() }}
+                                    <input type="hidden" name="next" value="{{ current_view_url }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger pg-btn-delete" aria-label="Delete scan #{{ row.id }}">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if history.total_pages > 1 %}
+        <nav class="mt-4 d-flex justify-content-between align-items-center flex-wrap gap-2" aria-label="Scan history pagination">
+            <span class="small pg-muted">
+                Showing {{ ((history.page - 1) * history.per_page) + 1 }}&ndash;{{ ((history.page - 1) * history.per_page) + (history["items"] | length) }} of {{ history.total_matched }}
+            </span>
+            <ul class="pagination pagination-sm mb-0 pg-pagination">
+                <li class="page-item {{ 'disabled' if not history.has_prev else '' }}">
+                    <a
+                        class="page-link"
+                        href="{{ url_for('main.scan_history', q=filters.q, decision=filters.decision, risk_level=filters.risk_level, sort=filters.sort, per_page=filters.per_page, date_from=filters.date_from, date_to=filters.date_to, page=history.prev_page or 1) }}"
+                    >
+                        Previous
+                    </a>
+                </li>
+                {% for p_num in range(1, history.total_pages + 1) %}
+                <li class="page-item {{ 'active' if p_num == history.page else '' }}">
+                    <a
+                        class="page-link"
+                        href="{{ url_for('main.scan_history', q=filters.q, decision=filters.decision, risk_level=filters.risk_level, sort=filters.sort, per_page=filters.per_page, date_from=filters.date_from, date_to=filters.date_to, page=p_num) }}"
+                    >
+                        {{ p_num }}
+                    </a>
+                </li>
+                {% endfor %}
+                <li class="page-item {{ 'disabled' if not history.has_next else '' }}">
+                    <a
+                        class="page-link"
+                        href="{{ url_for('main.scan_history', q=filters.q, decision=filters.decision, risk_level=filters.risk_level, sort=filters.sort, per_page=filters.per_page, date_from=filters.date_from, date_to=filters.date_to, page=history.next_page or history.total_pages) }}"
+                    >
+                        Next
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <div class="pg-rule-empty small pg-muted">
+            {% if history.total_unfiltered > 0 %}
+                No scan records match your active search or filter criteria.
+                <a href="{{ url_for('main.scan_history') }}" class="pg-back-link">Clear all filters</a>.
+            {% else %}
+                No private scans recorded for <strong>{{ current_user.username }}</strong> yet. Submit a URL in the
+                <a href="{{ url_for('main.index') }}#scanner" class="pg-back-link">URL Scanner</a> to start building your history.
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

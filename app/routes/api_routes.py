@@ -12,6 +12,11 @@ from app.models import URLScanHistory, User, check_db_connection, db, get_table_
 from app.services.prediction_service import PredictionService
 from app.services.rule_engine import RuleBasedPhishingEngine
 from app.services.scan_analysis_service import build_feature_analysis, build_recommended_actions
+from app.services.scan_history_service import (
+    extract_important_signals_from_payload,
+    parse_history_filters,
+    query_user_scan_history,
+)
 from app.services.url_validator import URLValidationService
 
 api_bp = Blueprint("api", __name__)
@@ -167,6 +172,11 @@ def api_scan():
         # Persist completed scan record locally when database tables exist
         scan_id = None
         saved_to_history = False
+        important_signals = extract_important_signals_from_payload(
+            rule_assessment=result.get("rule_assessment"),
+            explanation=result.get("explanation"),
+            validation=result.get("validation"),
+        )
         try:
             pred = result["prediction"]
             meta = result["model_metadata"]
@@ -196,6 +206,7 @@ def api_scan():
                         "extracted_features": result.get("extracted_features"),
                         "feature_analysis": result.get("feature_analysis"),
                         "recommended_actions": result.get("recommended_actions"),
+                        "important_detection_signals": important_signals,
                         "features_summary": result.get("features_summary"),
                         "model_metadata": meta,
                     }
@@ -211,6 +222,7 @@ def api_scan():
 
         result["scan_id"] = scan_id
         result["saved_to_history"] = saved_to_history
+        result["important_detection_signals"] = important_signals
         result["detail_url"] = (
             url_for("main.scan_result", scan_id=scan_id) if scan_id is not None else None
         )
@@ -342,13 +354,21 @@ def enforce_scan_access(row: URLScanHistory) -> None:
         return
 
     if not current_user.is_authenticated:
-        if request.path.startswith("/api") or (
-            request.accept_mimetypes.best == "application/json"
-        ):
-            abort(401)
         abort(401)
 
     if current_user.id != row.user_id and not current_user.has_role("admin"):
+        abort(403)
+
+
+def enforce_scan_delete_access(row: URLScanHistory) -> None:
+    """Allow deletion only by the owning user or an active administrator."""
+    if not current_user.is_authenticated:
+        abort(401)
+
+    if current_user.has_role("admin"):
+        return
+
+    if row.user_id is None or current_user.id != row.user_id:
         abort(403)
 
 
@@ -371,17 +391,70 @@ def api_get_scan(scan_id: int):
     return jsonify(build_scan_detail_payload(row)), 200
 
 
+@api_bp.delete("/scans/<int:scan_id>")
+@login_required
+def api_delete_scan(scan_id: int):
+    """Delete an individual user-owned scan record cleanly."""
+    row = db.session.get(URLScanHistory, scan_id)
+    if row is None:
+        return (
+            jsonify(
+                {
+                    "status": "not_found",
+                    "scan_id": scan_id,
+                    "message": f"Scan record #{scan_id} was not found.",
+                }
+            ),
+            404,
+        )
+    enforce_scan_delete_access(row)
+    db.session.delete(row)
+    db.session.commit()
+    return (
+        jsonify(
+            {
+                "status": "deleted",
+                "scan_id": scan_id,
+                "message": f"Scan record #{scan_id} deleted successfully.",
+            }
+        ),
+        200,
+    )
+
+
 @api_bp.get("/scans")
 @login_required
 def api_list_my_scans():
-    """Return authenticated user's own private URL scan history records."""
-    rows = (
-        URLScanHistory.query.filter_by(user_id=current_user.id)
-        .order_by(URLScanHistory.created_at.desc(), URLScanHistory.id.desc())
-        .limit(100)
-        .all()
+    """Return authenticated user's own private, searchable, filtered, paginated scans."""
+    filters = parse_history_filters(request.args)
+    history_page = query_user_scan_history(current_user.id, filters)
+    return (
+        jsonify(
+            {
+                "status": "ok",
+                "count": len(history_page["items"]),
+                "total_matched": history_page["total_matched"],
+                "total_unfiltered": history_page["total_unfiltered"],
+                "page": history_page["page"],
+                "per_page": history_page["per_page"],
+                "total_pages": history_page["total_pages"],
+                "has_prev": history_page["has_prev"],
+                "has_next": history_page["has_next"],
+                "filters": {
+                    "q": filters["q"],
+                    "decision": filters["decision"],
+                    "risk_level": filters["risk_level"],
+                    "sort": filters["sort"],
+                    "date_from": filters["date_from"],
+                    "date_to": filters["date_to"],
+                    "min_risk": filters["min_risk"],
+                    "max_risk": filters["max_risk"],
+                },
+                "scans": [item["data"] for item in history_page["items"]],
+            }
+        ),
+        200,
     )
-    return jsonify({"status": "ok", "count": len(rows), "scans": [r.to_dict() for r in rows]}), 200
 
 
 @api_bp.get("/auth/me")

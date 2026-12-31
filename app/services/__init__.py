@@ -10,6 +10,11 @@ from app.services.rule_engine import (
     RuleSignal,
 )
 from app.services.scan_analysis_service import build_feature_analysis, build_recommended_actions
+from app.services.scan_history_service import (
+    extract_important_signals_from_payload,
+    parse_history_filters,
+    query_user_scan_history,
+)
 from app.services.url_validator import URLValidationResult, URLValidationService
 
 __all__ = [
@@ -25,4 +30,7 @@ __all__ = [
     "SEVERITY_WEIGHTS",
     "build_feature_analysis",
     "build_recommended_actions",
+    "extract_important_signals_from_payload",
+    "parse_history_filters",
+    "query_user_scan_history",
 ]

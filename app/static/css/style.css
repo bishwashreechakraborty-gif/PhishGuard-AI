@@ -820,6 +820,41 @@ html[data-theme="dark"] .pg-status-danger {
     border-width: 1px;
 }
 
+/* Day 19: Scan History Pagination & Delete Controls */
+.pg-pagination .page-link {
+    background-color: var(--pg-surface-elevated);
+    border-color: var(--pg-border);
+    color: var(--pg-text);
+}
+
+.pg-pagination .page-link:hover {
+    background-color: var(--pg-gold-soft);
+    border-color: var(--pg-gold);
+    color: var(--pg-gold-strong);
+}
+
+.pg-pagination .page-item.active .page-link {
+    background-color: var(--pg-gold);
+    border-color: var(--pg-gold);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+html[data-theme="dark"] .pg-pagination .page-item.active .page-link {
+    color: #111319;
+}
+
+.pg-pagination .page-item.disabled .page-link {
+    background-color: var(--pg-surface);
+    color: var(--pg-text-muted);
+    opacity: 0.6;
+}
+
+.pg-btn-delete {
+    border-radius: 8px;
+    font-weight: 600;
+}
+
 /* Reduced-motion accessibility support */
 @media (prefers-reduced-motion: reduce) {
     html {

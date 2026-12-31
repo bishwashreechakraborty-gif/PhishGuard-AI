@@ -1,5 +1,7 @@
 """URL scan history SQLAlchemy model for PHISHGUARD AI."""
 
+import json
+
 from app.models.base import db, utc_now
 
 
@@ -46,9 +48,52 @@ class URLScanHistory(db.Model):
 
     user = db.relationship("User", back_populates="scans")
 
-    def to_dict(self) -> dict:
+    def get_important_signals(self, limit: int = 4) -> list[dict]:
+        """Return compact important detection signals stored in explanation_json."""
+        if not self.explanation_json:
+            return []
+        try:
+            parsed = json.loads(self.explanation_json)
+        except (TypeError, ValueError):
+            return []
+        if not isinstance(parsed, dict):
+            return []
+        stored = parsed.get("important_detection_signals")
+        if isinstance(stored, list) and stored:
+            return stored[:limit]
+        signals: list[dict] = []
+        rules = parsed.get("rule_assessment")
+        if isinstance(rules, dict):
+            for sig in rules.get("triggered_signals") or []:
+                signals.append(
+                    {
+                        "source": "rule",
+                        "label": str(sig.get("name") or sig.get("rule_id") or ""),
+                        "severity": str(sig.get("severity") or "medium").lower(),
+                    }
+                )
+                if len(signals) >= limit:
+                    return signals
+        expl = parsed.get("explanation")
+        if isinstance(expl, dict):
+            for feat in expl.get("top_5_influential_features") or []:
+                fname = str(feat.get("feature") or "")
+                c = float(feat.get("shap_contribution") or 0.0)
+                if fname:
+                    signals.append(
+                        {
+                            "source": "shap",
+                            "label": f"{fname} ({'+' if c >= 0 else ''}{c:.2f} SHAP)",
+                            "severity": "high" if c > 0.5 else ("low" if c < 0 else "medium"),
+                        }
+                    )
+                if len(signals) >= limit:
+                    return signals
+        return signals
+
+    def to_dict(self, *, include_signals: bool = False) -> dict:
         """Serialize scan history record for JSON responses."""
-        return {
+        payload = {
             "id": self.id,
             "user_id": self.user_id,
             "submitted_url": self.submitted_url,
@@ -66,6 +111,9 @@ class URLScanHistory(db.Model):
             "source": self.source,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
+        if include_signals:
+            payload["important_detection_signals"] = self.get_important_signals()
+        return payload
 
     def __repr__(self) -> str:  # pragma: no cover - debug representation
         return f"<URLScanHistory id={self.id} status={self.scan_status!r}>"

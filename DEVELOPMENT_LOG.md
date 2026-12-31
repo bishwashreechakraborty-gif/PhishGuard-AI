@@ -656,3 +656,38 @@ Completed and verified. Implemented full user authentication, session security, 
 
 ### Next Implementation Requirements (Day 19)
 - Await Day 19 authorization (e.g., full scan history filtering/search UI, bulk URL scanning, API rate limiting, or threat analytics dashboard).
+
+---
+
+## Day 19 – User Scan History (2026-12-31)
+
+### Status
+Completed and verified. Implemented full authenticated scan history management (`GET /history`, `GET /api/scans`, `POST /history/<scan_id>/delete`, `DELETE /api/scans/<scan_id>`) storing `user_id`, submitted URL, scan timestamp (`created_at`), risk score, classification (`model_decision`), `model_version`, and compact `important_detection_signals`, with parameterized search, multi-facet filtering, sorting, pagination, detailed report navigation, CSRF-protected individual deletion, and strict per-user access isolation.
+
+### Inspection & Preservation Summary
+- Inspected `DEVELOPMENT_LOG.md`, `app/models/scan_history.py`, `app/routes/main_routes.py`, `app/routes/api_routes.py`, and ran baseline suites (`tests/test_auth.py`, `tests/test_database.py`, `tests/test_scan_result_page.py`: `15 passed in 44.68s`).
+- Preserved full backwards compatibility on existing SQLite tables (`url_scan_history`) by storing `important_detection_signals` inside `explanation_json` and exposing `URLScanHistory.get_important_signals()` / `to_dict(include_signals=True)` without breaking existing databases or `tests/test_auth.py` assertions.
+
+### Files Created
+- `app/services/scan_history_service.py`: Parameterized history query engine (`parse_history_filters`, `query_user_scan_history`, `_escape_like` wildcard sanitization, UTC date/risk bounds, whitelist sorting/pagination) and `extract_important_signals_from_payload` helper.
+- `app/templates/history.html`: Protected scan history archive UI displaying search bar (`q`), classification (`decision`), risk category (`risk_level`), UTC date-range filters (`date_from`, `date_to`), sort order, per-page rows selector, signal chips, View Report link (`/scan/<id>`), CSRF-protected per-row Delete form, and filter-preserving pagination.
+- `tests/test_scan_history.py`: 6 comprehensive tests covering unauthenticated rejection (`302`/`401`), live field + signal persistence, LIKE wildcard & SQL injection safety, classification/risk/date/sort filtering, pagination clamping, cross-user IDOR blocking (`403 Forbidden`), and live CSRF deletion validation (`WTF_CSRF_ENABLED=True`).
+
+### Files Modified
+- `app/models/scan_history.py`: Added `get_important_signals()` and optional `include_signals` serialization in `to_dict()`.
+- `app/services/__init__.py`: Exported scan history query and signal helpers.
+- `app/routes/api_routes.py`: Persisted `important_detection_signals` during `POST /api/scan`, upgraded `GET /api/scans` with search/filter/pagination metadata, and added ownership-protected `DELETE /api/scans/<scan_id>` via `enforce_scan_delete_access()`.
+- `app/routes/main_routes.py`: Added `GET /history` and CSRF/ownership-protected `POST /history/<scan_id>/delete`.
+- `app/templates/base.html`, `app/templates/dashboard.html`, `app/templates/scan_result.html`, & `app/static/css/style.css`: Added `Scan History` navigation links and Obsidian Gold Light/Dark pagination & delete button styles.
+- `DEVELOPMENT_LOG.md` & `README.md`: Logged Day 19 implementation and verification results.
+
+### Tests & Verification Performed
+- Executed `.\.venv\Scripts\python.exe -m pytest tests/test_scan_history.py tests/test_auth.py tests/test_database.py -v` (`16 passed in 43.92s`).
+- Executed full `.\.venv\Scripts\python.exe -m pytest -v` across all project suites after final edits.
+
+### Remaining Issues
+- Multi-scan aggregate dashboard charts (`dashboard` analytics expansion), bulk URL/CSV scanning, and dedicated API rate limiting remain for subsequent application/security days.
+- Individual scan deletion deletes records permanently from SQLite (with confirmation prompt on UI); soft-delete / audit archival is not enabled by design.
+
+### Next Implementation Requirements (Day 20)
+- Await Day 20 authorization (e.g., threat analytics dashboard charts, bulk URL scanning, API rate limiting, or model/system management).

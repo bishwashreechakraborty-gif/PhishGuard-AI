@@ -1,9 +1,9 @@
 """Web UI routes for PHISHGUARD AI."""
 
-from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, url_for
+from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from app.auth.decorators import roles_required
+from app.auth.decorators import is_safe_redirect_url, roles_required
 from app.auth.forms import ActionForm
 from app.ml.model_loader import LocalModelLoader
 from app.models import URLScanHistory, User, check_db_connection, db
@@ -11,6 +11,12 @@ from app.routes.api_routes import (
     build_health_payload,
     build_scan_detail_payload,
     enforce_scan_access,
+    enforce_scan_delete_access,
+)
+from app.services.scan_history_service import (
+    ALLOWED_PER_PAGE,
+    parse_history_filters,
+    query_user_scan_history,
 )
 
 main_bp = Blueprint("main", __name__)
@@ -114,6 +120,47 @@ def dashboard():
         },
         model_status=loader.get_status(),
     )
+
+
+@main_bp.get("/history")
+@login_required
+def scan_history():
+    """Render searchable, filterable, paginated personal URL scan history."""
+    filters = parse_history_filters(request.args)
+    history_page = query_user_scan_history(current_user.id, filters)
+    action_form = ActionForm()
+
+    return render_template(
+        "history.html",
+        history=history_page,
+        filters=filters,
+        action_form=action_form,
+        per_page_choices=ALLOWED_PER_PAGE,
+    )
+
+
+@main_bp.post("/history/<int:scan_id>/delete")
+@login_required
+def delete_scan_history(scan_id: int):
+    """Delete an individual user-owned scan record cleanly via CSRF-protected POST."""
+    form = ActionForm()
+    if not form.validate_on_submit():
+        abort(400)
+
+    row = db.session.get(URLScanHistory, scan_id)
+    if row is None:
+        abort(404)
+
+    enforce_scan_delete_access(row)
+    target_label = row.domain or row.submitted_url
+    db.session.delete(row)
+    db.session.commit()
+    flash(f"Deleted scan record #{scan_id} ({target_label}).", "success")
+
+    next_target = request.form.get("next")
+    if is_safe_redirect_url(next_target):
+        return redirect(next_target)
+    return redirect(url_for("main.scan_history"))
 
 
 @main_bp.get("/admin")
